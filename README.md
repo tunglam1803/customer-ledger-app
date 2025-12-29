@@ -1,1 +1,1 @@
-# customer-ledger-frontend
+# customer-ledger-app
