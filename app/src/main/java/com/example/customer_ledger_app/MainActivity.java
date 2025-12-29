@@ -1,24 +1,117 @@
 package com.example.customer_ledger_app;
 
+import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
+import android.util.Log;
+import android.widget.ImageButton;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.viewpager2.widget.ViewPager2;
+
+import com.example.customer_ledger_app.activity.LoginActivity;
+import com.example.customer_ledger_app.adapters.MainPagerAdapter;
+import com.example.customer_ledger_app.fragment.AddCustomerDialogFragment;
+import com.example.customer_ledger_app.helpers.PreferencesHelper;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.firebase.FirebaseApp;
 
 public class MainActivity extends AppCompatActivity {
+    private static final String TAG = "MainActivity";
+    private ViewPager2 viewPager;
+    private TabLayout tabLayout;
+    private FloatingActionButton fab;
+    private ImageButton btnLogout;
+    private PreferencesHelper preferencesHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        Log.d(TAG, "🚀 MainActivity started");
+
+        try {
+            // ← Init Firebase
+            FirebaseApp.initializeApp(this);
+            Log.d(TAG, "✅ Firebase initialized");
+        } catch (Exception e) {
+            Log.e(TAG, "Firebase already initialized");
+        }
+
+        // ← Init Views
+        try {
+            viewPager = findViewById(R.id.viewPager);  // ← Thêm dòng này
+            tabLayout = findViewById(R.id.tabLayout);
+            fab = findViewById(R.id.fabAddCustomer);   // ← Thêm dòng này
+            btnLogout = findViewById(R.id.btnLogout);
+            Log.d(TAG, "✅ Views initialized");
+        } catch (Exception e) {
+            Log.e(TAG, "❌ View init error: " + e.getMessage(), e);
+            return;
+        }
+
+        preferencesHelper = new PreferencesHelper(this);
+
+        // Kiểm tra đăng nhập
+        if (!preferencesHelper.isLoggedIn()) {
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
+        setupViewPager();
+        setupListeners();
+    }
+
+    private void setupViewPager() {
+        MainPagerAdapter adapter = new MainPagerAdapter(this);
+        viewPager.setAdapter(adapter);
+
+        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
+            switch (position) {
+                case 0:
+                    tab.setText("🏠 Trang Chủ");
+                    break;
+                case 1:
+                    tab.setText("👥 Khách Hàng");
+                    break;
+                case 2:
+                    tab.setText("🔔 Nhắc Nhở");
+                    break;
+                case 3:
+                    tab.setText("📤 Xuất file");
+                    break;
+            }
+        }).attach();
+    }
+
+    private void setupListeners() {
+        fab.setOnClickListener(v -> {
+            AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
+            dialog.setOnCustomerAddedListener(() -> {
+                Toast.makeText(MainActivity.this, "Đang tải lại dữ liệu...", Toast.LENGTH_SHORT).show();
+                // Refresh các fragment
+                refreshAllFragments();
+            });
+            dialog.show(getSupportFragmentManager(), "AddCustomer");
         });
+
+        btnLogout.setOnClickListener(v -> {
+            preferencesHelper.logout();
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+        });
+    }
+
+    private void refreshAllFragments() {
+        // Force reload ViewPager
+        MainPagerAdapter adapter = (MainPagerAdapter) viewPager.getAdapter();
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
     }
 }
