@@ -21,7 +21,6 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
-    private FloatingActionButton fab;
     private ImageButton btnLogout;
     private PreferencesHelper preferencesHelper;
 
@@ -44,7 +43,6 @@ public class MainActivity extends AppCompatActivity {
         try {
             viewPager = findViewById(R.id.viewPager);  // ← Thêm dòng này
             tabLayout = findViewById(R.id.tabLayout);
-            fab = findViewById(R.id.fabAddCustomer);   // ← Thêm dòng này
             btnLogout = findViewById(R.id.btnLogout);
             Log.d(TAG, "✅ Views initialized");
         } catch (Exception e) {
@@ -63,7 +61,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setupViewPager();
-        setupListeners();
+//        setupListeners();
     }
 
     private void setupViewPager() {
@@ -88,24 +86,24 @@ public class MainActivity extends AppCompatActivity {
         }).attach();
     }
 
-    private void setupListeners() {
-        fab.setOnClickListener(v -> {
-            AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
-            dialog.setOnCustomerAddedListener(() -> {
-                Toast.makeText(MainActivity.this, "Đang tải lại dữ liệu...", Toast.LENGTH_SHORT).show();
-                // Refresh các fragment
-                refreshAllFragments();
-            });
-            dialog.show(getSupportFragmentManager(), "AddCustomer");
-        });
-
-        btnLogout.setOnClickListener(v -> {
-            preferencesHelper.logout();
-            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-            startActivity(intent);
-            finish();
-        });
-    }
+//    private void setupListeners() {
+//        fab.setOnClickListener(v -> {
+//            AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
+//            dialog.setOnCustomerAddedListener(() -> {
+//                Toast.makeText(MainActivity.this, "Đang tải lại dữ liệu...", Toast.LENGTH_SHORT).show();
+//                // Refresh các fragment
+//                refreshAllFragments();
+//            });
+//            dialog.show(getSupportFragmentManager(), "AddCustomer");
+//        });
+//
+//        btnLogout.setOnClickListener(v -> {
+//            preferencesHelper.logout();
+//            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+//            startActivity(intent);
+//            finish();
+//        });
+//    }
 
     private void refreshAllFragments() {
         // Force reload ViewPager

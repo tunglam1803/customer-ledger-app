@@ -3,8 +3,8 @@ package com.example.customer_ledger_app.helpers;
 import android.util.Log;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
-import com.example.customer_ledger_app.models.Customer;
 import com.example.customer_ledger_app.models.Debt;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,17 +19,18 @@ public class FirebaseHelper {
     }
 
     // ========== ADD CUSTOMER ==========
-    public void addCustomer(String name, String phone, String email, String address,
+    public void addCustomer(String name, String phone, String address, Long totalDebt, Long totalPaid, String description,
                             OnSuccessListener listener, OnFailureListener failureListener) {
         Map<String, Object> customer = new HashMap<>();
         customer.put("user_id", userId);
         customer.put("name", name);
         customer.put("phone", phone);
-        customer.put("email", email);
         customer.put("address", address);
-        customer.put("total_debt", 0L);
-        customer.put("total_paid", 0L);
-        customer.put("created_at", System.currentTimeMillis());
+        customer.put("total_debt", totalDebt);
+        customer.put("total_paid", totalPaid);
+        customer.put("description", description);
+        customer.put("created_at", System.currentTimeMillis()/1000);
+        customer.put("updated_at", System.currentTimeMillis()/1000);
 
         db.collection("customers")
                 .add(customer)

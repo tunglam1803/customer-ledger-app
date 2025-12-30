@@ -8,9 +8,9 @@ public class Debt implements Serializable {
     public String user_id;
     public long amount;
     public String description;
-    public long dueDate;           // ← Đổi tên: dueDateMilis → dueDate
-    public String status;          // ← Thêm: status (unpaid/paid)
-    public long paid_amount;       // ← Thêm: paid_amount
+    public long dueDate;
+    public String status;
+    public long paid_amount;
     public long createdAt;
 
     public Debt() {
