@@ -13,7 +13,7 @@ import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 
 public class AddCustomerDialogFragment extends DialogFragment {
-    private EditText etName, etPhone, etEmail, etAddress;
+    private EditText etName, etPhone, etAddress, etTotalDebt, etTotalPaid, etDescription;
     private Button btnAdd, btnCancel;
     private FirebaseHelper firebaseHelper;
     private OnCustomerAddedListener listener;
@@ -38,9 +38,11 @@ public class AddCustomerDialogFragment extends DialogFragment {
         // ← Init views từ custom layout
         etName = view.findViewById(R.id.etName);
         etPhone = view.findViewById(R.id.etPhone);
-        etEmail = view.findViewById(R.id.etEmail);  // ← Thêm email
         etAddress = view.findViewById(R.id.etAddress);
-        btnAdd = view.findViewById(R.id.btnAdd);    // ← Đổi: btnSave → btnAdd
+        etTotalDebt = view.findViewById(R.id.etTotalDebt);
+        etTotalPaid = view.findViewById(R.id.etTotalPaid);
+        etDescription = view.findViewById(R.id.etDescription);
+        btnAdd = view.findViewById(R.id.btnAdd);
         btnCancel = view.findViewById(R.id.btnCancel);
 
         // ← Khởi tạo FirebaseHelper
@@ -72,8 +74,13 @@ public class AddCustomerDialogFragment extends DialogFragment {
     private void saveCustomer() {
         String name = etName.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
         String address = etAddress.getText().toString().trim();
+        String totalDebt = etTotalDebt.getText().toString().trim();
+        String totalPaid = etTotalPaid.getText().toString().trim();
+        String description = etDescription.getText().toString().trim();
+
+        Long debtAmount = totalDebt.isEmpty() ? 0 : Long.parseLong(totalDebt);
+        Long paidAmount = totalPaid.isEmpty() ? 0 : Long.parseLong(totalPaid);
 
         // ← Validation
         if (name.isEmpty()) {
@@ -86,13 +93,23 @@ public class AddCustomerDialogFragment extends DialogFragment {
             return;
         }
 
-        if (email.isEmpty()) {
-            etEmail.setError("Vui lòng nhập email");
+        if (address.isEmpty()) {
+            etAddress.setError("Vui lòng nhập địa chỉ");
             return;
         }
 
-        if (address.isEmpty()) {
-            etAddress.setError("Vui lòng nhập địa chỉ");
+        if (totalDebt.isEmpty()) {
+            etTotalDebt.setError("Vui lòng nhập tổng nợ");
+            return;
+        }
+
+        if (totalPaid.isEmpty()) {
+            etTotalPaid.setError("Vui lòng nhập tổng trả");
+            return;
+        }
+
+        if (description.isEmpty()) {
+            etDescription.setError("Vui lòng nhập tổng trả");
             return;
         }
 
@@ -101,7 +118,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
         // ← Add customer
         firebaseHelper.addCustomer(
-                name, phone, email, address,
+                name, phone, address, debtAmount, paidAmount, description,
                 () -> {
                     Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();
                     if (listener != null) listener.onCustomerAdded();
