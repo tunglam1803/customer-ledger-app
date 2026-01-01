@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.formatter.CurrencyTextWatcher;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 
@@ -31,11 +32,9 @@ public class AddCustomerDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
 
-        // ← Inflate custom layout
         android.view.View view = requireActivity().getLayoutInflater()
                 .inflate(R.layout.dialog_add_customer, null);
 
-        // ← Init views từ custom layout
         etName = view.findViewById(R.id.etName);
         etPhone = view.findViewById(R.id.etPhone);
         etAddress = view.findViewById(R.id.etAddress);
@@ -45,11 +44,13 @@ public class AddCustomerDialogFragment extends DialogFragment {
         btnAdd = view.findViewById(R.id.btnAdd);
         btnCancel = view.findViewById(R.id.btnCancel);
 
-        // ← Khởi tạo FirebaseHelper
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
 
-        // ← Setup listeners
+        etTotalDebt.addTextChangedListener(new CurrencyTextWatcher(etTotalDebt));
+
+        etTotalPaid.addTextChangedListener(new CurrencyTextWatcher(etTotalPaid));
+
         if (btnAdd != null) {
             btnAdd.setOnClickListener(v -> saveCustomer());
         }
@@ -60,7 +61,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
         builder.setView(view);
         AlertDialog dialog = builder.create();
 
-        // ← Set dialog width
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(
                     (int)(getResources().getDisplayMetrics().widthPixels * 0.9),
@@ -79,10 +79,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
         String totalPaid = etTotalPaid.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
 
-        Long debtAmount = totalDebt.isEmpty() ? 0 : Long.parseLong(totalDebt);
-        Long paidAmount = totalPaid.isEmpty() ? 0 : Long.parseLong(totalPaid);
+        long debtAmount, paidAmount;
 
-        // ← Validation
         if (name.isEmpty()) {
             etName.setError("Vui lòng nhập tên");
             return;
@@ -110,6 +108,17 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
         if (description.isEmpty()) {
             etDescription.setError("Vui lòng nhập tổng trả");
+            return;
+        }
+
+        try {
+            String debtStr = etTotalDebt.getText().toString().trim().replace(".", "");
+            String paidStr = etTotalPaid.getText().toString().trim().replace(".", "");
+
+            debtAmount = debtStr.isEmpty() ? 0 : Long.parseLong(debtStr);
+            paidAmount = paidStr.isEmpty() ? 0 : Long.parseLong(paidStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(getContext(), "❌ Số tiền không hợp lệ", Toast.LENGTH_SHORT).show();
             return;
         }
 
