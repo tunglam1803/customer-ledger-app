@@ -37,7 +37,6 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = debts.get(position);
-        holder.tvDescription.setText(debt.getDescription());
         holder.tvAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDueDate()));
         holder.tvStatus.setText(debt.getStatus() != null && debt.getStatus().equals("paid") ? "✅ Đã thanh toán" : "⏳ Chưa thanh toán");

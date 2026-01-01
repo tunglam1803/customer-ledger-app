@@ -25,6 +25,8 @@ public class HomeFragment extends Fragment {
     private FloatingActionButton fabAddCustomer;
     private CustomerAdapter adapter;
     private List<Customer> customers = new ArrayList<>();
+    private java.util.Map<String, Long> totalDebtMap = new java.util.HashMap<>();
+    private java.util.Map<String, Long> totalPaidMap = new java.util.HashMap<>();
 
     // Thống kê
     private TextView tvTotalDebt, tvPaid, tvRemaining;
@@ -62,7 +64,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        adapter = new CustomerAdapter(customers, customer -> {
+        adapter = new CustomerAdapter(customers, totalDebtMap, totalPaidMap, customer -> {
             Bundle args = new Bundle();
             args.putString("customerId", customer.id);
             args.putString("customerName", customer.name);
@@ -109,8 +111,6 @@ public class HomeFragment extends Fragment {
                         } else if (paidObj instanceof String) {
                             try { paid = Long.parseLong((String) paidObj); } catch (Exception ignored) {}
                         }
-                        customer.total_debt = debt;
-                        customer.total_paid = paid;
 
                         customers.add(customer);
                         totalDebt += debt;
@@ -121,12 +121,12 @@ public class HomeFragment extends Fragment {
                     adapter.notifyDataSetChanged();
 
                     if (customers.isEmpty()) {
-                        Toast.makeText(getContext(), "📭 Chưa có khách hàng", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Chưa có khách hàng", Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(getContext(), "✅ Tải " + customers.size() + " khách hàng", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Tải " + customers.size() + " khách hàng", Toast.LENGTH_SHORT).show();
                     }
                 },
-                error -> Toast.makeText(getContext(), "❌ Lỗi: " + error, Toast.LENGTH_SHORT).show()
+                error -> Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show()
         );
     }
 

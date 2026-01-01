@@ -19,7 +19,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class AddDebtDialogFragment extends DialogFragment {
-    private EditText etDescription, etAmount, etDueDate;
+    private EditText etAmount, etDueDate;
     private Button btnAdd, btnCancel;
     private FirebaseHelper firebaseHelper;
     private String customerId;
@@ -32,7 +32,6 @@ public class AddDebtDialogFragment extends DialogFragment {
         android.view.View view = requireActivity().getLayoutInflater()
                 .inflate(R.layout.dialog_add_debt, null);
 
-        etDescription = view.findViewById(R.id.etDescription);
         etAmount = view.findViewById(R.id.etAmount);
         etDueDate = view.findViewById(R.id.etDueDate);
         btnAdd = view.findViewById(R.id.btnAdd);
@@ -46,54 +45,10 @@ public class AddDebtDialogFragment extends DialogFragment {
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
 
-        btnAdd.setOnClickListener(v -> addDebt());
         btnCancel.setOnClickListener(v -> dismiss());
 
         builder.setView(view);
         return builder.create();
-    }
-
-    private void addDebt() {
-        String description = etDescription.getText().toString().trim();
-        String amountStr = etAmount.getText().toString().trim();
-        String dueDate = etDueDate.getText().toString().trim();
-
-        if (description.isEmpty()) {
-            etDescription.setError("Vui lòng nhập mô tả");
-            return;
-        }
-
-        if (amountStr.isEmpty()) {
-            etAmount.setError("Vui lòng nhập số tiền");
-            return;
-        }
-
-        if (dueDate.isEmpty()) {
-            etDueDate.setError("Vui lòng chọn ngày hạn");
-            return;
-        }
-
-        long amount = Long.parseLong(amountStr);
-        long dueDateMilis = parseDate(dueDate);
-
-        Debt debt = new Debt(
-                "",
-                customerId,
-                amount,
-                description,
-                dueDateMilis
-        );
-
-        firebaseHelper.addDebt(
-                debt,
-                () -> {
-                    Toast.makeText(requireContext(), "✅ Thêm phiếu nợ thành công", Toast.LENGTH_SHORT).show();
-                    dismiss();
-                },
-                error -> {
-                    Toast.makeText(requireContext(), "❌ Lỗi: " + error, Toast.LENGTH_SHORT).show();
-                }
-        );
     }
 
     private long parseDate(String dateStr) {

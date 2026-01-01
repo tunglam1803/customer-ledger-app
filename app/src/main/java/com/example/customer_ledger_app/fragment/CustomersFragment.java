@@ -13,14 +13,20 @@ import com.example.customer_ledger_app.adapters.CustomerAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
+import com.example.customer_ledger_app.models.Debt;
+import com.example.customer_ledger_app.models.Payment;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 public class CustomersFragment extends Fragment {
     private RecyclerView rvCustomers;
     private CustomerAdapter customerAdapter;
     private List<Customer> customers = new ArrayList<>();
+    private Map<String, Long> totalDebtMap = new HashMap<>();
+    private Map<String, Long> totalPaidMap = new HashMap<>();
     private FirebaseHelper firebaseHelper;
 
     @Override
@@ -39,7 +45,7 @@ public class CustomersFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        customerAdapter = new CustomerAdapter(customers, customer -> {
+        customerAdapter = new CustomerAdapter(customers, totalDebtMap, totalPaidMap, customer -> {
             // Mở chi tiết khách hàng
         });
         rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -56,10 +62,58 @@ public class CustomersFragment extends Fragment {
                             customers.add(customer);
                         });
                     }
-                    customerAdapter.notifyDataSetChanged();
+                    // Sau khi lấy customers, lấy debts và payments
+                    loadDebtsAndPayments();
                 },
                 error -> {
                     // Handle error
+                }
+        );
+    }
+
+    private void loadDebtsAndPayments() {
+        // Reset map
+        totalDebtMap.clear();
+        totalPaidMap.clear();
+        // Map để join debtId -> customerId
+        Map<String, String> debtIdToCustomerId = new HashMap<>();
+        Map<String, String> paymentIdToCustomerId = new HashMap<>();
+        // Lấy debts
+        firebaseHelper.getAllDebts(
+                debtsSnapshot -> {
+                    if (debtsSnapshot != null) {
+                        debtsSnapshot.forEach(doc -> {
+                            Debt debt = doc.toObject(Debt.class);
+                            String customerId = debt.getCustomerId();
+                            String debtId = debt.getId();
+                            long amount = debt.getAmount();
+                            totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
+                            if (debtId != null) debtIdToCustomerId.put(debtId, customerId);
+                        });
+                    }
+                },
+                error -> {
+                    // Handle error
+                    customerAdapter.notifyDataSetChanged();
+                }
+        );
+
+        // Lấy payments
+        firebaseHelper.getAllPayments(
+                paymentsSnapshot -> {
+                    if (paymentsSnapshot != null) {
+                        paymentsSnapshot.forEach(doc -> {
+                            Payment payment = doc.toObject(Payment.class);
+                            String customerId  = payment.getCustomerId();
+                            long amount = payment.getAmount();
+                            totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
+                            if (payment.getId() != null) paymentIdToCustomerId.put(payment.getId(), customerId);
+                        });
+                    }
+                },
+                error -> {
+                    // Handle error
+                    customerAdapter.notifyDataSetChanged();
                 }
         );
     }
