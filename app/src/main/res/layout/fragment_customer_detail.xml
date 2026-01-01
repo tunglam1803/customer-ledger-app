@@ -20,108 +20,225 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <TextView
-                android:id="@+id/tvCustomerName"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tên Khách Hàng"
-                android:textColor="@color/black"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tvCustomerName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tên Khách Hàng: "
+                    android:textColor="@color/teal_700"
+                    android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/tvCustomerPhone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Điện thoại"
-                android:textColor="@color/teal_700"
-                android:textSize="14sp" />
+                    <EditText
+                        android:id="@+id/etCustomerName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="5dp"
+                        android:inputType="text"
+                        android:textSize="14sp"
+                        android:background="@drawable/edit_text_primary"
+                        android:textColor="@color/black"
+                        android:enabled="false" />
 
-            <TextView
-                android:id="@+id/tvCustomerEmail"
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Email"
-                android:textColor="@color/teal_700"
-                android:textSize="14sp" />
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tvCustomerAddressLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Địa chỉ: "
+                    android:textColor="@color/teal_700"
+                    android:textSize="14sp" />
+                    <EditText
+                        android:id="@+id/etCustomerAddress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="5dp"
+                        android:inputType="text"
+                        android:textSize="14sp"
+                        android:background="@drawable/edit_text_primary"
+                        android:textColor="@color/black"
+                        android:enabled="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tvCustomerDescLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ghi chú: "
+                    android:textColor="@color/teal_700"
+                    android:textSize="14sp" />
+                    <EditText
+                        android:id="@+id/etCustomerDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="5dp"
+                        android:inputType="text"
+                        android:textSize="14sp"
+                        android:background="@drawable/edit_text_primary"
+                        android:textColor="@color/black"
+                        android:enabled="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tvCreatedAtLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ngày tạo: "
+                    android:textColor="@color/teal_700"
+                    android:textSize="14sp" />
+                <EditText
+                    android:id="@+id/etCreatedAt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="5dp"
+                    android:inputType="text"
+                    android:textSize="14sp"
+                    android:background="@drawable/edit_text_primary"
+                    android:textColor="@color/black"
+                    android:enabled="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/tvUpdatedAtLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cập nhật: "
+                    android:textColor="@color/teal_700"
+                    android:textSize="14sp" />
+                <EditText
+                    android:id="@+id/etUpdatedAt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="5dp"
+                    android:inputType="text"
+                    android:textSize="14sp"
+                    android:background="@drawable/edit_text_primary"
+                    android:textColor="@color/black"
+                    android:enabled="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp">
+                <TextView
+                    android:id="@+id/tvCustomerPhoneLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Điện thoại: "
+                    android:textColor="@color/teal_700"
+                    android:textSize="14sp" />
+                    <EditText
+                        android:id="@+id/etCustomerPhone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="5dp"
+                        android:inputType="phone"
+                        android:textSize="14sp"
+                        android:background="@drawable/edit_text_primary"
+                        android:textColor="@color/black"
+                        android:enabled="false" />
+            </LinearLayout>
 
             <!-- Tổng Nợ của KH -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:spacing="8dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tổng Nợ"
+                        android:text="Tổng Nợ: "
                         android:textColor="@color/teal_700"
                         android:textSize="12sp" />
 
-                    <TextView
-                        android:id="@+id/tvDebt"
+                    <EditText
+                        android:id="@+id/etDebt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
                         android:textColor="@color/black"
+                        android:background="@drawable/edit_text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã Thu"
+                        android:text="Đã Thu: "
                         android:textColor="@color/teal_700"
                         android:textSize="12sp" />
 
-                    <TextView
-                        android:id="@+id/tvPaidAmount"
+                    <EditText
+                        android:id="@+id/etPaidAmount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
                         android:textColor="@color/black"
+                        android:background="@drawable/edit_text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Còn Nợ"
+                        android:text="Còn Nợ: "
                         android:textColor="@color/teal_700"
                         android:textSize="12sp" />
 
-                    <TextView
-                        android:id="@+id/tvRemainDebt"
+                    <EditText
+                        android:id="@+id/etRemainDebt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
+                        android:background="@drawable/edit_text_primary"
                         android:textColor="@color/black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -129,22 +246,6 @@
             </LinearLayout>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
-
-    <!-- Danh Sách Phiếu Nợ -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Danh Sách Phiếu Nợ"
-        android:textColor="@color/black"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvDebts"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
 
     <!-- Buttons -->
     <LinearLayout
@@ -154,21 +255,25 @@
         android:orientation="horizontal"
         android:spacing="8dp">
 
-        <Button
-            android:id="@+id/btnAddDebt"
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnEditCustomer"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="➕ Thêm Phiếu Nợ"
-            android:textColor="@color/white" />
+            android:layout_marginRight="10dp"
+            android:text="Sửa"
+            android:textColor="@color/white"
+            android:background="@drawable/btn_primary" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnExport"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="📤 Xuất"
-            android:textColor="@color/white" />
+            android:layout_marginLeft="10dp"
+            android:text="Xuất"
+            android:textColor="@color/white"
+            android:background="@drawable/btn_secondary"/>
     </LinearLayout>
 
 </LinearLayout>

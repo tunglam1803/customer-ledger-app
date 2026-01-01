@@ -63,7 +63,12 @@ public class HomeFragment extends Fragment {
 
     private void setupRecyclerView() {
         adapter = new CustomerAdapter(customers, customer -> {
-            Toast.makeText(getContext(), "Chi tiết: " + customer.name, Toast.LENGTH_SHORT).show();
+            Bundle args = new Bundle();
+            args.putString("customerId", customer.id);
+            args.putString("customerName", customer.name);
+            CustomerDetailFragment fragment = new CustomerDetailFragment();
+            fragment.setArguments(args);
+            fragment.show(requireActivity().getSupportFragmentManager(), "CustomerDetail");
         });
         rvCustomers.setLayoutManager(new LinearLayoutManager(getContext()));
         rvCustomers.setAdapter(adapter);
@@ -80,7 +85,6 @@ public class HomeFragment extends Fragment {
     private void loadCustomers() {
         Toast.makeText(getContext(), "⏳ Đang tải...", Toast.LENGTH_SHORT).show();
 
-        // ← Gọi instance method
         firebaseHelper.getCustomers(
                 querySnapshot -> {
                     customers.clear();
@@ -90,9 +94,27 @@ public class HomeFragment extends Fragment {
                     querySnapshot.forEach(doc -> {
                         Customer customer = doc.toObject(Customer.class);
                         customer.id = doc.getId();
+
+                        // Đảm bảo lấy đúng kiểu Long, nếu không thì parse từ String
+                        Object debtObj = doc.get("total_debt");
+                        Object paidObj = doc.get("total_paid");
+                        long debt = 0, paid = 0;
+                        if (debtObj instanceof Number) {
+                            debt = ((Number) debtObj).longValue();
+                        } else if (debtObj instanceof String) {
+                            try { debt = Long.parseLong((String) debtObj); } catch (Exception ignored) {}
+                        }
+                        if (paidObj instanceof Number) {
+                            paid = ((Number) paidObj).longValue();
+                        } else if (paidObj instanceof String) {
+                            try { paid = Long.parseLong((String) paidObj); } catch (Exception ignored) {}
+                        }
+                        customer.total_debt = debt;
+                        customer.total_paid = paid;
+
                         customers.add(customer);
-                        totalDebt += (customer.total_debt != null ? customer.total_debt : 0);
-                        totalPaid += (customer.total_paid != null ? customer.total_paid : 0);
+                        totalDebt += debt;
+                        totalPaid += paid;
                     });
 
                     updateStats();

@@ -36,7 +36,8 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         Customer customer = customers.get(position);
         holder.tvName.setText(customer.getName());
         holder.tvPhone.setText(customer.getPhone());
-        holder.tvRemaining.setText("0 VNĐ");
+        long remaining = (customer.total_debt != null ? customer.total_debt : 0) - (customer.total_paid != null ? customer.total_paid : 0);
+        holder.tvRemaining.setText(formatCurrency(remaining));
 
         holder.itemView.setOnClickListener(v -> listener.onCustomerClick(customer));
     }
@@ -44,6 +45,10 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
     @Override
     public int getItemCount() {
         return customers.size();
+    }
+
+    private String formatCurrency(long amount) {
+        return String.format("%,d VNĐ", amount);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
