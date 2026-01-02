@@ -64,7 +64,62 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         }
 
         holder.btnPayNow.setOnClickListener(v -> listener.onPayNow(debt));
-        holder.btnViewDetail.setOnClickListener(v -> listener.onViewDetail(debt));
+        holder.btnViewDetail.setOnClickListener(v -> {
+            android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(holder.itemView.getContext());
+            builder.setTitle("Chi tiết phiếu nợ");
+            android.view.LayoutInflater inflater = android.view.LayoutInflater.from(holder.itemView.getContext());
+            android.view.View dialogView = inflater.inflate(R.layout.dialog_reminder_detail, null);
+            final android.widget.EditText etAmount = dialogView.findViewById(R.id.etAmount);
+            final android.widget.EditText etDesc = dialogView.findViewById(R.id.etDesc);
+            final android.widget.EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+            etAmount.setText(String.valueOf(debt.getAmount()));
+            etDesc.setText(debt.getDescription());
+            etAmount.setEnabled(false);
+            etDesc.setEnabled(false);
+            final long[] dueDateSeconds = {debt.getDue_date()};
+            if (debt.getDue_date() > 0) {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                etDueDate.setText(sdf.format(new java.util.Date(debt.getDue_date() * 1000L)));
+            }
+            etDueDate.setOnClickListener(view -> {
+                java.util.Calendar calendar = java.util.Calendar.getInstance();
+                if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
+                new android.app.DatePickerDialog(holder.itemView.getContext(), (datePicker, year, month, dayOfMonth) -> {
+                    calendar.set(year, month, dayOfMonth, 0, 0, 0);
+                    calendar.set(java.util.Calendar.MILLISECOND, 0);
+                    long millis = calendar.getTimeInMillis();
+                    dueDateSeconds[0] = millis / 1000L;
+                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                    etDueDate.setText(sdf.format(calendar.getTime()));
+                }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH), calendar.get(java.util.Calendar.DAY_OF_MONTH)).show();
+            });
+            builder.setView(dialogView);
+            builder.setPositiveButton("Sửa ngày hạn", (dialog, which) -> {
+                long newDueDate = dueDateSeconds[0];
+                com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("debts")
+                        .document(debt.getId())
+                        .update("due_date", newDueDate, "updated_at", System.currentTimeMillis()/1000)
+                        .addOnSuccessListener(aVoid -> {
+                            android.widget.Toast.makeText(holder.itemView.getContext(), "Đã cập nhật ngày hạn", android.widget.Toast.LENGTH_SHORT).show();
+                            // Gọi cập nhật lại danh sách reminders nếu context là RemindersFragment
+                            android.app.Activity activity = (android.app.Activity) holder.itemView.getContext();
+                            if (activity instanceof androidx.fragment.app.FragmentActivity) {
+                                androidx.fragment.app.FragmentManager fm = ((androidx.fragment.app.FragmentActivity) activity).getSupportFragmentManager();
+                                java.util.List<androidx.fragment.app.Fragment> fragments = fm.getFragments();
+                                for (androidx.fragment.app.Fragment f : fragments) {
+                                    if (f instanceof com.example.customer_ledger_app.fragment.RemindersFragment) {
+                                        ((com.example.customer_ledger_app.fragment.RemindersFragment) f).reloadRemindersFromAdapter();
+                                    }
+                                }
+                            }
+                        })
+                        .addOnFailureListener(e -> {
+                            android.widget.Toast.makeText(holder.itemView.getContext(), "Lỗi cập nhật: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show();
+                        });
+            });
+            builder.setNegativeButton("Đóng", null);
+            builder.show();
+        });
     }
 
     @Override

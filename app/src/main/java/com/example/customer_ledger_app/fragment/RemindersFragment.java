@@ -23,6 +23,12 @@ import com.example.customer_ledger_app.models.Payment;
 import com.example.customer_ledger_app.fragment.PaymentDialogFragment;
 
 public class RemindersFragment extends Fragment {
+        // Cho phép adapter gọi reload khi update ngày hạn
+        public void reloadRemindersFromAdapter() {
+            if (getActivity() != null && isAdded()) {
+                getActivity().runOnUiThread(this::loadReminders);
+            }
+        }
     private RecyclerView rvReminders;
     private ReminderAdapter reminderAdapter;
     private List<Debt> reminders = new ArrayList<>();
@@ -96,6 +102,7 @@ public class RemindersFragment extends Fragment {
                         java.util.Map<String, Long> totalDebtMap = new java.util.HashMap<>();
                         java.util.Map<String, Long> latestDueDateMap = new java.util.HashMap<>();
                         java.util.Map<String, Integer> debtCountMap = new java.util.HashMap<>();
+                        java.util.Map<String, String> latestDebtIdMap = new java.util.HashMap<>();
                         if (debtsSnapshot != null) {
                             debtsSnapshot.forEach(doc -> {
                                 Debt debt = doc.toObject(Debt.class);
@@ -104,10 +111,11 @@ public class RemindersFragment extends Fragment {
                                 totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
                                 // Đếm số phiếu nợ
                                 debtCountMap.put(customerId, debtCountMap.getOrDefault(customerId, 0) + 1);
-                                // Lấy ngày hạn gần nhất
+                                // Lấy ngày hạn gần nhất và debtId tương ứng
                                 long due = debt.getDue_date();
                                 if (!latestDueDateMap.containsKey(customerId) || due > latestDueDateMap.get(customerId)) {
                                     latestDueDateMap.put(customerId, due);
+                                    latestDebtIdMap.put(customerId, doc.getId());
                                 }
                             });
                         }
@@ -136,6 +144,8 @@ public class RemindersFragment extends Fragment {
                                         debt.setStatus("unpaid");
                                         debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
                                         debt.setDescription("Còn " + debtCountMap.getOrDefault(customerId, 0) + " phiếu nợ");
+                                        // Gán id của debt gần nhất để sửa ngày hạn không bị null
+                                        debt.setId(latestDebtIdMap.get(customerId));
                                         reminders.add(debt);
                                     }
                                 }
