@@ -41,11 +41,11 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = reminders.get(position);
 
-        holder.tvCustomerName.setText("Khách hàng #" + debt.getCustomerId().substring(0, 4));
+        holder.tvCustomerName.setText("Khách hàng #" + debt.getCustomer_id().substring(0, 4));
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
-        holder.tvDueDate.setText(formatDate(debt.getDueDate()));
+        holder.tvDueDate.setText(formatDate(debt.getDue_date()));
 
-        long daysRemaining = (debt.getDueDate() - System.currentTimeMillis()) / (1000 * 86400);
+        long daysRemaining = (debt.getDue_date() - System.currentTimeMillis()) / (1000 * 86400);
         if (daysRemaining < 0) {
             holder.tvStatus.setText("🔴 Quá Hạn");
             holder.badgeStatus.setBackgroundResource(R.drawable.badge_overdue);

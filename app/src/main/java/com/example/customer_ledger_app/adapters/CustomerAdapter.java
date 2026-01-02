@@ -10,16 +10,23 @@ import com.example.customer_ledger_app.models.Customer;
 
 import java.util.List;
 
+
+import java.util.Map;
+
 public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHolder> {
     private List<Customer> customers;
+    private Map<String, Long> totalDebtMap; // customerId -> tổng nợ
+    private Map<String, Long> totalPaidMap; // customerId -> tổng đã trả
     private OnCustomerClickListener listener;
 
     public interface OnCustomerClickListener {
         void onCustomerClick(Customer customer);
     }
 
-    public CustomerAdapter(List<Customer> customers, OnCustomerClickListener listener) {
+    public CustomerAdapter(List<Customer> customers, Map<String, Long> totalDebtMap, Map<String, Long> totalPaidMap, OnCustomerClickListener listener) {
         this.customers = customers;
+        this.totalDebtMap = totalDebtMap;
+        this.totalPaidMap = totalPaidMap;
         this.listener = listener;
     }
 
@@ -36,9 +43,12 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         Customer customer = customers.get(position);
         holder.tvName.setText(customer.getName());
         holder.tvPhone.setText(customer.getPhone());
-        long remaining = (customer.total_debt != null ? customer.total_debt : 0) - (customer.total_paid != null ? customer.total_paid : 0);
+        String customerId = customer.getId();
+        long totalDebt = totalDebtMap != null && totalDebtMap.containsKey(customerId) ? totalDebtMap.get(customerId) : 0;
+        long totalPaid = totalPaidMap != null && totalPaidMap.containsKey(customerId) ? totalPaidMap.get(customerId) : 0;
+        long remaining = totalDebt - totalPaid;
+        android.util.Log.d("CustomerAdapter", "customerId=" + customerId + ", totalDebt=" + totalDebt + ", totalPaid=" + totalPaid + ", remaining=" + remaining);
         holder.tvRemaining.setText(formatCurrency(remaining));
-
         holder.itemView.setOnClickListener(v -> listener.onCustomerClick(customer));
     }
 

@@ -68,7 +68,7 @@ public class RemindersFragment extends Fragment {
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Debt debt = doc.toObject(Debt.class);
-                            if (debt.getStatus() != null && debt.getStatus().equals("unpaid") && debt.getDueDate() < now + (3 * 24 * 60 * 60 * 1000)) {
+                            if (debt.getStatus() != null && debt.getStatus().equals("unpaid") && debt.getDue_date() < now + (3 * 24 * 60 * 60 * 1000)) {
                                 reminders.add(debt);
                             }
                         });
@@ -87,11 +87,11 @@ public class RemindersFragment extends Fragment {
         long now = System.currentTimeMillis();
 
         long overdue = reminders.stream()
-                .filter(d -> d.getDueDate() < now)
+                .filter(d -> d.getDue_date() < now)
                 .count();
 
         long upcoming = reminders.stream()
-                .filter(d -> d.getDueDate() >= now)
+                .filter(d -> d.getDue_date() >= now)
                 .count();
 
         tvOverdueCount.setText(String.valueOf(overdue));

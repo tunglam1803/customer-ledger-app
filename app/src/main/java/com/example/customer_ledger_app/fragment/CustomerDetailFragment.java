@@ -94,10 +94,7 @@ public class CustomerDetailFragment extends DialogFragment {
                             etCustomerDesc.setText(customer.getDescription() != null ? customer.getDescription() : "");
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
-                            etDebt.setText(String.format("%,d VNĐ", customer.getTotal_debt() != null ? customer.getTotal_debt() : 0));
-                            etPaidAmount.setText(String.format("%,d VNĐ", customer.getTotal_paid() != null ? customer.getTotal_paid() : 0));
-                            long remain = (customer.getTotal_debt() != null ? customer.getTotal_debt() : 0) - (customer.getTotal_paid() != null ? customer.getTotal_paid() : 0);
-                            etRemainDebt.setText(String.format("%,d VNĐ", remain));
+                            loadDebtAndPaymentForCustomer(customerId);
                         }
                         break;
                     }
@@ -105,6 +102,52 @@ public class CustomerDetailFragment extends DialogFragment {
             }
         }, error -> {
             android.widget.Toast.makeText(requireContext(), "Lỗi: " + error, android.widget.Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    // Lấy tổng nợ và tổng trả cho customerId
+    @SuppressLint({"DefaultLocale", "SetTextI18n"})
+    private void loadDebtAndPaymentForCustomer(String customerId) {
+        // Map debtId -> amount
+        java.util.Map<String, Long> debtIdToAmount = new java.util.HashMap<>();
+        final long[] totalDebt = {0};
+        final long[] totalPaid = {0};
+        // Lấy debts
+        firebaseHelper.getAllDebts(debtsSnapshot -> {
+            if (debtsSnapshot != null) {
+                for (com.google.firebase.firestore.DocumentSnapshot doc : debtsSnapshot) {
+                    com.example.customer_ledger_app.models.Debt debt = doc.toObject(com.example.customer_ledger_app.models.Debt.class);
+                    if (debt != null && customerId.equals(debt.getCustomer_id())) {
+                        long amount = debt.getAmount();
+                        String debtId = doc.getId();
+                        totalDebt[0] += amount;
+                        if (debtId != null) debtIdToAmount.put(debtId, amount);
+                    }
+                }
+            }
+        }, error -> {
+            etDebt.setText("0 VNĐ");
+            etPaidAmount.setText("0 VNĐ");
+            etRemainDebt.setText("0 VNĐ");
+        });
+        // Lấy payments
+        firebaseHelper.getAllPayments(paymentsSnapshot -> {
+            if (paymentsSnapshot != null) {
+                for (com.google.firebase.firestore.DocumentSnapshot doc : paymentsSnapshot) {
+                    com.example.customer_ledger_app.models.Payment payment = doc.toObject(com.example.customer_ledger_app.models.Payment.class);
+                    if (payment != null && customerId.equals(payment.getCustomerId())) {
+                        totalPaid[0] += payment.getAmount();
+                    }
+                }
+            }
+            long remain = totalDebt[0] - totalPaid[0];
+            etDebt.setText(String.format("%,d VNĐ", totalDebt[0]));
+            etPaidAmount.setText(String.format("%,d VNĐ", totalPaid[0]));
+            etRemainDebt.setText(String.format("%,d VNĐ", remain));
+        }, error -> {
+            etDebt.setText(String.format("%,d VNĐ", totalDebt[0]));
+            etPaidAmount.setText("0 VNĐ");
+            etRemainDebt.setText(String.format("%,d VNĐ", totalDebt[0]));
         });
     }
 

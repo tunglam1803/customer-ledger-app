@@ -12,6 +12,8 @@ import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.formatter.CurrencyTextWatcher;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
+import com.example.customer_ledger_app.models.Debt;
+import com.example.customer_ledger_app.models.Payment;
 
 public class AddCustomerDialogFragment extends DialogFragment {
     private EditText etName, etPhone, etAddress, etTotalDebt, etTotalPaid, etDescription;
@@ -85,36 +87,30 @@ public class AddCustomerDialogFragment extends DialogFragment {
             etName.setError("Vui lòng nhập tên");
             return;
         }
-
         if (phone.isEmpty()) {
             etPhone.setError("Vui lòng nhập số điện thoại");
             return;
         }
-
         if (address.isEmpty()) {
             etAddress.setError("Vui lòng nhập địa chỉ");
             return;
         }
-
         if (totalDebt.isEmpty()) {
             etTotalDebt.setError("Vui lòng nhập tổng nợ");
             return;
         }
-
         if (totalPaid.isEmpty()) {
             etTotalPaid.setError("Vui lòng nhập tổng trả");
             return;
         }
-
         if (description.isEmpty()) {
-            etDescription.setError("Vui lòng nhập tổng trả");
+            etDescription.setError("Vui lòng nhập mô tả");
             return;
         }
 
         try {
-            String debtStr = etTotalDebt.getText().toString().trim().replace(".", "");
-            String paidStr = etTotalPaid.getText().toString().trim().replace(".", "");
-
+            String debtStr = totalDebt.replace(".", "");
+            String paidStr = totalPaid.replace(".", "");
             debtAmount = debtStr.isEmpty() ? 0 : Long.parseLong(debtStr);
             paidAmount = paidStr.isEmpty() ? 0 : Long.parseLong(paidStr);
         } catch (NumberFormatException e) {
@@ -125,10 +121,27 @@ public class AddCustomerDialogFragment extends DialogFragment {
         btnAdd.setEnabled(false);
         btnAdd.setText("⏳ Đang lưu...");
 
-        // ← Add customer
         firebaseHelper.addCustomer(
-                name, phone, address, debtAmount, paidAmount, description,
-                () -> {
+                name, phone, address, description,
+                (customerId) -> {
+                    // Thêm debt nếu có
+                    if (debtAmount > 0) {
+                        Debt debt = new Debt();
+                        debt.setCustomer_id(customerId);
+                        debt.setAmount(debtAmount);
+                        debt.setStatus("unpaid");
+                        debt.setCreated_at(System.currentTimeMillis()/1000);
+                        debt.setUpdated_at(System.currentTimeMillis()/1000);
+                        firebaseHelper.addDebt(debt, null, null);
+                    }
+                    // Thêm payment nếu có
+                    if (paidAmount > 0) {
+                        Payment payment = new Payment();
+                        payment.setCustomerId(customerId);
+                        payment.setAmount(paidAmount);
+                        payment.setPaidDate(System.currentTimeMillis()/1000);
+                        firebaseHelper.addPayment(payment, null, null);
+                    }
                     Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();
                     if (listener != null) listener.onCustomerAdded();
                     dismiss();
