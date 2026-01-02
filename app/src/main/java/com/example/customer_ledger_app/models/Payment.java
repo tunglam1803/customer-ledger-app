@@ -5,14 +5,17 @@ public class Payment {
     private String customerId;
     private long amount;
     private long paidDate;
+    private String note;
+    private String user_id;
 
     public Payment() {}
 
-    public Payment(String id, String customerId, long amount) {
+    public Payment(String id, String customerId, long amount, String note) {
         this.id = id;
         this.customerId = customerId;
         this.amount = amount;
-        this.paidDate = System.currentTimeMillis();
+        this.paidDate = System.currentTimeMillis()/1000;
+        this.note = note;
     }
 
     public String getId() { return id; }
@@ -26,4 +29,10 @@ public class Payment {
 
     public long getPaidDate() { return paidDate; }
     public void setPaidDate(long paidDate) { this.paidDate = paidDate; }
+
+    public String getNote() { return note; }
+    public void setNote(String note) { this.note = note; }
+
+    public String getUser_id() { return user_id; }
+    public void setUser_id(String user_id) { this.user_id = user_id; }
 }

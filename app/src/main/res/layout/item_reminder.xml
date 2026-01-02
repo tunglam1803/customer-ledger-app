@@ -158,21 +158,23 @@
             android:orientation="horizontal"
             android:spacing="8dp">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnPayNow"
                 android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_weight="1"
+                android:layout_marginRight="15dp"
                 android:background="@drawable/btn_primary"
                 android:text="💳 Thanh Toán"
                 android:textColor="@color/white"
                 android:textSize="12sp" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnViewDetail"
                 android:layout_width="0dp"
                 android:layout_height="36dp"
                 android:layout_weight="1"
+                android:layout_marginLeft="15dp"
                 android:background="@drawable/btn_secondary"
                 android:text="👁️ Xem Chi Tiết"
                 android:textColor="@color/white"

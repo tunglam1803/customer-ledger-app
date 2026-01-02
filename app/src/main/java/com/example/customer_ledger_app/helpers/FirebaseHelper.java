@@ -22,14 +22,13 @@ public class FirebaseHelper {
 
     // ========== ADD CUSTOMER ==========
     // Thêm customer, trả về customerId
-    public void addCustomer(String name, String phone, String address, String description,
+    public void addCustomer(String name, String phone, String address,
                            OnAddCustomerIdListener listener, OnFailureListener failureListener) {
         Map<String, Object> customer = new HashMap<>();
         customer.put("user_id", userId);
         customer.put("name", name);
         customer.put("phone", phone);
         customer.put("address", address);
-        customer.put("description", description);
         customer.put("created_at", System.currentTimeMillis()/1000);
         customer.put("updated_at", System.currentTimeMillis()/1000);
 
@@ -70,6 +69,7 @@ public class FirebaseHelper {
         debtMap.put("customer_id", debt.getCustomer_id());
         debtMap.put("user_id", userId);
         debtMap.put("amount", debt.getAmount());
+        debtMap.put("description", debt.getDescription());
         debtMap.put("due_date", debt.getDue_date());
         debtMap.put("status", "unpaid");
         debtMap.put("created_at", System.currentTimeMillis()/1000);
@@ -121,12 +121,43 @@ public class FirebaseHelper {
     // ========== DELETE CUSTOMER ==========
     public void deleteCustomer(String customerId, OnSuccessListener listener,
                                OnFailureListener failureListener) {
-        db.collection("customers")
-                .document(customerId)
-                .delete()
-                .addOnSuccessListener(aVoid -> {
-                    Log.d(TAG, "✅ Customer deleted: " + customerId);
-                    if (listener != null) listener.onSuccess();
+        // Xóa tất cả debts liên quan
+        db.collection("debts")
+                .whereEqualTo("customer_id", customerId)
+                .whereEqualTo("user_id", userId)
+                .get()
+                .addOnSuccessListener(debtsSnapshot -> {
+                    if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
+                        for (com.google.firebase.firestore.DocumentSnapshot doc : debtsSnapshot.getDocuments()) {
+                            doc.getReference().delete();
+                        }
+                    }
+                    // Xóa tất cả payments liên quan
+                    db.collection("payments")
+                            .whereEqualTo("customerId", customerId)
+                            .whereEqualTo("user_id", userId)
+                            .get()
+                            .addOnSuccessListener(paymentsSnapshot -> {
+                                if (paymentsSnapshot != null && !paymentsSnapshot.isEmpty()) {
+                                    for (com.google.firebase.firestore.DocumentSnapshot doc : paymentsSnapshot.getDocuments()) {
+                                        doc.getReference().delete();
+                                    }
+                                }
+                                // Xóa customer cuối cùng
+                                db.collection("customers")
+                                        .document(customerId)
+                                        .delete()
+                                        .addOnSuccessListener(aVoid -> {
+                                            Log.d(TAG, "✅ Customer and related debts/payments deleted: " + customerId);
+                                            if (listener != null) listener.onSuccess();
+                                        })
+                                        .addOnFailureListener(e -> {
+                                            if (failureListener != null) failureListener.onFailure(e.getMessage());
+                                        });
+                            })
+                            .addOnFailureListener(e -> {
+                                if (failureListener != null) failureListener.onFailure(e.getMessage());
+                            });
                 })
                 .addOnFailureListener(e -> {
                     if (failureListener != null) failureListener.onFailure(e.getMessage());
@@ -169,11 +200,43 @@ public class FirebaseHelper {
         paymentMap.put("customerId", payment.getCustomerId());
         paymentMap.put("amount", payment.getAmount());
         paymentMap.put("paidDate", payment.getPaidDate());
+        paymentMap.put("note", payment.getNote());
         paymentMap.put("user_id", userId);
         db.collection("payments")
                 .add(paymentMap)
                 .addOnSuccessListener(docRef -> {
                     Log.d(TAG, "✅ Payment added: " + docRef.getId());
+                    // Sau khi thêm payment, kiểm tra các debts của customer
+                    db.collection("debts")
+                        .whereEqualTo("customer_id", payment.getCustomerId())
+                        .whereEqualTo("user_id", userId)
+                        .get()
+                        .addOnSuccessListener(debtsSnapshot -> {
+                            if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
+                                for (com.google.firebase.firestore.DocumentSnapshot debtDoc : debtsSnapshot.getDocuments()) {
+                                    com.example.customer_ledger_app.models.Debt debt = debtDoc.toObject(com.example.customer_ledger_app.models.Debt.class);
+                                    if (debt != null) {
+                                        // Tính tổng payments cho debt này
+                                        db.collection("payments")
+                                            .whereEqualTo("customerId", payment.getCustomerId())
+                                            .whereEqualTo("user_id", userId)
+                                            .get()
+                                            .addOnSuccessListener(paymentsSnapshot -> {
+                                                long totalPaid = 0;
+                                                if (paymentsSnapshot != null) {
+                                                    for (com.google.firebase.firestore.DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
+                                                        com.example.customer_ledger_app.models.Payment pay = payDoc.toObject(com.example.customer_ledger_app.models.Payment.class);
+                                                        if (pay != null) totalPaid += pay.getAmount();
+                                                    }
+                                                }
+                                                if (totalPaid >= debt.getAmount() && !"paid".equals(debt.getStatus())) {
+                                                    debtDoc.getReference().update("status", "paid");
+                                                }
+                                            });
+                                    }
+                                }
+                            }
+                        });
                     if (listener != null) listener.onSuccess();
                 })
                 .addOnFailureListener(e -> {

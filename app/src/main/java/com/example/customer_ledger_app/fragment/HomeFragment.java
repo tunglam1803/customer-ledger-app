@@ -9,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -65,14 +66,34 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        adapter = new CustomerAdapter(customers, totalDebtMap, totalPaidMap, customer -> {
-            Bundle args = new Bundle();
-            args.putString("customerId", customer.id);
-            args.putString("customerName", customer.name);
-            CustomerDetailFragment fragment = new CustomerDetailFragment();
-            fragment.setArguments(args);
-            fragment.show(requireActivity().getSupportFragmentManager(), "CustomerDetail");
-        });
+        adapter = new CustomerAdapter(
+            customers,
+            totalDebtMap,
+            totalPaidMap,
+            customer -> {
+                android.content.Intent intent = new android.content.Intent(requireContext(), com.example.customer_ledger_app.activity.CustomerDetailActivity.class);
+                intent.putExtra("customerId", customer.id);
+                intent.putExtra("customerName", customer.name);
+                startActivity(intent);
+            },
+                customer -> {
+                    // Xác nhận xóa
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle("Xóa khách hàng")
+                            .setMessage("Bạn có chắc chắn muốn xóa khách hàng này?")
+                            .setPositiveButton("Xóa", (dialog, which) -> {
+                                firebaseHelper.deleteCustomer(customer.id,
+                                        () -> {
+                                            Toast.makeText(requireContext(), "Đã xóa khách hàng", Toast.LENGTH_SHORT).show();
+                                            loadCustomers();
+                                        },
+                                        error -> Toast.makeText(requireContext(), "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show()
+                                );
+                            })
+                            .setNegativeButton("Hủy", null)
+                            .show();
+                }
+        );
         rvCustomers.setLayoutManager(new LinearLayoutManager(getContext()));
         rvCustomers.setAdapter(adapter);
     }
@@ -80,7 +101,7 @@ public class HomeFragment extends Fragment {
     private void setupFAB() {
         fabAddCustomer.setOnClickListener(v -> {
             AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
-            dialog.setOnCustomerAddedListener(() -> loadCustomers());
+            dialog.setOnCustomerAddedListener(this::loadCustomers);
             dialog.show(getParentFragmentManager(), "AddCustomer");
         });
     }

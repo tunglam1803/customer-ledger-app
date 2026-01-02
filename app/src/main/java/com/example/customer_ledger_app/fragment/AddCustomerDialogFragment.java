@@ -122,7 +122,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
         btnAdd.setText("⏳ Đang lưu...");
 
         firebaseHelper.addCustomer(
-                name, phone, address, description,
+                name, phone, address,
                 (customerId) -> {
                     // Thêm debt nếu có
                     if (debtAmount > 0) {
@@ -130,6 +130,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         debt.setCustomer_id(customerId);
                         debt.setAmount(debtAmount);
                         debt.setStatus("unpaid");
+                        debt.setDescription(description);
                         debt.setCreated_at(System.currentTimeMillis()/1000);
                         debt.setUpdated_at(System.currentTimeMillis()/1000);
                         firebaseHelper.addDebt(debt, null, null);
@@ -140,6 +141,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         payment.setCustomerId(customerId);
                         payment.setAmount(paidAmount);
                         payment.setPaidDate(System.currentTimeMillis()/1000);
+                        payment.setNote("");
                         firebaseHelper.addPayment(payment, null, null);
                     }
                     Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();

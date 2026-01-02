@@ -7,7 +7,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import androidx.fragment.app.DialogFragment;
 
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.adapters.DebtAdapter;
@@ -15,22 +14,26 @@ import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Debt;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class CustomerDetailFragment extends DialogFragment {
-        @Override
-        public void onStart() {
-            super.onStart();
-            if (getDialog() != null && getDialog().getWindow() != null) {
-                int width = (int) (requireContext().getResources().getDisplayMetrics().widthPixels * 0.9);
-                getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-            }
-        }
+import android.app.AlertDialog;
+
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+public class CustomerDetailFragment extends Fragment {
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone;
     private EditText etDebt, etPaidAmount, etRemainDebt;
-    private Button btnEditCustomer, btnExport;
+    private Button btnEditCustomer, btnExport, btnAddDebt;
+    private RecyclerView rvDebtHistory;
     private DebtAdapter debtAdapter;
     private List<Debt> debts = new ArrayList<>();
     private FirebaseHelper firebaseHelper;
@@ -39,6 +42,10 @@ public class CustomerDetailFragment extends DialogFragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
+
+        // Hiển thị fragment_container khi mở chi tiết
+        android.view.View containerView = requireActivity().findViewById(R.id.fragment_container);
+        if (containerView != null) containerView.setVisibility(android.view.View.VISIBLE);
 
         etDebt = view.findViewById(R.id.etDebt);
         etPaidAmount = view.findViewById(R.id.etPaidAmount);
@@ -51,6 +58,14 @@ public class CustomerDetailFragment extends DialogFragment {
         etCustomerPhone = view.findViewById(R.id.etCustomerPhone);
         btnEditCustomer = view.findViewById(R.id.btnEditCustomer);
         btnExport = view.findViewById(R.id.btnExport);
+        btnAddDebt = view.findViewById(R.id.btnAddDebt);
+        rvDebtHistory = view.findViewById(R.id.rvDebtHistory);
+
+        // Setup RecyclerView
+        debtAdapter = new DebtAdapter(debts, this::showDebtOptionsDialog);
+        rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvDebtHistory.setAdapter(debtAdapter);
+        btnAddDebt.setOnClickListener(v -> showAddDebtDialog());
 
         // Get data từ Bundle
         if (getArguments() != null) {
@@ -64,19 +79,181 @@ public class CustomerDetailFragment extends DialogFragment {
         loadCustomerData();
         loadDebts();
 
-
         btnEditCustomer.setOnClickListener(v -> {
-            if (etCustomerName != null) etCustomerName.setEnabled(true);
-            if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
-            if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
-            if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
+            if (btnEditCustomer.getText().toString().equals("Sửa")) {
+                // Chuyển sang chế độ sửa, KHÔNG cho sửa ngày tạo
+                if (etCustomerName != null) etCustomerName.setEnabled(true);
+                if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
+                if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
+                if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
+                if (etCreatedAt != null) etCreatedAt.setEnabled(false); // Không cho sửa ngày tạo
+                btnEditCustomer.setText("Lưu");
+            } else {
+                // Lưu dữ liệu, ngày cập nhật sẽ tự động update
+                String name = etCustomerName.getText().toString().trim();
+                String address = etCustomerAddress.getText().toString().trim();
+                String desc = etCustomerDesc.getText().toString().trim();
+                String phone = etCustomerPhone.getText().toString().trim();
+                java.util.Map<String, Object> updates = new java.util.HashMap<>();
+                updates.put("name", name);
+                updates.put("address", address);
+                updates.put("description", desc);
+                updates.put("phone", phone);
+                updates.put("updated_at", System.currentTimeMillis() / 1000);
+                firebaseHelper.updateCustomer(customerId, updates,
+                        () -> {
+                            if (etCustomerName != null) etCustomerName.setEnabled(false);
+                            if (etCustomerAddress != null) etCustomerAddress.setEnabled(false);
+                            if (etCustomerDesc != null) etCustomerDesc.setEnabled(false);
+                            if (etCustomerPhone != null) etCustomerPhone.setEnabled(false);
+                            if (etCreatedAt != null) etCreatedAt.setEnabled(false);
+                            btnEditCustomer.setText("Sửa");
+                            android.widget.Toast.makeText(requireContext(), "Cập nhật thành công", android.widget.Toast.LENGTH_SHORT).show();
+                        },
+                        error -> android.widget.Toast.makeText(requireContext(), "Lỗi cập nhật: " + error, android.widget.Toast.LENGTH_SHORT).show()
+                );
+            }
         });
 
         btnExport.setOnClickListener(v -> {
             android.widget.Toast.makeText(requireContext(), "Tính năng xuất sắp ra mắt", android.widget.Toast.LENGTH_SHORT).show();
         });
 
+        // Xử lý nút back
+        android.widget.ImageButton btnBack = view.findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> {
+                android.view.View containerView2 = requireActivity().findViewById(R.id.fragment_container);
+                if (containerView2 != null) containerView2.setVisibility(android.view.View.GONE);
+                requireActivity().onBackPressed();
+            });
+        }
+
         return view;
+    }
+    // Hiển thị dialog thêm nợ mới
+    private void showAddDebtDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("Thêm nợ mới");
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_debt, null);
+        final EditText etAmount = dialogView.findViewById(R.id.etAmount);
+        final EditText etDesc = dialogView.findViewById(R.id.etDesc);
+        final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+        final long[] dueDateSeconds = {0};
+        etDueDate.setOnClickListener(v -> {
+            java.util.Calendar calendar = java.util.Calendar.getInstance();
+            new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                calendar.set(year, month, dayOfMonth, 0, 0, 0);
+                calendar.set(java.util.Calendar.MILLISECOND, 0);
+                long millis = calendar.getTimeInMillis();
+                dueDateSeconds[0] = millis / 1000L;
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                etDueDate.setText(sdf.format(calendar.getTime()));
+            }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH), calendar.get(java.util.Calendar.DAY_OF_MONTH)).show();
+        });
+        builder.setView(dialogView);
+        builder.setPositiveButton("Thêm", (dialog, which) -> {
+            long amount = 0;
+            try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
+            String desc = etDesc.getText().toString();
+            long dueDate = dueDateSeconds[0];
+            Debt debt = new Debt();
+            debt.setCustomer_id(customerId);
+            debt.setAmount(amount);
+            debt.setDescription(desc);
+            debt.setDue_date(dueDate);
+            debt.setStatus("unpaid");
+            firebaseHelper.addDebt(debt, this::loadDebts, err -> android.widget.Toast.makeText(getContext(), "Lỗi thêm nợ: " + err, android.widget.Toast.LENGTH_SHORT).show());
+        });
+        builder.setNegativeButton("Hủy", null);
+        builder.show();
+    }
+
+    // Hiển thị dialog sửa/xóa nợ
+    private void showDebtOptionsDialog(Debt debt) {
+        // Nếu phiếu nợ đã thanh toán thì chỉ cho xóa, không cho sửa
+        if (debt.getStatus() != null && debt.getStatus().equals("paid")) {
+            String[] options = {"Xóa"};
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Tùy chọn phiếu nợ")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) confirmDeleteDebt(debt);
+                    })
+                    .show();
+        } else {
+            String[] options = {"Sửa", "Xóa"};
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Tùy chọn phiếu nợ")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) showEditDebtDialog(debt);
+                        else if (which == 1) confirmDeleteDebt(debt);
+                    })
+                    .show();
+        }
+    }
+
+    private void showEditDebtDialog(Debt debt) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("Sửa phiếu nợ");
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_debt, null);
+        final EditText etAmount = dialogView.findViewById(R.id.etAmount);
+        final EditText etDesc = dialogView.findViewById(R.id.etDesc);
+        final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+        etAmount.setText(String.valueOf(debt.getAmount()));
+        etDesc.setText(debt.getDescription());
+        final long[] dueDateSeconds = {debt.getDue_date()};
+        if (debt.getDue_date() > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
+        }
+        etDueDate.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+            if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
+            new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                calendar.set(year, month, dayOfMonth, 0, 0, 0);
+                calendar.set(Calendar.MILLISECOND, 0);
+                long millis = calendar.getTimeInMillis();
+                dueDateSeconds[0] = millis / 1000L;
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                etDueDate.setText(sdf.format(calendar.getTime()));
+            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+        });
+        builder.setView(dialogView);
+        builder.setPositiveButton("Lưu", (dialog, which) -> {
+            long amount = 0;
+            try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
+            String desc = etDesc.getText().toString();
+            long dueDate = dueDateSeconds[0];
+            Map<String, Object> updates = new HashMap<>();
+            updates.put("amount", amount);
+            updates.put("description", desc);
+            updates.put("due_date", dueDate);
+            updates.put("updated_at", System.currentTimeMillis()/1000);
+            com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("debts")
+                    .document(debt.getId())
+                    .update(updates)
+                    .addOnSuccessListener(aVoid -> loadDebts())
+                    .addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+        });
+        builder.setNegativeButton("Hủy", null);
+        builder.show();
+    }
+
+    private void confirmDeleteDebt(Debt debt) {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Xóa phiếu nợ")
+                .setMessage("Bạn có chắc muốn xóa phiếu nợ này?")
+                .setPositiveButton("Xóa", (dialog, which) -> {
+                    com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("debts")
+                            .document(debt.getId())
+                            .delete()
+                            .addOnSuccessListener(aVoid -> loadDebts())
+                            .addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Lỗi xóa: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 
     @SuppressLint("DefaultLocale")
@@ -91,7 +268,6 @@ public class CustomerDetailFragment extends DialogFragment {
                             etCustomerName.setText(customer.getName());
                             etCustomerPhone.setText(customer.getPhone());
                             etCustomerAddress.setText(customer.getAddress() != null ? customer.getAddress() : "");
-                            etCustomerDesc.setText(customer.getDescription() != null ? customer.getDescription() : "");
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
                             loadDebtAndPaymentForCustomer(customerId);
@@ -120,6 +296,7 @@ public class CustomerDetailFragment extends DialogFragment {
                     if (debt != null && customerId.equals(debt.getCustomer_id())) {
                         long amount = debt.getAmount();
                         String debtId = doc.getId();
+                        etCustomerDesc.setText(debt.getDescription() != null ? debt.getDescription() : "");
                         totalDebt[0] += amount;
                         if (debtId != null) debtIdToAmount.put(debtId, amount);
                     }

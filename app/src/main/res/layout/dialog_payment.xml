@@ -108,20 +108,22 @@
         android:orientation="horizontal"
         android:spacing="8dp">
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnCancel"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
+            android:layout_marginRight="10dp"
             android:text="Hủy"
-            android:textColor="@color/teal_700"
+            android:textColor="@color/white"
             android:background="@drawable/btn_cancel" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSave"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
+            android:layout_marginLeft="10dp"
             android:text="💳 Lưu"
             android:textColor="@color/white"
             android:background="@drawable/btn_primary" />

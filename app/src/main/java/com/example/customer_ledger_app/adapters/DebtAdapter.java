@@ -55,7 +55,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
 
     private String formatDate(long timestamp) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        return sdf.format(new Date(timestamp));
+        return sdf.format(new Date(timestamp * 1000L));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
