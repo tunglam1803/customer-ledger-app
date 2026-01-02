@@ -18,16 +18,21 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
     private Map<String, Long> totalDebtMap; // customerId -> tổng nợ
     private Map<String, Long> totalPaidMap; // customerId -> tổng đã trả
     private OnCustomerClickListener listener;
+    private OnCustomerDeleteListener deleteListener;
 
     public interface OnCustomerClickListener {
         void onCustomerClick(Customer customer);
     }
+    public interface OnCustomerDeleteListener {
+        void onCustomerDelete(Customer customer);
+    }
 
-    public CustomerAdapter(List<Customer> customers, Map<String, Long> totalDebtMap, Map<String, Long> totalPaidMap, OnCustomerClickListener listener) {
+    public CustomerAdapter(List<Customer> customers, Map<String, Long> totalDebtMap, Map<String, Long> totalPaidMap, OnCustomerClickListener listener, OnCustomerDeleteListener deleteListener) {
         this.customers = customers;
         this.totalDebtMap = totalDebtMap;
         this.totalPaidMap = totalPaidMap;
         this.listener = listener;
+        this.deleteListener = deleteListener;
     }
 
     @Override
@@ -50,6 +55,9 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         android.util.Log.d("CustomerAdapter", "customerId=" + customerId + ", totalDebt=" + totalDebt + ", totalPaid=" + totalPaid + ", remaining=" + remaining);
         holder.tvRemaining.setText(formatCurrency(remaining));
         holder.itemView.setOnClickListener(v -> listener.onCustomerClick(customer));
+        holder.btnDeleteCustomer.setOnClickListener(v -> {
+            if (deleteListener != null) deleteListener.onCustomerDelete(customer);
+        });
     }
 
     @Override
@@ -63,12 +71,14 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvName, tvPhone, tvRemaining;
+        android.widget.ImageButton btnDeleteCustomer;
 
         public ViewHolder(android.view.View itemView) {
             super(itemView);
             tvName = itemView.findViewById(R.id.tvName);
             tvPhone = itemView.findViewById(R.id.tvPhone);
             tvRemaining = itemView.findViewById(R.id.tvRemaining);
+            btnDeleteCustomer = itemView.findViewById(R.id.btnDeleteCustomer);
         }
     }
 }

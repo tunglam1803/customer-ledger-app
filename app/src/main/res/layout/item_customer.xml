@@ -67,6 +67,31 @@
                     android:textColor="@color/teal_700"
                     android:textSize="11sp" />
             </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginStart="20dp"
+                android:orientation="horizontal"
+                android:gravity="end">
+
+<!--                <ImageButton-->
+<!--                    android:id="@+id/btnEditCustomer"-->
+<!--                    android:layout_width="wrap_content"-->
+<!--                    android:layout_height="wrap_content"-->
+<!--                    android:layout_marginEnd="10dp"-->
+<!--                    android:contentDescription="Chỉnh sửa"-->
+<!--                    android:background="@drawable/edit_24px"-->
+<!--                    app:tint="@color/black" />-->
+
+                <ImageButton
+                    android:id="@+id/btnDeleteCustomer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Xóa"
+                    android:background="@drawable/delete_24px" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

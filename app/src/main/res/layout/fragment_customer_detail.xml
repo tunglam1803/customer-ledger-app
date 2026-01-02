@@ -191,6 +191,7 @@
                         android:textColor="@color/black"
                         android:background="@drawable/edit_text_primary"
                         android:textSize="14sp"
+                        android:enabled="false"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -216,6 +217,7 @@
                         android:textColor="@color/black"
                         android:background="@drawable/edit_text_primary"
                         android:textSize="14sp"
+                        android:enabled="false"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -240,6 +242,7 @@
                         android:text="0 VNĐ"
                         android:background="@drawable/edit_text_primary"
                         android:textColor="@color/black"
+                        android:enabled="false"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>

@@ -17,6 +17,7 @@ import java.util.Locale;
 
 public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHolder> {
     private List<Debt> reminders;
+    private java.util.Map<String, String> customerNameMap;
     private OnReminderActionListener listener;
 
     public interface OnReminderActionListener {
@@ -24,8 +25,9 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         void onViewDetail(Debt debt);
     }
 
-    public ReminderAdapter(List<Debt> reminders, OnReminderActionListener listener) {
+    public ReminderAdapter(List<Debt> reminders, java.util.Map<String, String> customerNameMap, OnReminderActionListener listener) {
         this.reminders = reminders;
+        this.customerNameMap = customerNameMap;
         this.listener = listener;
     }
 
@@ -40,8 +42,11 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = reminders.get(position);
-
-        holder.tvCustomerName.setText("Khách hàng #" + debt.getCustomer_id().substring(0, 4));
+        String customerId = debt.getCustomer_id();
+        String customerName = customerNameMap != null && customerNameMap.containsKey(customerId)
+            ? customerNameMap.get(customerId)
+            : ("Khách hàng #" + customerId.substring(0, 4));
+        holder.tvCustomerName.setText(customerName);
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDue_date()));
 

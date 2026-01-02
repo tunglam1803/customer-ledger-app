@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.util.Log;
 import android.widget.ImageButton;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -41,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
 
         // ← Init Views
         try {
-            viewPager = findViewById(R.id.viewPager);  // ← Thêm dòng này
+            viewPager = findViewById(R.id.viewPager);
             tabLayout = findViewById(R.id.tabLayout);
             btnLogout = findViewById(R.id.btnLogout);
             Log.d(TAG, "✅ Views initialized");
@@ -61,7 +63,14 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setupViewPager();
-//        setupListeners();
+        btnLogout.setOnClickListener(v -> {
+            new AlertDialog.Builder(this)
+                .setTitle("Đăng xuất")
+                .setMessage("Bạn có chắc chắn muốn đăng xuất?")
+                .setPositiveButton("Đăng xuất", (dialog, which) -> logout())
+                .setNegativeButton("Hủy", null)
+                .show();
+        });
     }
 
     private void setupViewPager() {
@@ -104,6 +113,13 @@ public class MainActivity extends AppCompatActivity {
 //            finish();
 //        });
 //    }
+
+    private void logout() {
+        preferencesHelper.logout();
+        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+        startActivity(intent);
+        finish();
+    }
 
     private void refreshAllFragments() {
         // Force reload ViewPager

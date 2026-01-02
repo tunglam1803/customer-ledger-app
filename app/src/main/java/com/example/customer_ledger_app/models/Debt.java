@@ -5,6 +5,7 @@ public class Debt {
     private String customer_id;
     private long amount;
     private String status;
+    private String description;
     private long created_at;
     private long updated_at;
     private String user_id;
@@ -24,6 +25,14 @@ public class Debt {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
     public long getCreated_at() { return created_at; }
     public void setCreated_at(long created_at) { this.created_at = created_at; }

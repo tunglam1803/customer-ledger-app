@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -24,9 +25,9 @@ import java.util.HashMap;
 public class CustomersFragment extends Fragment {
     private RecyclerView rvCustomers;
     private CustomerAdapter customerAdapter;
-    private List<Customer> customers = new ArrayList<>();
-    private Map<String, Long> totalDebtMap = new HashMap<>();
-    private Map<String, Long> totalPaidMap = new HashMap<>();
+    private final List<Customer> customers = new ArrayList<>();
+    private final Map<String, Long> totalDebtMap = new HashMap<>();
+    private final Map<String, Long> totalPaidMap = new HashMap<>();
     private FirebaseHelper firebaseHelper;
 
     @Override
@@ -44,9 +45,31 @@ public class CustomersFragment extends Fragment {
         return view;
     }
     private void setupRecyclerView() {
-        customerAdapter = new CustomerAdapter(customers, totalDebtMap, totalPaidMap, customer -> {
-            // Mở chi tiết khách hàng
-        });
+        customerAdapter = new com.example.customer_ledger_app.adapters.CustomerAdapter(
+                customers,
+                totalDebtMap,
+                totalPaidMap,
+                customer -> {
+                    // Xử lý click vào item nếu cần
+                },
+                customer -> {
+                    // Xác nhận xóa
+                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                            .setTitle("Xóa khách hàng")
+                            .setMessage("Bạn có chắc chắn muốn xóa khách hàng này?")
+                            .setPositiveButton("Xóa", (dialog, which) -> {
+                                firebaseHelper.deleteCustomer(customer.id,
+                                        () -> {
+                                            android.widget.Toast.makeText(requireContext(), "Đã xóa khách hàng", android.widget.Toast.LENGTH_SHORT).show();
+                                            loadCustomers();
+                                        },
+                                        error -> android.widget.Toast.makeText(requireContext(), "Lỗi xóa: " + error, android.widget.Toast.LENGTH_SHORT).show()
+                                );
+                            })
+                            .setNegativeButton("Hủy", null)
+                            .show();
+                }
+        );
         rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvCustomers.setAdapter(customerAdapter);
     }
@@ -58,10 +81,8 @@ public class CustomersFragment extends Fragment {
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Customer customer = doc.toObject(Customer.class);
-                            if (customer != null) {
-                                customer.id = doc.getId(); // Đảm bảo customerId đúng để map với tổng nợ/tổng trả
-                                customers.add(customer);
-                            }
+                            customer.id = doc.getId();
+                            customers.add(customer);
                         });
                     }
                     // Sau khi lấy customers, lấy debts và payments
@@ -72,6 +93,7 @@ public class CustomersFragment extends Fragment {
                 }
         );
     }
+    @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {
         // Reset map
         totalDebtMap.clear();
@@ -84,7 +106,6 @@ public class CustomersFragment extends Fragment {
                             Debt debt = doc.toObject(Debt.class);
                             String customerId = debt.getCustomer_id();
                             long amount = debt.getAmount();
-                            android.util.Log.d("CustomersFragment", "DEBT: customerId=" + customerId + ", amount=" + amount);
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
                         });
                     }
@@ -96,7 +117,6 @@ public class CustomersFragment extends Fragment {
                                         Payment payment = doc.toObject(Payment.class);
                                         String customerId = payment.getCustomerId();
                                         long amount = payment.getAmount();
-                                        android.util.Log.d("CustomersFragment", "PAYMENT: customerId=" + customerId + ", amount=" + amount);
                                         if (customerId != null) {
                                             totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
                                         }
@@ -113,5 +133,11 @@ public class CustomersFragment extends Fragment {
                     customerAdapter.notifyDataSetChanged();
                 }
         );
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadCustomers();
     }
 }

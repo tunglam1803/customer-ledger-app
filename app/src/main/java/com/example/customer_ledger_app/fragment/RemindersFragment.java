@@ -23,6 +23,7 @@ public class RemindersFragment extends Fragment {
     private RecyclerView rvReminders;
     private ReminderAdapter reminderAdapter;
     private List<Debt> reminders = new ArrayList<>();
+    private java.util.Map<String, String> customerNameMap = new java.util.HashMap<>();
     private TextView tvOverdueCount, tvUpcomingCount;
     private FirebaseHelper firebaseHelper;
 
@@ -44,7 +45,7 @@ public class RemindersFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        reminderAdapter = new ReminderAdapter(reminders, new ReminderAdapter.OnReminderActionListener() {
+        reminderAdapter = new ReminderAdapter(reminders, customerNameMap, new ReminderAdapter.OnReminderActionListener() {
             @Override
             public void onPayNow(Debt debt) {
                 // Mở dialog thanh toán
@@ -60,27 +61,47 @@ public class RemindersFragment extends Fragment {
     }
 
     private void loadReminders() {
-        firebaseHelper.getAllDebts(
-                querySnapshot -> {
-                    reminders.clear();
-                    long now = System.currentTimeMillis();
-
-                    if (querySnapshot != null) {
-                        querySnapshot.forEach(doc -> {
-                            Debt debt = doc.toObject(Debt.class);
-                            if (debt.getStatus() != null && debt.getStatus().equals("unpaid") && debt.getDue_date() < now + (3 * 24 * 60 * 60 * 1000)) {
-                                reminders.add(debt);
-                            }
+        // Lấy danh sách khách hàng trước, sau đó lấy debts
+        firebaseHelper.getCustomers(
+                customersSnapshot -> {
+                    customerNameMap.clear();
+                    if (customersSnapshot != null) {
+                        customersSnapshot.forEach(doc -> {
+                            com.example.customer_ledger_app.models.Customer customer = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
+                            customerNameMap.put(doc.getId(), customer.name);
                         });
                     }
-
-                    reminderAdapter.notifyDataSetChanged();
-                    updateStats();
+                    // Sau khi có map tên, lấy debts
+                    firebaseHelper.getAllDebts(
+                            querySnapshot -> {
+                                reminders.clear();
+                                long now = System.currentTimeMillis();
+                                if (querySnapshot != null) {
+                                    querySnapshot.forEach(doc -> {
+                                        Debt debt = doc.toObject(Debt.class);
+                                        if (debt.getStatus() != null && debt.getStatus().equals("unpaid") && debt.getDue_date() < now + (3 * 24 * 60 * 60 * 1000)) {
+                                            reminders.add(debt);
+                                        }
+                                    });
+                                }
+                                reminderAdapter.notifyDataSetChanged();
+                                updateStats();
+                            },
+                            error -> {
+                                // Handle error
+                            }
+                    );
                 },
                 error -> {
                     // Handle error
                 }
         );
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadReminders();
     }
 
     private void updateStats() {

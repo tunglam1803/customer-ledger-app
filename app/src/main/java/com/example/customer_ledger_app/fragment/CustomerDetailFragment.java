@@ -66,10 +66,37 @@ public class CustomerDetailFragment extends DialogFragment {
 
 
         btnEditCustomer.setOnClickListener(v -> {
-            if (etCustomerName != null) etCustomerName.setEnabled(true);
-            if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
-            if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
-            if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
+            if (btnEditCustomer.getText().toString().equals("Sửa")) {
+                // Chuyển sang chế độ sửa
+                if (etCustomerName != null) etCustomerName.setEnabled(true);
+                if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
+                if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
+                if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
+                btnEditCustomer.setText("Lưu");
+            } else {
+                // Lưu dữ liệu
+                String name = etCustomerName.getText().toString().trim();
+                String address = etCustomerAddress.getText().toString().trim();
+                String desc = etCustomerDesc.getText().toString().trim();
+                String phone = etCustomerPhone.getText().toString().trim();
+                java.util.Map<String, Object> updates = new java.util.HashMap<>();
+                updates.put("name", name);
+                updates.put("address", address);
+                updates.put("description", desc);
+                updates.put("phone", phone);
+                updates.put("updated_at", System.currentTimeMillis() / 1000);
+                firebaseHelper.updateCustomer(customerId, updates,
+                        () -> {
+                            if (etCustomerName != null) etCustomerName.setEnabled(false);
+                            if (etCustomerAddress != null) etCustomerAddress.setEnabled(false);
+                            if (etCustomerDesc != null) etCustomerDesc.setEnabled(false);
+                            if (etCustomerPhone != null) etCustomerPhone.setEnabled(false);
+                            btnEditCustomer.setText("Sửa");
+                            android.widget.Toast.makeText(requireContext(), "Cập nhật thành công", android.widget.Toast.LENGTH_SHORT).show();
+                        },
+                        error -> android.widget.Toast.makeText(requireContext(), "Lỗi cập nhật: " + error, android.widget.Toast.LENGTH_SHORT).show()
+                );
+            }
         });
 
         btnExport.setOnClickListener(v -> {
@@ -91,7 +118,6 @@ public class CustomerDetailFragment extends DialogFragment {
                             etCustomerName.setText(customer.getName());
                             etCustomerPhone.setText(customer.getPhone());
                             etCustomerAddress.setText(customer.getAddress() != null ? customer.getAddress() : "");
-                            etCustomerDesc.setText(customer.getDescription() != null ? customer.getDescription() : "");
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
                             loadDebtAndPaymentForCustomer(customerId);
@@ -120,6 +146,7 @@ public class CustomerDetailFragment extends DialogFragment {
                     if (debt != null && customerId.equals(debt.getCustomer_id())) {
                         long amount = debt.getAmount();
                         String debtId = doc.getId();
+                        etCustomerDesc.setText(debt.getDescription() != null ? debt.getDescription() : "");
                         totalDebt[0] += amount;
                         if (debtId != null) debtIdToAmount.put(debtId, amount);
                     }
