@@ -250,13 +250,41 @@
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
-    <!-- Buttons -->
+
+    <!-- Lịch sử nợ -->
+    <TextView
+        android:id="@+id/tvDebtHistoryLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Lịch sử nợ"
+        android:textStyle="bold"
+        android:textSize="16sp"
+        android:layout_marginTop="18dp"
+        android:textColor="@color/teal_700"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDebtHistory"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/edit_text_primary"/>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:orientation="horizontal"
         android:spacing="8dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAddDebt"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginRight="10dp"
+            android:text="Thêm nợ"
+            android:textColor="@color/white"
+            android:background="@drawable/btn_primary" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnEditCustomer"

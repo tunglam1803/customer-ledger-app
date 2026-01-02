@@ -18,6 +18,12 @@ import com.example.customer_ledger_app.models.Debt;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.app.AlertDialog;
+import android.text.InputType;
+import android.widget.LinearLayout;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 public class CustomerDetailFragment extends DialogFragment {
         @Override
         public void onStart() {
@@ -30,7 +36,8 @@ public class CustomerDetailFragment extends DialogFragment {
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone;
     private EditText etDebt, etPaidAmount, etRemainDebt;
-    private Button btnEditCustomer, btnExport;
+    private Button btnEditCustomer, btnExport, btnAddDebt;
+    private RecyclerView rvDebtHistory;
     private DebtAdapter debtAdapter;
     private List<Debt> debts = new ArrayList<>();
     private FirebaseHelper firebaseHelper;
@@ -51,6 +58,14 @@ public class CustomerDetailFragment extends DialogFragment {
         etCustomerPhone = view.findViewById(R.id.etCustomerPhone);
         btnEditCustomer = view.findViewById(R.id.btnEditCustomer);
         btnExport = view.findViewById(R.id.btnExport);
+        btnAddDebt = view.findViewById(R.id.btnAddDebt);
+        rvDebtHistory = view.findViewById(R.id.rvDebtHistory);
+
+        // Setup RecyclerView
+        debtAdapter = new DebtAdapter(debts, debt -> showDebtOptionsDialog(debt));
+        rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvDebtHistory.setAdapter(debtAdapter);
+        btnAddDebt.setOnClickListener(v -> showAddDebtDialog());
 
         // Get data từ Bundle
         if (getArguments() != null) {
@@ -104,6 +119,117 @@ public class CustomerDetailFragment extends DialogFragment {
         });
 
         return view;
+    }
+    // Hiển thị dialog thêm nợ mới
+    private void showAddDebtDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("Thêm nợ mới");
+        LinearLayout layout = new LinearLayout(getContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        final EditText etAmount = new EditText(getContext());
+        etAmount.setHint("Số tiền");
+        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        layout.addView(etAmount);
+
+        final EditText etDesc = new EditText(getContext());
+        etDesc.setHint("Mô tả");
+        layout.addView(etDesc);
+
+        final EditText etDueDate = new EditText(getContext());
+        etDueDate.setHint("Ngày hạn (timestamp)");
+        etDueDate.setInputType(InputType.TYPE_CLASS_NUMBER);
+        layout.addView(etDueDate);
+
+        builder.setView(layout);
+        builder.setPositiveButton("Thêm", (dialog, which) -> {
+            long amount = 0;
+            try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
+            String desc = etDesc.getText().toString();
+            long dueDate = 0;
+            try { dueDate = Long.parseLong(etDueDate.getText().toString()); } catch (Exception ignored) {}
+            Debt debt = new Debt();
+            debt.setCustomer_id(customerId);
+            debt.setAmount(amount);
+            debt.setDescription(desc);
+            debt.setDue_date(dueDate);
+            debt.setStatus("unpaid");
+            firebaseHelper.addDebt(debt, this::loadDebts, err -> android.widget.Toast.makeText(getContext(), "Lỗi thêm nợ: " + err, android.widget.Toast.LENGTH_SHORT).show());
+        });
+        builder.setNegativeButton("Hủy", null);
+        builder.show();
+    }
+
+    // Hiển thị dialog sửa/xóa nợ
+    private void showDebtOptionsDialog(Debt debt) {
+        String[] options = {"Sửa", "Xóa"};
+        new AlertDialog.Builder(getContext())
+                .setTitle("Tùy chọn phiếu nợ")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) showEditDebtDialog(debt);
+                    else if (which == 1) confirmDeleteDebt(debt);
+                })
+                .show();
+    }
+
+    private void showEditDebtDialog(Debt debt) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("Sửa phiếu nợ");
+        LinearLayout layout = new LinearLayout(getContext());
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        final EditText etAmount = new EditText(getContext());
+        etAmount.setHint("Số tiền");
+        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etAmount.setText(String.valueOf(debt.getAmount()));
+        layout.addView(etAmount);
+
+        final EditText etDesc = new EditText(getContext());
+        etDesc.setHint("Mô tả");
+        etDesc.setText(debt.getDescription());
+        layout.addView(etDesc);
+
+        final EditText etDueDate = new EditText(getContext());
+        etDueDate.setHint("Ngày hạn (timestamp)");
+        etDueDate.setInputType(InputType.TYPE_CLASS_NUMBER);
+        etDueDate.setText(String.valueOf(debt.getDue_date()));
+        layout.addView(etDueDate);
+
+        builder.setView(layout);
+        builder.setPositiveButton("Lưu", (dialog, which) -> {
+            long amount = 0;
+            try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
+            String desc = etDesc.getText().toString();
+            long dueDate = 0;
+            try { dueDate = Long.parseLong(etDueDate.getText().toString()); } catch (Exception ignored) {}
+            java.util.Map<String, Object> updates = new java.util.HashMap<>();
+            updates.put("amount", amount);
+            updates.put("description", desc);
+            updates.put("due_date", dueDate);
+            updates.put("updated_at", System.currentTimeMillis()/1000);
+            com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("debts")
+                    .document(debt.getId())
+                    .update(updates)
+                    .addOnSuccessListener(aVoid -> loadDebts())
+                    .addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+        });
+        builder.setNegativeButton("Hủy", null);
+        builder.show();
+    }
+
+    private void confirmDeleteDebt(Debt debt) {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Xóa phiếu nợ")
+                .setMessage("Bạn có chắc muốn xóa phiếu nợ này?")
+                .setPositiveButton("Xóa", (dialog, which) -> {
+                    com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("debts")
+                            .document(debt.getId())
+                            .delete()
+                            .addOnSuccessListener(aVoid -> loadDebts())
+                            .addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Lỗi xóa: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 
     @SuppressLint("DefaultLocale")
