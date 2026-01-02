@@ -50,15 +50,17 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDue_date()));
 
-        long daysRemaining = (debt.getDue_date() - System.currentTimeMillis()) / (1000 * 86400);
-        if (daysRemaining < 0) {
+        // Phân loại trạng thái nợ: overdue/upcoming, hiển thị chữ rõ ràng
+        long nowSeconds = System.currentTimeMillis() / 1000L;
+        long daysRemaining = (debt.getDue_date() - nowSeconds) / 86400;
+        if (debt.getDue_date() < nowSeconds) {
             holder.tvStatus.setText("🔴 Quá Hạn");
             holder.badgeStatus.setBackgroundResource(R.drawable.badge_overdue);
-            holder.tvDaysRemaining.setText((Math.abs(daysRemaining) + 1) + " ngày");
+            holder.tvDaysRemaining.setText(Math.abs(daysRemaining) + " ngày quá hạn");
         } else {
             holder.tvStatus.setText("🟡 Sắp Đến");
             holder.badgeStatus.setBackgroundResource(R.drawable.badge_upcoming);
-            holder.tvDaysRemaining.setText(daysRemaining + " ngày");
+            holder.tvDaysRemaining.setText(daysRemaining + " ngày nữa");
         }
 
         holder.btnPayNow.setOnClickListener(v -> listener.onPayNow(debt));
@@ -76,7 +78,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
 
     private String formatDate(long timestamp) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        return sdf.format(new Date(timestamp));
+        return sdf.format(new Date(timestamp * 1000L));
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

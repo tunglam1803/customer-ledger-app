@@ -5,6 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -17,7 +19,8 @@ import com.example.customer_ledger_app.models.Debt;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import com.example.customer_ledger_app.models.Payment;
+import com.example.customer_ledger_app.fragment.PaymentDialogFragment;
 
 public class RemindersFragment extends Fragment {
     private RecyclerView rvReminders;
@@ -48,7 +51,23 @@ public class RemindersFragment extends Fragment {
         reminderAdapter = new ReminderAdapter(reminders, customerNameMap, new ReminderAdapter.OnReminderActionListener() {
             @Override
             public void onPayNow(Debt debt) {
-                // Mở dialog thanh toán
+                PaymentDialogFragment dialog = PaymentDialogFragment.newInstance(debt);
+                dialog.setPaymentListener((amount, note) -> {
+                    if (amount > 0) {
+                        Payment payment = new Payment();
+                        payment.setCustomerId(debt.getCustomer_id());
+                        payment.setAmount(amount);
+                        payment.setPaidDate(System.currentTimeMillis()/1000);
+                        firebaseHelper.addPayment(payment,
+                                () -> {
+                                    Toast.makeText(getContext(), "Thanh toán thành công", Toast.LENGTH_SHORT).show();
+                                    loadReminders();
+                                },
+                                err -> Toast.makeText(getContext(), "Lỗi thanh toán: " + err, Toast.LENGTH_SHORT).show()
+                        );
+                    }
+                });
+                dialog.show(getParentFragmentManager(), "PaymentDialog");
             }
 
             @Override
@@ -61,28 +80,64 @@ public class RemindersFragment extends Fragment {
     }
 
     private void loadReminders() {
-        // Lấy danh sách khách hàng trước, sau đó lấy debts
+        // Lấy danh sách khách hàng trước, sau đó lấy debts và payments
         firebaseHelper.getCustomers(
-                customersSnapshot -> {
-                    customerNameMap.clear();
-                    if (customersSnapshot != null) {
-                        customersSnapshot.forEach(doc -> {
-                            com.example.customer_ledger_app.models.Customer customer = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
-                            customerNameMap.put(doc.getId(), customer.name);
-                        });
-                    }
-                    // Sau khi có map tên, lấy debts
-                    firebaseHelper.getAllDebts(
-                            querySnapshot -> {
-                                reminders.clear();
-                                long now = System.currentTimeMillis();
-                                if (querySnapshot != null) {
-                                    querySnapshot.forEach(doc -> {
-                                        Debt debt = doc.toObject(Debt.class);
-                                        if (debt.getStatus() != null && debt.getStatus().equals("unpaid") && debt.getDue_date() < now + (3 * 24 * 60 * 60 * 1000)) {
-                                            reminders.add(debt);
+            customersSnapshot -> {
+                customerNameMap.clear();
+                if (customersSnapshot != null) {
+                    customersSnapshot.forEach(doc -> {
+                        com.example.customer_ledger_app.models.Customer customer = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
+                        customerNameMap.put(doc.getId(), customer.name);
+                    });
+                }
+                // Lấy tất cả debts (không lọc status), gom nhóm theo customerId
+                firebaseHelper.getAllDebts(
+                    debtsSnapshot -> {
+                        java.util.Map<String, Long> totalDebtMap = new java.util.HashMap<>();
+                        java.util.Map<String, Long> latestDueDateMap = new java.util.HashMap<>();
+                        java.util.Map<String, Integer> debtCountMap = new java.util.HashMap<>();
+                        if (debtsSnapshot != null) {
+                            debtsSnapshot.forEach(doc -> {
+                                Debt debt = doc.toObject(Debt.class);
+                                String customerId = debt.getCustomer_id();
+                                long amount = debt.getAmount();
+                                totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
+                                // Đếm số phiếu nợ
+                                debtCountMap.put(customerId, debtCountMap.getOrDefault(customerId, 0) + 1);
+                                // Lấy ngày hạn gần nhất
+                                long due = debt.getDue_date();
+                                if (!latestDueDateMap.containsKey(customerId) || due > latestDueDateMap.get(customerId)) {
+                                    latestDueDateMap.put(customerId, due);
+                                }
+                            });
+                        }
+                        // Lấy payments
+                        firebaseHelper.getAllPayments(
+                            paymentsSnapshot -> {
+                                java.util.Map<String, Long> paidMap = new java.util.HashMap<>();
+                                if (paymentsSnapshot != null) {
+                                    paymentsSnapshot.forEach(doc -> {
+                                        Payment payment = doc.toObject(Payment.class);
+                                        if (payment != null && payment.getCustomerId() != null) {
+                                            String customerId = payment.getCustomerId();
+                                            paidMap.put(customerId, paidMap.getOrDefault(customerId, 0L) + payment.getAmount());
                                         }
                                     });
+                                }
+                                reminders.clear();
+                                for (String customerId : totalDebtMap.keySet()) {
+                                    long totalDebt = totalDebtMap.getOrDefault(customerId, 0L);
+                                    long paid = paidMap.getOrDefault(customerId, 0L);
+                                    long remain = totalDebt - paid;
+                                    if (remain > 0) {
+                                        Debt debt = new Debt();
+                                        debt.setCustomer_id(customerId);
+                                        debt.setAmount(remain);
+                                        debt.setStatus("unpaid");
+                                        debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
+                                        debt.setDescription("Còn " + debtCountMap.getOrDefault(customerId, 0) + " phiếu nợ");
+                                        reminders.add(debt);
+                                    }
                                 }
                                 reminderAdapter.notifyDataSetChanged();
                                 updateStats();
@@ -90,11 +145,16 @@ public class RemindersFragment extends Fragment {
                             error -> {
                                 // Handle error
                             }
-                    );
-                },
-                error -> {
-                    // Handle error
-                }
+                        );
+                    },
+                    error -> {
+                        // Handle error
+                    }
+                );
+            },
+            error -> {
+                // Handle error
+            }
         );
     }
 
@@ -105,7 +165,7 @@ public class RemindersFragment extends Fragment {
     }
 
     private void updateStats() {
-        long now = System.currentTimeMillis();
+        long now = System.currentTimeMillis()/1000;
 
         long overdue = reminders.stream()
                 .filter(d -> d.getDue_date() < now)

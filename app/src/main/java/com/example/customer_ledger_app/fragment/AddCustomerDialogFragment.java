@@ -141,6 +141,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         payment.setCustomerId(customerId);
                         payment.setAmount(paidAmount);
                         payment.setPaidDate(System.currentTimeMillis()/1000);
+                        payment.setNote("");
                         firebaseHelper.addPayment(payment, null, null);
                     }
                     Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();

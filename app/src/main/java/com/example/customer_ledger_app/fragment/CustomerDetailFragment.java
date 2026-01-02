@@ -7,7 +7,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import androidx.fragment.app.DialogFragment;
 
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.adapters.DebtAdapter;
@@ -15,24 +14,21 @@ import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Debt;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import android.app.AlertDialog;
-import android.text.InputType;
-import android.widget.LinearLayout;
+
+import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-public class CustomerDetailFragment extends DialogFragment {
-        @Override
-        public void onStart() {
-            super.onStart();
-            if (getDialog() != null && getDialog().getWindow() != null) {
-                int width = (int) (requireContext().getResources().getDisplayMetrics().widthPixels * 0.9);
-                getDialog().getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-            }
-        }
+public class CustomerDetailFragment extends Fragment {
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone;
     private EditText etDebt, etPaidAmount, etRemainDebt;
@@ -46,6 +42,10 @@ public class CustomerDetailFragment extends DialogFragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
+
+        // Hiển thị fragment_container khi mở chi tiết
+        android.view.View containerView = requireActivity().findViewById(R.id.fragment_container);
+        if (containerView != null) containerView.setVisibility(android.view.View.VISIBLE);
 
         etDebt = view.findViewById(R.id.etDebt);
         etPaidAmount = view.findViewById(R.id.etPaidAmount);
@@ -62,7 +62,7 @@ public class CustomerDetailFragment extends DialogFragment {
         rvDebtHistory = view.findViewById(R.id.rvDebtHistory);
 
         // Setup RecyclerView
-        debtAdapter = new DebtAdapter(debts, debt -> showDebtOptionsDialog(debt));
+        debtAdapter = new DebtAdapter(debts, this::showDebtOptionsDialog);
         rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvDebtHistory.setAdapter(debtAdapter);
         btnAddDebt.setOnClickListener(v -> showAddDebtDialog());
@@ -79,17 +79,17 @@ public class CustomerDetailFragment extends DialogFragment {
         loadCustomerData();
         loadDebts();
 
-
         btnEditCustomer.setOnClickListener(v -> {
             if (btnEditCustomer.getText().toString().equals("Sửa")) {
-                // Chuyển sang chế độ sửa
+                // Chuyển sang chế độ sửa, KHÔNG cho sửa ngày tạo
                 if (etCustomerName != null) etCustomerName.setEnabled(true);
                 if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
                 if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
                 if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
+                if (etCreatedAt != null) etCreatedAt.setEnabled(false); // Không cho sửa ngày tạo
                 btnEditCustomer.setText("Lưu");
             } else {
-                // Lưu dữ liệu
+                // Lưu dữ liệu, ngày cập nhật sẽ tự động update
                 String name = etCustomerName.getText().toString().trim();
                 String address = etCustomerAddress.getText().toString().trim();
                 String desc = etCustomerDesc.getText().toString().trim();
@@ -106,6 +106,7 @@ public class CustomerDetailFragment extends DialogFragment {
                             if (etCustomerAddress != null) etCustomerAddress.setEnabled(false);
                             if (etCustomerDesc != null) etCustomerDesc.setEnabled(false);
                             if (etCustomerPhone != null) etCustomerPhone.setEnabled(false);
+                            if (etCreatedAt != null) etCreatedAt.setEnabled(false);
                             btnEditCustomer.setText("Sửa");
                             android.widget.Toast.makeText(requireContext(), "Cập nhật thành công", android.widget.Toast.LENGTH_SHORT).show();
                         },
@@ -118,36 +119,45 @@ public class CustomerDetailFragment extends DialogFragment {
             android.widget.Toast.makeText(requireContext(), "Tính năng xuất sắp ra mắt", android.widget.Toast.LENGTH_SHORT).show();
         });
 
+        // Xử lý nút back
+        android.widget.ImageButton btnBack = view.findViewById(R.id.btnBack);
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> {
+                android.view.View containerView2 = requireActivity().findViewById(R.id.fragment_container);
+                if (containerView2 != null) containerView2.setVisibility(android.view.View.GONE);
+                requireActivity().onBackPressed();
+            });
+        }
+
         return view;
     }
     // Hiển thị dialog thêm nợ mới
     private void showAddDebtDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Thêm nợ mới");
-        LinearLayout layout = new LinearLayout(getContext());
-        layout.setOrientation(LinearLayout.VERTICAL);
-
-        final EditText etAmount = new EditText(getContext());
-        etAmount.setHint("Số tiền");
-        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
-        layout.addView(etAmount);
-
-        final EditText etDesc = new EditText(getContext());
-        etDesc.setHint("Mô tả");
-        layout.addView(etDesc);
-
-        final EditText etDueDate = new EditText(getContext());
-        etDueDate.setHint("Ngày hạn (timestamp)");
-        etDueDate.setInputType(InputType.TYPE_CLASS_NUMBER);
-        layout.addView(etDueDate);
-
-        builder.setView(layout);
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_debt, null);
+        final EditText etAmount = dialogView.findViewById(R.id.etAmount);
+        final EditText etDesc = dialogView.findViewById(R.id.etDesc);
+        final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+        final long[] dueDateSeconds = {0};
+        etDueDate.setOnClickListener(v -> {
+            java.util.Calendar calendar = java.util.Calendar.getInstance();
+            new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                calendar.set(year, month, dayOfMonth, 0, 0, 0);
+                calendar.set(java.util.Calendar.MILLISECOND, 0);
+                long millis = calendar.getTimeInMillis();
+                dueDateSeconds[0] = millis / 1000L;
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                etDueDate.setText(sdf.format(calendar.getTime()));
+            }, calendar.get(java.util.Calendar.YEAR), calendar.get(java.util.Calendar.MONTH), calendar.get(java.util.Calendar.DAY_OF_MONTH)).show();
+        });
+        builder.setView(dialogView);
         builder.setPositiveButton("Thêm", (dialog, which) -> {
             long amount = 0;
             try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
             String desc = etDesc.getText().toString();
-            long dueDate = 0;
-            try { dueDate = Long.parseLong(etDueDate.getText().toString()); } catch (Exception ignored) {}
+            long dueDate = dueDateSeconds[0];
             Debt debt = new Debt();
             debt.setCustomer_id(customerId);
             debt.setAmount(amount);
@@ -162,47 +172,61 @@ public class CustomerDetailFragment extends DialogFragment {
 
     // Hiển thị dialog sửa/xóa nợ
     private void showDebtOptionsDialog(Debt debt) {
-        String[] options = {"Sửa", "Xóa"};
-        new AlertDialog.Builder(getContext())
-                .setTitle("Tùy chọn phiếu nợ")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) showEditDebtDialog(debt);
-                    else if (which == 1) confirmDeleteDebt(debt);
-                })
-                .show();
+        // Nếu phiếu nợ đã thanh toán thì chỉ cho xóa, không cho sửa
+        if (debt.getStatus() != null && debt.getStatus().equals("paid")) {
+            String[] options = {"Xóa"};
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Tùy chọn phiếu nợ")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) confirmDeleteDebt(debt);
+                    })
+                    .show();
+        } else {
+            String[] options = {"Sửa", "Xóa"};
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Tùy chọn phiếu nợ")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) showEditDebtDialog(debt);
+                        else if (which == 1) confirmDeleteDebt(debt);
+                    })
+                    .show();
+        }
     }
 
     private void showEditDebtDialog(Debt debt) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Sửa phiếu nợ");
-        LinearLayout layout = new LinearLayout(getContext());
-        layout.setOrientation(LinearLayout.VERTICAL);
-
-        final EditText etAmount = new EditText(getContext());
-        etAmount.setHint("Số tiền");
-        etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_debt, null);
+        final EditText etAmount = dialogView.findViewById(R.id.etAmount);
+        final EditText etDesc = dialogView.findViewById(R.id.etDesc);
+        final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
         etAmount.setText(String.valueOf(debt.getAmount()));
-        layout.addView(etAmount);
-
-        final EditText etDesc = new EditText(getContext());
-        etDesc.setHint("Mô tả");
         etDesc.setText(debt.getDescription());
-        layout.addView(etDesc);
-
-        final EditText etDueDate = new EditText(getContext());
-        etDueDate.setHint("Ngày hạn (timestamp)");
-        etDueDate.setInputType(InputType.TYPE_CLASS_NUMBER);
-        etDueDate.setText(String.valueOf(debt.getDue_date()));
-        layout.addView(etDueDate);
-
-        builder.setView(layout);
+        final long[] dueDateSeconds = {debt.getDue_date()};
+        if (debt.getDue_date() > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
+        }
+        etDueDate.setOnClickListener(v -> {
+            Calendar calendar = Calendar.getInstance();
+            if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
+            new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                calendar.set(year, month, dayOfMonth, 0, 0, 0);
+                calendar.set(Calendar.MILLISECOND, 0);
+                long millis = calendar.getTimeInMillis();
+                dueDateSeconds[0] = millis / 1000L;
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
+                etDueDate.setText(sdf.format(calendar.getTime()));
+            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+        });
+        builder.setView(dialogView);
         builder.setPositiveButton("Lưu", (dialog, which) -> {
             long amount = 0;
             try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
             String desc = etDesc.getText().toString();
-            long dueDate = 0;
-            try { dueDate = Long.parseLong(etDueDate.getText().toString()); } catch (Exception ignored) {}
-            java.util.Map<String, Object> updates = new java.util.HashMap<>();
+            long dueDate = dueDateSeconds[0];
+            Map<String, Object> updates = new HashMap<>();
             updates.put("amount", amount);
             updates.put("description", desc);
             updates.put("due_date", dueDate);

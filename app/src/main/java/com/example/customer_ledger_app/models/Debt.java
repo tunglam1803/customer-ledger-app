@@ -1,6 +1,8 @@
 package com.example.customer_ledger_app.models;
 
-public class Debt {
+import java.io.Serializable;
+
+public class Debt implements Serializable {
     private String id;
     private String customer_id;
     private long amount;

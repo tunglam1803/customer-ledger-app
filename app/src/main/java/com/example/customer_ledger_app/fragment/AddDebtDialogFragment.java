@@ -57,7 +57,7 @@ public class AddDebtDialogFragment extends DialogFragment {
             Date date = sdf.parse(dateStr);
             return date.getTime();
         } catch (Exception e) {
-            return System.currentTimeMillis();
+            return System.currentTimeMillis()/1000;
         }
     }
 }

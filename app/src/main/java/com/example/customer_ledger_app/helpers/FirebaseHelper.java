@@ -200,11 +200,43 @@ public class FirebaseHelper {
         paymentMap.put("customerId", payment.getCustomerId());
         paymentMap.put("amount", payment.getAmount());
         paymentMap.put("paidDate", payment.getPaidDate());
+        paymentMap.put("note", payment.getNote());
         paymentMap.put("user_id", userId);
         db.collection("payments")
                 .add(paymentMap)
                 .addOnSuccessListener(docRef -> {
                     Log.d(TAG, "✅ Payment added: " + docRef.getId());
+                    // Sau khi thêm payment, kiểm tra các debts của customer
+                    db.collection("debts")
+                        .whereEqualTo("customer_id", payment.getCustomerId())
+                        .whereEqualTo("user_id", userId)
+                        .get()
+                        .addOnSuccessListener(debtsSnapshot -> {
+                            if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
+                                for (com.google.firebase.firestore.DocumentSnapshot debtDoc : debtsSnapshot.getDocuments()) {
+                                    com.example.customer_ledger_app.models.Debt debt = debtDoc.toObject(com.example.customer_ledger_app.models.Debt.class);
+                                    if (debt != null) {
+                                        // Tính tổng payments cho debt này
+                                        db.collection("payments")
+                                            .whereEqualTo("customerId", payment.getCustomerId())
+                                            .whereEqualTo("user_id", userId)
+                                            .get()
+                                            .addOnSuccessListener(paymentsSnapshot -> {
+                                                long totalPaid = 0;
+                                                if (paymentsSnapshot != null) {
+                                                    for (com.google.firebase.firestore.DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
+                                                        com.example.customer_ledger_app.models.Payment pay = payDoc.toObject(com.example.customer_ledger_app.models.Payment.class);
+                                                        if (pay != null) totalPaid += pay.getAmount();
+                                                    }
+                                                }
+                                                if (totalPaid >= debt.getAmount() && !"paid".equals(debt.getStatus())) {
+                                                    debtDoc.getReference().update("status", "paid");
+                                                }
+                                            });
+                                    }
+                                }
+                            }
+                        });
                     if (listener != null) listener.onSuccess();
                 })
                 .addOnFailureListener(e -> {

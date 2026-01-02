@@ -67,17 +67,15 @@ public class HomeFragment extends Fragment {
 
     private void setupRecyclerView() {
         adapter = new CustomerAdapter(
-                customers,
-                totalDebtMap,
-                totalPaidMap,
-                customer -> {
-                    Bundle args = new Bundle();
-                    args.putString("customerId", customer.id);
-                    args.putString("customerName", customer.name);
-                    CustomerDetailFragment fragment = new CustomerDetailFragment();
-                    fragment.setArguments(args);
-                    fragment.show(requireActivity().getSupportFragmentManager(), "CustomerDetail");
-                },
+            customers,
+            totalDebtMap,
+            totalPaidMap,
+            customer -> {
+                android.content.Intent intent = new android.content.Intent(requireContext(), com.example.customer_ledger_app.activity.CustomerDetailActivity.class);
+                intent.putExtra("customerId", customer.id);
+                intent.putExtra("customerName", customer.name);
+                startActivity(intent);
+            },
                 customer -> {
                     // Xác nhận xóa
                     new AlertDialog.Builder(requireContext())

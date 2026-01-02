@@ -22,8 +22,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.Button;
+import com.google.android.material.textfield.TextInputEditText;
+
 public class CustomersFragment extends Fragment {
     private RecyclerView rvCustomers;
+    private Button btnFilterAll, btnFilterOwing, btnFilterPaid;
+    private TextInputEditText etSearch;
+    private List<Customer> allCustomers = new ArrayList<>();
+    private String currentFilter = "all";
     private CustomerAdapter customerAdapter;
     private final List<Customer> customers = new ArrayList<>();
     private final Map<String, Long> totalDebtMap = new HashMap<>();
@@ -35,23 +44,72 @@ public class CustomersFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_customers, container, false);
 
         rvCustomers = view.findViewById(R.id.rvCustomersFilter);
+        btnFilterAll = view.findViewById(R.id.btnFilterAll);
+        btnFilterOwing = view.findViewById(R.id.btnFilterOwing);
+        btnFilterPaid = view.findViewById(R.id.btnFilterPaid);
+        etSearch = view.findViewById(R.id.etSearch);
 
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
 
         setupRecyclerView();
+        setupFilterButtons();
+        setupSearch();
         loadCustomers();
 
         return view;
     }
+        private void setupFilterButtons() {
+            View.OnClickListener tabListener = v -> {
+                if (v == btnFilterAll) currentFilter = "all";
+                else if (v == btnFilterOwing) currentFilter = "owing";
+                else if (v == btnFilterPaid) currentFilter = "paid";
+                updateTabUI();
+                filterAndDisplayCustomers();
+            };
+            btnFilterAll.setOnClickListener(tabListener);
+            btnFilterOwing.setOnClickListener(tabListener);
+            btnFilterPaid.setOnClickListener(tabListener);
+            updateTabUI();
+        }
+
+        private void updateTabUI() {
+            int selectedColor = getResources().getColor(R.color.teal_700);
+            int unselectedColor = getResources().getColor(R.color.white);
+            int selectedText = getResources().getColor(R.color.white);
+            int unselectedText = getResources().getColor(R.color.teal_700);
+            btnFilterAll.setBackgroundColor(currentFilter.equals("all") ? selectedColor : unselectedColor);
+            btnFilterOwing.setBackgroundColor(currentFilter.equals("owing") ? selectedColor : unselectedColor);
+            btnFilterPaid.setBackgroundColor(currentFilter.equals("paid") ? selectedColor : unselectedColor);
+            btnFilterAll.setTextColor(currentFilter.equals("all") ? selectedText : unselectedText);
+            btnFilterOwing.setTextColor(currentFilter.equals("owing") ? selectedText : unselectedText);
+            btnFilterPaid.setTextColor(currentFilter.equals("paid") ? selectedText : unselectedText);
+        }
+
+        private void setupSearch() {
+            etSearch.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    filterAndDisplayCustomers();
+                }
+                @Override
+                public void afterTextChanged(Editable s) {}
+            });
+        }
     private void setupRecyclerView() {
         customerAdapter = new com.example.customer_ledger_app.adapters.CustomerAdapter(
-                customers,
-                totalDebtMap,
-                totalPaidMap,
-                customer -> {
-                    // Xử lý click vào item nếu cần
-                },
+            customers,
+            totalDebtMap,
+            totalPaidMap,
+            customer -> {
+                // Mở CustomerDetailActivity khi click
+                android.content.Intent intent = new android.content.Intent(requireContext(), com.example.customer_ledger_app.activity.CustomerDetailActivity.class);
+                intent.putExtra("customerId", customer.getId());
+                intent.putExtra("customerName", customer.getName());
+                startActivity(intent);
+            },
                 customer -> {
                     // Xác nhận xóa
                     new androidx.appcompat.app.AlertDialog.Builder(requireContext())
@@ -77,12 +135,12 @@ public class CustomersFragment extends Fragment {
     private void loadCustomers() {
         firebaseHelper.getCustomers(
                 (querySnapshot) -> {
-                    customers.clear();
+                    allCustomers.clear();
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Customer customer = doc.toObject(Customer.class);
                             customer.id = doc.getId();
-                            customers.add(customer);
+                            allCustomers.add(customer);
                         });
                     }
                     // Sau khi lấy customers, lấy debts và payments
@@ -95,10 +153,8 @@ public class CustomersFragment extends Fragment {
     }
     @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {
-        // Reset map
         totalDebtMap.clear();
         totalPaidMap.clear();
-        // Lấy debts
         firebaseHelper.getAllDebts(
                 debtsSnapshot -> {
                     if (debtsSnapshot != null) {
@@ -109,7 +165,6 @@ public class CustomersFragment extends Fragment {
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
                         });
                     }
-                    // Sau khi lấy debts, lấy tiếp payments
                     firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
                                 if (paymentsSnapshot != null) {
@@ -122,17 +177,40 @@ public class CustomersFragment extends Fragment {
                                         }
                                     });
                                 }
-                                customerAdapter.notifyDataSetChanged();
+                                filterAndDisplayCustomers();
                             },
                             error -> {
-                                customerAdapter.notifyDataSetChanged();
+                                filterAndDisplayCustomers();
                             }
                     );
                 },
                 error -> {
-                    customerAdapter.notifyDataSetChanged();
+                    filterAndDisplayCustomers();
                 }
         );
+    }
+    // Lọc và hiển thị danh sách khách hàng theo filter và search
+    @SuppressLint("NotifyDataSetChanged")
+    private void filterAndDisplayCustomers() {
+        String keyword = etSearch.getText() != null ? etSearch.getText().toString().trim().toLowerCase() : "";
+        customers.clear();
+        for (Customer customer : allCustomers) {
+            String customerId = customer.getId();
+            long totalDebt = totalDebtMap.getOrDefault(customerId, 0L);
+            long totalPaid = totalPaidMap.getOrDefault(customerId, 0L);
+            long remaining = totalDebt - totalPaid;
+            boolean owing = remaining > 0;
+            boolean paid = (totalDebt > 0 && remaining == 0) || (totalDebt == 0 && totalPaid == 0);
+            boolean matchFilter = currentFilter.equals("all")
+                    || (currentFilter.equals("owing") && owing)
+                    || (currentFilter.equals("paid") && paid);
+            boolean matchSearch = customer.getName().toLowerCase().contains(keyword)
+                    || (customer.getPhone() != null && customer.getPhone().toLowerCase().contains(keyword));
+            if (matchFilter && matchSearch) {
+                customers.add(customer);
+            }
+        }
+        customerAdapter.notifyDataSetChanged();
     }
 
     @Override
