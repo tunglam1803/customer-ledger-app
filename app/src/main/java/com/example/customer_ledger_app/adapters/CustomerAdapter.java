@@ -43,9 +43,11 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         Customer customer = customers.get(position);
         holder.tvName.setText(customer.getName());
         holder.tvPhone.setText(customer.getPhone());
-        long totalDebt = totalDebtMap != null && totalDebtMap.containsKey(customer.getId()) ? totalDebtMap.get(customer.getId()) : 0;
-        long totalPaid = totalPaidMap != null && totalPaidMap.containsKey(customer.getId()) ? totalPaidMap.get(customer.getId()) : 0;
+        String customerId = customer.getId();
+        long totalDebt = totalDebtMap != null && totalDebtMap.containsKey(customerId) ? totalDebtMap.get(customerId) : 0;
+        long totalPaid = totalPaidMap != null && totalPaidMap.containsKey(customerId) ? totalPaidMap.get(customerId) : 0;
         long remaining = totalDebt - totalPaid;
+        android.util.Log.d("CustomerAdapter", "customerId=" + customerId + ", totalDebt=" + totalDebt + ", totalPaid=" + totalPaid + ", remaining=" + remaining);
         holder.tvRemaining.setText(formatCurrency(remaining));
         holder.itemView.setOnClickListener(v -> listener.onCustomerClick(customer));
     }

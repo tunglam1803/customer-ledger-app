@@ -67,12 +67,11 @@ public class FirebaseHelper {
     // ========== ADD DEBT ==========
     public void addDebt(Debt debt, OnSuccessListener listener, OnFailureListener failureListener) {
         Map<String, Object> debtMap = new HashMap<>();
-        debtMap.put("customer_id", debt.customerId);
+        debtMap.put("customer_id", debt.getCustomer_id());
         debtMap.put("user_id", userId);
-        debtMap.put("amount", debt.amount);
-        debtMap.put("due_date", debt.dueDate);
+        debtMap.put("amount", debt.getAmount());
+        debtMap.put("due_date", debt.getDue_date());
         debtMap.put("status", "unpaid");
-        debtMap.put("paid_amount", 0L);
         debtMap.put("created_at", System.currentTimeMillis()/1000);
         debtMap.put("updated_at", System.currentTimeMillis()/1000);
 
@@ -138,10 +137,10 @@ public class FirebaseHelper {
                             OnFailureListener failureListener) {
         db.collection("debts")
                 .whereEqualTo("user_id", userId)
-                .whereEqualTo("status", "unpaid")  // ← Chỉ lấy nợ chưa thanh toán
+                // KHÔNG filter status, lấy tất cả các khoản nợ của user
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
-                    Log.d(TAG, "✅ Fetched " + querySnapshot.size() + " unpaid debts");
+                    Log.d(TAG, "✅ Fetched " + querySnapshot.size() + " debts (all status)");
                     if (listener != null) listener.onSuccess(querySnapshot);
                 })
                 .addOnFailureListener(e -> {

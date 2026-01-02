@@ -1,55 +1,39 @@
 package com.example.customer_ledger_app.models;
 
-import java.io.Serializable;
+public class Debt {
+    private String id;
+    private String customer_id;
+    private long amount;
+    private String status;
+    private long created_at;
+    private long updated_at;
+    private String user_id;
+    private long due_date;
 
-public class Debt implements Serializable {
-    public String id;
-    public String customerId;
-    public long amount;
-    public long dueDate;
-    public String status;
-    public long paid_amount;
-    public long createdAt;
-    public long updatedAt;
+    public Debt() {}
 
-    public Debt() {
-        this.status = "unpaid";
-        this.paid_amount = 0;
-    }
-
-    public Debt(String id, String customerId, long amount, long description, long dueDate) {
-        this.id = id;
-        this.customerId = customerId;
-        this.amount = amount;
-        this.updatedAt = updatedAt;
-        this.dueDate = dueDate;
-        this.status = "unpaid";
-        this.paid_amount = 0;
-        this.createdAt = System.currentTimeMillis();
-    }
-
-    // Getters & Setters
+    // Getter & Setter cho tất cả các trường trên
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
-    public String getCustomerId() { return customerId; }
-    public void setCustomerId(String customerId) { this.customerId = customerId; }
+    public String getCustomer_id() { return customer_id; }
+    public void setCustomer_id(String customer_id) { this.customer_id = customer_id; }
 
     public long getAmount() { return amount; }
     public void setAmount(long amount) { this.amount = amount; }
 
-    public long getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(long updatedAt) { this.updatedAt = updatedAt; }
-
-    public long getDueDate() { return dueDate; }
-    public void setDueDate(long dueDate) { this.dueDate = dueDate; }
-
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public long getPaid_amount() { return paid_amount; }
-    public void setPaid_amount(long paid_amount) { this.paid_amount = paid_amount; }
+    public long getCreated_at() { return created_at; }
+    public void setCreated_at(long created_at) { this.created_at = created_at; }
 
-    public long getCreatedAt() { return createdAt; }
-    public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
+    public long getUpdated_at() { return updated_at; }
+    public void setUpdated_at(long updated_at) { this.updated_at = updated_at; }
+
+    public String getUser_id() { return user_id; }
+    public void setUser_id(String user_id) { this.user_id = user_id; }
+
+    public long getDue_date() { return due_date; }
+    public void setDue_date(long due_date) { this.due_date = due_date; }
 }

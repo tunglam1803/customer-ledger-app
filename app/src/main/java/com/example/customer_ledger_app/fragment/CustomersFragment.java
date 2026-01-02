@@ -43,7 +43,6 @@ public class CustomersFragment extends Fragment {
 
         return view;
     }
-
     private void setupRecyclerView() {
         customerAdapter = new CustomerAdapter(customers, totalDebtMap, totalPaidMap, customer -> {
             // Mở chi tiết khách hàng
@@ -54,12 +53,15 @@ public class CustomersFragment extends Fragment {
 
     private void loadCustomers() {
         firebaseHelper.getCustomers(
-                querySnapshot -> {
+                (querySnapshot) -> {
                     customers.clear();
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Customer customer = doc.toObject(Customer.class);
-                            customers.add(customer);
+                            if (customer != null) {
+                                customer.id = doc.getId(); // Đảm bảo customerId đúng để map với tổng nợ/tổng trả
+                                customers.add(customer);
+                            }
                         });
                     }
                     // Sau khi lấy customers, lấy debts và payments
@@ -70,49 +72,44 @@ public class CustomersFragment extends Fragment {
                 }
         );
     }
-
     private void loadDebtsAndPayments() {
         // Reset map
         totalDebtMap.clear();
         totalPaidMap.clear();
-        // Map để join debtId -> customerId
-        Map<String, String> debtIdToCustomerId = new HashMap<>();
-        Map<String, String> paymentIdToCustomerId = new HashMap<>();
         // Lấy debts
         firebaseHelper.getAllDebts(
                 debtsSnapshot -> {
                     if (debtsSnapshot != null) {
                         debtsSnapshot.forEach(doc -> {
                             Debt debt = doc.toObject(Debt.class);
-                            String customerId = debt.getCustomerId();
-                            String debtId = debt.getId();
+                            String customerId = debt.getCustomer_id();
                             long amount = debt.getAmount();
+                            android.util.Log.d("CustomersFragment", "DEBT: customerId=" + customerId + ", amount=" + amount);
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
-                            if (debtId != null) debtIdToCustomerId.put(debtId, customerId);
                         });
                     }
+                    // Sau khi lấy debts, lấy tiếp payments
+                    firebaseHelper.getAllPayments(
+                            paymentsSnapshot -> {
+                                if (paymentsSnapshot != null) {
+                                    paymentsSnapshot.forEach(doc -> {
+                                        Payment payment = doc.toObject(Payment.class);
+                                        String customerId = payment.getCustomerId();
+                                        long amount = payment.getAmount();
+                                        android.util.Log.d("CustomersFragment", "PAYMENT: customerId=" + customerId + ", amount=" + amount);
+                                        if (customerId != null) {
+                                            totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
+                                        }
+                                    });
+                                }
+                                customerAdapter.notifyDataSetChanged();
+                            },
+                            error -> {
+                                customerAdapter.notifyDataSetChanged();
+                            }
+                    );
                 },
                 error -> {
-                    // Handle error
-                    customerAdapter.notifyDataSetChanged();
-                }
-        );
-
-        // Lấy payments
-        firebaseHelper.getAllPayments(
-                paymentsSnapshot -> {
-                    if (paymentsSnapshot != null) {
-                        paymentsSnapshot.forEach(doc -> {
-                            Payment payment = doc.toObject(Payment.class);
-                            String customerId  = payment.getCustomerId();
-                            long amount = payment.getAmount();
-                            totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
-                            if (payment.getId() != null) paymentIdToCustomerId.put(payment.getId(), customerId);
-                        });
-                    }
-                },
-                error -> {
-                    // Handle error
                     customerAdapter.notifyDataSetChanged();
                 }
         );

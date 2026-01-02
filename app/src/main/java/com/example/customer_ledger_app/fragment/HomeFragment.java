@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -52,7 +53,7 @@ public class HomeFragment extends Fragment {
         initViews(view);
         setupRecyclerView();
         setupFAB();
-        loadCustomers();
+        // KHÔNG gọi loadCustomers() ở đây để tránh nhân đôi dữ liệu
     }
 
     private void initViews(View view) {
@@ -84,42 +85,23 @@ public class HomeFragment extends Fragment {
         });
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void loadCustomers() {
         Toast.makeText(getContext(), "⏳ Đang tải...", Toast.LENGTH_SHORT).show();
 
         firebaseHelper.getCustomers(
                 querySnapshot -> {
                     customers.clear();
-                    totalDebt = 0;
-                    totalPaid = 0;
-
-                    querySnapshot.forEach(doc -> {
-                        Customer customer = doc.toObject(Customer.class);
-                        customer.id = doc.getId();
-
-                        // Đảm bảo lấy đúng kiểu Long, nếu không thì parse từ String
-                        Object debtObj = doc.get("total_debt");
-                        Object paidObj = doc.get("total_paid");
-                        long debt = 0, paid = 0;
-                        if (debtObj instanceof Number) {
-                            debt = ((Number) debtObj).longValue();
-                        } else if (debtObj instanceof String) {
-                            try { debt = Long.parseLong((String) debtObj); } catch (Exception ignored) {}
-                        }
-                        if (paidObj instanceof Number) {
-                            paid = ((Number) paidObj).longValue();
-                        } else if (paidObj instanceof String) {
-                            try { paid = Long.parseLong((String) paidObj); } catch (Exception ignored) {}
-                        }
-
-                        customers.add(customer);
-                        totalDebt += debt;
-                        totalPaid += paid;
-                    });
-
-                    updateStats();
+                    if (querySnapshot != null) {
+                        querySnapshot.forEach(doc -> {
+                            Customer customer = doc.toObject(Customer.class);
+                            customer.id = doc.getId();
+                            customers.add(customer);
+                        });
+                    }
+                    // Sau khi lấy customers, lấy debts/payments để tính tổng
+                    loadDebtsAndPayments();
                     adapter.notifyDataSetChanged();
-
                     if (customers.isEmpty()) {
                         Toast.makeText(getContext(), "Chưa có khách hàng", Toast.LENGTH_SHORT).show();
                     } else {
@@ -127,6 +109,55 @@ public class HomeFragment extends Fragment {
                     }
                 },
                 error -> Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show()
+        );
+    }
+
+    private void loadDebtsAndPayments() {
+        totalDebtMap.clear();
+        totalPaidMap.clear();
+        totalDebt = 0;
+        totalPaid = 0;
+        firebaseHelper.getAllDebts(
+                debtsSnapshot -> {
+                    if (debtsSnapshot != null) {
+                        debtsSnapshot.forEach(doc -> {
+                            com.example.customer_ledger_app.models.Debt debt = doc.toObject(com.example.customer_ledger_app.models.Debt.class);
+                            String customerId = debt.getCustomer_id();
+                            long amount = debt.getAmount();
+                            totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
+                        });
+                    }
+                    firebaseHelper.getAllPayments(
+                            paymentsSnapshot -> {
+                                if (paymentsSnapshot != null) {
+                                    paymentsSnapshot.forEach(doc -> {
+                                        com.example.customer_ledger_app.models.Payment payment = doc.toObject(com.example.customer_ledger_app.models.Payment.class);
+                                        String customerId = payment.getCustomerId();
+                                        long amount = payment.getAmount();
+                                        if (customerId != null) {
+                                            totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
+                                        }
+                                    });
+                                }
+                                // Tính tổng nợ/đã thu cho toàn bộ khách hàng
+                                totalDebt = 0;
+                                totalPaid = 0;
+                                for (Long value : totalDebtMap.values()) totalDebt += value;
+                                for (Long value : totalPaidMap.values()) totalPaid += value;
+                                updateStats();
+                                // Cập nhật lại danh sách khách hàng với số nợ mới nhất
+                                if (adapter != null) adapter.notifyDataSetChanged();
+                            },
+                            error -> {
+                                updateStats();
+                                if (adapter != null) adapter.notifyDataSetChanged();
+                            }
+                    );
+                },
+                error -> {
+                    updateStats();
+                    if (adapter != null) adapter.notifyDataSetChanged();
+                }
         );
     }
 

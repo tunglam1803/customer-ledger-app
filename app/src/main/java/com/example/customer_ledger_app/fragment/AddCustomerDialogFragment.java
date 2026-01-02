@@ -127,11 +127,11 @@ public class AddCustomerDialogFragment extends DialogFragment {
                     // Thêm debt nếu có
                     if (debtAmount > 0) {
                         Debt debt = new Debt();
-                        debt.setCustomerId(customerId);
+                        debt.setCustomer_id(customerId);
                         debt.setAmount(debtAmount);
                         debt.setStatus("unpaid");
-                        debt.setCreatedAt(System.currentTimeMillis()/1000);
-                        debt.setUpdatedAt(System.currentTimeMillis()/1000);
+                        debt.setCreated_at(System.currentTimeMillis()/1000);
+                        debt.setUpdated_at(System.currentTimeMillis()/1000);
                         firebaseHelper.addDebt(debt, null, null);
                     }
                     // Thêm payment nếu có

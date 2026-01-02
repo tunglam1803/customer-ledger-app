@@ -117,7 +117,7 @@ public class CustomerDetailFragment extends DialogFragment {
             if (debtsSnapshot != null) {
                 for (com.google.firebase.firestore.DocumentSnapshot doc : debtsSnapshot) {
                     com.example.customer_ledger_app.models.Debt debt = doc.toObject(com.example.customer_ledger_app.models.Debt.class);
-                    if (debt != null && customerId.equals(debt.getCustomerId())) {
+                    if (debt != null && customerId.equals(debt.getCustomer_id())) {
                         long amount = debt.getAmount();
                         String debtId = doc.getId();
                         totalDebt[0] += amount;
