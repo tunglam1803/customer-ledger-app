@@ -40,6 +40,7 @@ public class HomeFragment extends Fragment {
     private long totalPaid = 0;
 
     private FirebaseHelper firebaseHelper;
+    private androidx.swiperefreshlayout.widget.SwipeRefreshLayout swipeRefreshLayout;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -62,11 +63,21 @@ public class HomeFragment extends Fragment {
     }
 
     private void initViews(View view) {
+        // Nếu bạn chưa thêm SwipeRefreshLayout vào layout, hãy thêm nó vào fragment_home.xml:
+        // <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        //     android:id="@+id/swipeRefreshLayout"
+        //     ... >
+        //     <RecyclerView ... />
+        // </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         rvCustomers = view.findViewById(R.id.rvCustomers);
         fabAddCustomer = view.findViewById(R.id.fabAddCustomer);
         tvTotalDebt = view.findViewById(R.id.tvTotalDebt);
         tvPaid = view.findViewById(R.id.tvPaid);
         tvRemaining = view.findViewById(R.id.tvRemaining);
+        if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setOnRefreshListener(this::loadCustomers);
+        }
     }
 
     private void setupRecyclerView() {
@@ -112,8 +123,9 @@ public class HomeFragment extends Fragment {
 
     @SuppressLint("NotifyDataSetChanged")
     private void loadCustomers() {
-        Toast.makeText(getContext(), "⏳ Đang tải...", Toast.LENGTH_SHORT).show();
-
+        if (swipeRefreshLayout != null && !swipeRefreshLayout.isRefreshing()) {
+            swipeRefreshLayout.setRefreshing(true);
+        }
         firebaseHelper.getCustomers(
                 querySnapshot -> {
                     customers.clear();
@@ -132,8 +144,12 @@ public class HomeFragment extends Fragment {
                     } else {
                         Toast.makeText(getContext(), "Tải " + customers.size() + " khách hàng", Toast.LENGTH_SHORT).show();
                     }
+                    if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 },
-                error -> Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show()
+                error -> {
+                    Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
+                }
         );
     }
 
@@ -207,6 +223,12 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        // Không tự động load lại khi quay lại màn hình, chỉ load khi khởi tạo hoặc người dùng kéo xuống refresh
+    }
+    @Override
+    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
+        super.onActivityCreated(savedInstanceState);
+        // Load dữ liệu lần đầu khi fragment được tạo
         loadCustomers();
     }
 }
