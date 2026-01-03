@@ -3,6 +3,7 @@ package com.example.customer_ledger_app.helpers;
 import android.util.Log;
 
 import com.example.customer_ledger_app.models.Payment;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.example.customer_ledger_app.models.Debt;
@@ -128,7 +129,7 @@ public class FirebaseHelper {
                 .get()
                 .addOnSuccessListener(debtsSnapshot -> {
                     if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
-                        for (com.google.firebase.firestore.DocumentSnapshot doc : debtsSnapshot.getDocuments()) {
+                        for (DocumentSnapshot doc : debtsSnapshot.getDocuments()) {
                             doc.getReference().delete();
                         }
                     }
@@ -139,7 +140,7 @@ public class FirebaseHelper {
                             .get()
                             .addOnSuccessListener(paymentsSnapshot -> {
                                 if (paymentsSnapshot != null && !paymentsSnapshot.isEmpty()) {
-                                    for (com.google.firebase.firestore.DocumentSnapshot doc : paymentsSnapshot.getDocuments()) {
+                                    for (DocumentSnapshot doc : paymentsSnapshot.getDocuments()) {
                                         doc.getReference().delete();
                                     }
                                 }
@@ -213,8 +214,8 @@ public class FirebaseHelper {
                         .get()
                         .addOnSuccessListener(debtsSnapshot -> {
                             if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
-                                for (com.google.firebase.firestore.DocumentSnapshot debtDoc : debtsSnapshot.getDocuments()) {
-                                    com.example.customer_ledger_app.models.Debt debt = debtDoc.toObject(com.example.customer_ledger_app.models.Debt.class);
+                                for (DocumentSnapshot debtDoc : debtsSnapshot.getDocuments()) {
+                                    Debt debt = debtDoc.toObject(Debt.class);
                                     if (debt != null) {
                                         // Tính tổng payments cho debt này
                                         db.collection("payments")
@@ -224,8 +225,8 @@ public class FirebaseHelper {
                                             .addOnSuccessListener(paymentsSnapshot -> {
                                                 long totalPaid = 0;
                                                 if (paymentsSnapshot != null) {
-                                                    for (com.google.firebase.firestore.DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
-                                                        com.example.customer_ledger_app.models.Payment pay = payDoc.toObject(com.example.customer_ledger_app.models.Payment.class);
+                                                    for (DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
+                                                        Payment pay = payDoc.toObject(Payment.class);
                                                         if (pay != null) totalPaid += pay.getAmount();
                                                     }
                                                 }

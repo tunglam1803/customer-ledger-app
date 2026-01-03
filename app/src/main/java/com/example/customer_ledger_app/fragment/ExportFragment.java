@@ -19,14 +19,12 @@ import com.example.customer_ledger_app.models.Customer;
 import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.QuerySnapshot;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.pdf.PdfDocument;
-import android.text.TextUtils;
 
 import java.io.File;
 import java.io.FileOutputStream;

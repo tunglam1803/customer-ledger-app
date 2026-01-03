@@ -1,6 +1,7 @@
 package com.example.customer_ledger_app.fragment;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,10 +15,13 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.activity.CustomerDetailActivity;
 import com.example.customer_ledger_app.adapters.CustomerAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
+import com.example.customer_ledger_app.models.Debt;
+import com.example.customer_ledger_app.models.Payment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +75,7 @@ public class HomeFragment extends Fragment {
             totalDebtMap,
             totalPaidMap,
             customer -> {
-                android.content.Intent intent = new android.content.Intent(requireContext(), com.example.customer_ledger_app.activity.CustomerDetailActivity.class);
+                Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
                 intent.putExtra("customerId", customer.id);
                 intent.putExtra("customerName", customer.name);
                 startActivity(intent);
@@ -142,7 +146,7 @@ public class HomeFragment extends Fragment {
                 debtsSnapshot -> {
                     if (debtsSnapshot != null) {
                         debtsSnapshot.forEach(doc -> {
-                            com.example.customer_ledger_app.models.Debt debt = doc.toObject(com.example.customer_ledger_app.models.Debt.class);
+                            Debt debt = doc.toObject(Debt.class);
                             String customerId = debt.getCustomer_id();
                             long amount = debt.getAmount();
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
@@ -152,7 +156,7 @@ public class HomeFragment extends Fragment {
                             paymentsSnapshot -> {
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
-                                        com.example.customer_ledger_app.models.Payment payment = doc.toObject(com.example.customer_ledger_app.models.Payment.class);
+                                        Payment payment = doc.toObject(Payment.class);
                                         String customerId = payment.getCustomerId();
                                         long amount = payment.getAmount();
                                         if (customerId != null) {

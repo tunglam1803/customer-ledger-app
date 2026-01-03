@@ -2,6 +2,9 @@ package com.example.customer_ledger_app;
 
 import android.app.Application;
 import android.util.Log;
+
+import androidx.appcompat.app.AppCompatDelegate;
+
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -11,6 +14,7 @@ public class MyApp extends Application {
 
     @Override
     public void onCreate() {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         super.onCreate();
         Log.d(TAG, "Initializing Firebase...");
 

@@ -15,10 +15,14 @@ import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.adapters.ReminderAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
+import com.example.customer_ledger_app.models.Customer;
 import com.example.customer_ledger_app.models.Debt;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import com.example.customer_ledger_app.models.Payment;
 import com.example.customer_ledger_app.fragment.PaymentDialogFragment;
 
@@ -92,17 +96,17 @@ public class RemindersFragment extends Fragment {
                 customerNameMap.clear();
                 if (customersSnapshot != null) {
                     customersSnapshot.forEach(doc -> {
-                        com.example.customer_ledger_app.models.Customer customer = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
+                        Customer customer = doc.toObject(Customer.class);
                         customerNameMap.put(doc.getId(), customer.name);
                     });
                 }
                 // Lấy tất cả debts (không lọc status), gom nhóm theo customerId
                 firebaseHelper.getAllDebts(
                     debtsSnapshot -> {
-                        java.util.Map<String, Long> totalDebtMap = new java.util.HashMap<>();
-                        java.util.Map<String, Long> latestDueDateMap = new java.util.HashMap<>();
-                        java.util.Map<String, Integer> debtCountMap = new java.util.HashMap<>();
-                        java.util.Map<String, String> latestDebtIdMap = new java.util.HashMap<>();
+                        Map<String, Long> totalDebtMap = new HashMap<>();
+                        Map<String, Long> latestDueDateMap = new HashMap<>();
+                        Map<String, Integer> debtCountMap = new HashMap<>();
+                        Map<String, String> latestDebtIdMap = new HashMap<>();
                         if (debtsSnapshot != null) {
                             debtsSnapshot.forEach(doc -> {
                                 Debt debt = doc.toObject(Debt.class);

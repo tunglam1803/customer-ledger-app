@@ -47,7 +47,37 @@ public class PaymentDialogFragment extends DialogFragment {
         EditText etAmount = view.findViewById(R.id.etPaymentAmount);
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
         etAmount.setHint("Nhập số tiền thanh toán");
-        etAmount.setText(String.valueOf(debt != null ? debt.getAmount() : 0));
+        if (debt != null) {
+            etAmount.setText(String.format(java.util.Locale.getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
+        } else {
+            etAmount.setText("");
+        }
+        // Format số tiền khi nhập: 1.000.000
+        etAmount.addTextChangedListener(new android.text.TextWatcher() {
+            private String current = "";
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                if (!s.toString().equals(current)) {
+                    etAmount.removeTextChangedListener(this);
+                    String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
+                    if (!cleanString.isEmpty()) {
+                        long parsed = Long.parseLong(cleanString);
+                        String formatted = String.format(java.util.Locale.getDefault(), "%,d", parsed).replace(',', '.');
+                        current = formatted;
+                        etAmount.setText(formatted);
+                        etAmount.setSelection(formatted.length());
+                    } else {
+                        current = "";
+                        etAmount.setText("");
+                    }
+                    etAmount.addTextChangedListener(this);
+                }
+            }
+        });
 
         EditText etNote = view.findViewById(R.id.etPaymentNote);
         // Ẩn trường ngày thanh toán nếu có
@@ -61,7 +91,10 @@ public class PaymentDialogFragment extends DialogFragment {
         view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.btnSave).setOnClickListener(v -> {
             long amount = 0;
-            try { amount = Long.parseLong(etAmount.getText().toString()); } catch (Exception ignored) {}
+            try {
+                String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
+                amount = Long.parseLong(amountStr);
+            } catch (Exception ignored) {}
             String note = etNote.getText().toString();
             if (listener != null) listener.onPaymentConfirmed(amount, note);
             dialog.dismiss();
