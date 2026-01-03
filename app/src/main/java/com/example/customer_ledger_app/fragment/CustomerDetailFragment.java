@@ -363,30 +363,39 @@ public class CustomerDetailFragment extends Fragment {
     // Lấy tổng nợ và tổng trả cho customerId
     @SuppressLint({"DefaultLocale", "SetTextI18n"})
     private void loadDebtAndPaymentForCustomer(String customerId) {
-        // Map debtId -> amount
-        Map<String, Long> debtIdToAmount = new HashMap<>();
+        // Tối ưu: chỉ lấy debts/payments của customerId, cập nhật UI sau khi cả hai đều xong
         final long[] totalDebt = {0};
         final long[] totalPaid = {0};
-        // Lấy debts
-        firebaseHelper.getAllDebts(debtsSnapshot -> {
+        final boolean[] debtsLoaded = {false};
+        final boolean[] paymentsLoaded = {false};
+        final String[] customerDesc = {""};
+
+        // Lấy debts của customerId
+        firebaseHelper.getDebts(customerId, debtsSnapshot -> {
             if (debtsSnapshot != null) {
                 for (DocumentSnapshot doc : debtsSnapshot) {
                     Debt debt = doc.toObject(Debt.class);
-                    if (debt != null && customerId.equals(debt.getCustomer_id())) {
-                        long amount = debt.getAmount();
-                        String debtId = doc.getId();
-                        etCustomerDesc.setText(debt.getDescription() != null ? debt.getDescription() : "");
-                        totalDebt[0] += amount;
-                        if (debtId != null) debtIdToAmount.put(debtId, amount);
+                    if (debt != null) {
+                        totalDebt[0] += debt.getAmount();
+                        if (debt.getDescription() != null && !debt.getDescription().isEmpty()) {
+                            customerDesc[0] = debt.getDescription();
+                        }
                     }
                 }
             }
+            debtsLoaded[0] = true;
+            // Khi cả hai đã xong thì cập nhật UI
+            if (paymentsLoaded[0]) {
+                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+            }
         }, error -> {
-            etDebt.setText("0 VNĐ");
-            etPaidAmount.setText("0 VNĐ");
-            etRemainDebt.setText("0 VNĐ");
+            debtsLoaded[0] = true;
+            if (paymentsLoaded[0]) {
+                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+            }
         });
-        // Lấy payments
+
+        // Lấy payments của customerId
         firebaseHelper.getAllPayments(paymentsSnapshot -> {
             if (paymentsSnapshot != null) {
                 for (DocumentSnapshot doc : paymentsSnapshot) {
@@ -396,15 +405,27 @@ public class CustomerDetailFragment extends Fragment {
                     }
                 }
             }
-            long remain = totalDebt[0] - totalPaid[0];
-            etDebt.setText(String.format("%,d VNĐ", totalDebt[0]));
-            etPaidAmount.setText(String.format("%,d VNĐ", totalPaid[0]));
-            etRemainDebt.setText(String.format("%,d VNĐ", remain));
+            paymentsLoaded[0] = true;
+            if (debtsLoaded[0]) {
+                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+            }
         }, error -> {
-            etDebt.setText(String.format("%,d VNĐ", totalDebt[0]));
-            etPaidAmount.setText("0 VNĐ");
-            etRemainDebt.setText(String.format("%,d VNĐ", totalDebt[0]));
+            paymentsLoaded[0] = true;
+            if (debtsLoaded[0]) {
+                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+            }
         });
+    }
+
+    // Hàm cập nhật UI tổng nợ, đã trả, còn nợ
+    private void updateDebtUI(long totalDebt, long totalPaid, String desc) {
+        long remain = totalDebt - totalPaid;
+        etDebt.setText(String.format("%,d VNĐ", totalDebt));
+        etPaidAmount.setText(String.format("%,d VNĐ", totalPaid));
+        etRemainDebt.setText(String.format("%,d VNĐ", remain));
+        if (etCustomerDesc != null && desc != null && !desc.isEmpty()) {
+            etCustomerDesc.setText(desc);
+        }
     }
 
     private String formatDate(Long timestamp) {
