@@ -1,5 +1,7 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -8,6 +10,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
@@ -57,12 +62,12 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportExcel() {
+        android.app.AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
-
                         Workbook workbook = new XSSFWorkbook();
                         Sheet sheet = workbook.createSheet("Danh sách khách hàng");
                         Row header = sheet.createRow(0);
@@ -78,7 +83,6 @@ public class ExportFragment extends Fragment {
                                 continue;
                             }
                             String customerId = customer.getId();
-                            // Gộp các phiếu nợ theo customerId
                             long tongNo = 0;
                             long tongDaTra = 0;
                             long conThieu = 0;
@@ -89,10 +93,8 @@ public class ExportFragment extends Fragment {
                             for (DocumentSnapshot debtDoc : debtsSnapshot) {
                                 Debt debt = debtDoc.toObject(Debt.class);
                                 if (debt == null || debt.getCustomer_id() == null || !debt.getCustomer_id().equals(customerId)) continue;
-                                // Ghi chú
                                 if (ghiChu.length() > 0) ghiChu.append(", ");
                                 ghiChu.append(debt.getDescription() != null ? debt.getDescription() : "");
-                                // Tổng nợ
                                 tongNo += debt.getAmount();
                                 if (ngayTaoPhieuNoMoiNhat == null || debt.getCreated_at() > ngayTaoPhieuNoMoiNhat) {
                                         ngayTaoPhieuNoMoiNhat = debt.getCreated_at();
@@ -101,7 +103,6 @@ public class ExportFragment extends Fragment {
                                     hanTraLauNhat = debt.getDue_date();
                                 }
                             }
-                            // Tổng tiền đã trả và ngày trả mới nhất
                             for (DocumentSnapshot payDoc : paymentsSnapshot) {
                                 Payment payment = payDoc.toObject(Payment.class);
                                 if (payment != null && payment.getCustomerId() != null && payment.getCustomerId().equals(customerId)) {
@@ -110,7 +111,6 @@ public class ExportFragment extends Fragment {
                                 }
                             }
                             conThieu = tongNo - tongDaTra;
-                            // Nếu khách hàng không có phiếu nợ thì bỏ qua
                             if (tongNo == 0 && tongDaTra == 0) continue;
                             Row row = sheet.createRow(rowIdx++);
                             int col = 0;
@@ -134,8 +134,8 @@ public class ExportFragment extends Fragment {
                         workbook.write(fos);
                         fos.close();
                         workbook.close();
+                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
                         Toast.makeText(requireContext(), "Xuất Excel thành công: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
-                        // Mở file Excel
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -146,14 +146,25 @@ public class ExportFragment extends Fragment {
                             Toast.makeText(requireContext(), "Không tìm thấy ứng dụng để mở file Excel. Hãy cài đặt ứng dụng đọc Excel như Microsoft Excel hoặc WPS Office.", Toast.LENGTH_LONG).show();
                         }
                     } catch (Exception e) {
+                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
                         Toast.makeText(requireContext(), "Lỗi xuất Excel: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     }
-                }, err -> Toast.makeText(requireContext(), "Lỗi lấy payments: " + err, Toast.LENGTH_SHORT).show());
-            }, err -> Toast.makeText(requireContext(), "Lỗi lấy debts: " + err, Toast.LENGTH_SHORT).show());
-        }, err -> Toast.makeText(requireContext(), "Lỗi lấy customers: " + err, Toast.LENGTH_SHORT).show());
+                }, err -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    Toast.makeText(requireContext(), "Lỗi lấy payments: " + err, Toast.LENGTH_SHORT).show();
+                });
+            }, err -> {
+                if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                Toast.makeText(requireContext(), "Lỗi lấy debts: " + err, Toast.LENGTH_SHORT).show();
+            });
+        }, err -> {
+            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+            Toast.makeText(requireContext(), "Lỗi lấy customers: " + err, Toast.LENGTH_SHORT).show();
+        });
     }
 
     private void exportPDF() {
+        android.app.AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
@@ -384,6 +395,7 @@ public class ExportFragment extends Fragment {
                         pdfDocument.writeTo(fos);
                         fos.close();
                         pdfDocument.close();
+                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
                         Toast.makeText(requireContext(), "Xuất PDF thành công: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
                         // Mở file PDF
                         Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -396,15 +408,48 @@ public class ExportFragment extends Fragment {
                             Toast.makeText(requireContext(), "Không tìm thấy ứng dụng để mở file PDF. Hãy cài đặt ứng dụng đọc PDF như Adobe Acrobat Reader.", Toast.LENGTH_LONG).show();
                         }
                     } catch (Exception e) {
+                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
                         Toast.makeText(requireContext(), "Lỗi xuất PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
                     }
-                }, err -> Toast.makeText(requireContext(), "Lỗi lấy payments: " + err, Toast.LENGTH_SHORT).show());
-            }, err -> Toast.makeText(requireContext(), "Lỗi lấy debts: " + err, Toast.LENGTH_SHORT).show());
-        }, err -> Toast.makeText(requireContext(), "Lỗi lấy customers: " + err, Toast.LENGTH_SHORT).show());
+                }, err -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    Toast.makeText(requireContext(), "Lỗi lấy payments: " + err, Toast.LENGTH_SHORT).show();
+                });
+            }, err -> {
+                if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                Toast.makeText(requireContext(), "Lỗi lấy debts: " + err, Toast.LENGTH_SHORT).show();
+            });
+        }, err -> {
+            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+            Toast.makeText(requireContext(), "Lỗi lấy customers: " + err, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    // Hiển thị ProgressDialog đơn giản
+    @SuppressLint("SetTextI18n")
+    private AlertDialog showProgressDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        builder.setCancelable(false);
+        // Layout custom: ProgressBar + TextView
+        LinearLayout layout = new LinearLayout(requireContext());
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad, pad, pad);
+        ProgressBar progressBar = new ProgressBar(requireContext());
+        TextView textView = new TextView(requireContext());
+        textView.setText("Đang xuất file, vui lòng chờ...");
+        textView.setTextSize(16);
+        textView.setPadding(pad, 0, 0, 0);
+        layout.addView(progressBar);
+        layout.addView(textView);
+        builder.setView(layout);
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        return dialog;
     }
 
     private void exportQR() {
-        // TODO: Implement QR code export
+        Toast.makeText(requireContext(), "Tính năng sắp ra mắt", Toast.LENGTH_SHORT).show();;
     }
 
     private String formatDate(Long timestamp) {
