@@ -1,6 +1,7 @@
 package com.example.customer_ledger_app.fragment;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.activity.CustomerDetailActivity;
 import com.example.customer_ledger_app.adapters.CustomerAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
@@ -99,13 +101,13 @@ public class CustomersFragment extends Fragment {
             });
         }
     private void setupRecyclerView() {
-        customerAdapter = new com.example.customer_ledger_app.adapters.CustomerAdapter(
+        customerAdapter = new CustomerAdapter(
             customers,
             totalDebtMap,
             totalPaidMap,
             customer -> {
                 // Mở CustomerDetailActivity khi click
-                android.content.Intent intent = new android.content.Intent(requireContext(), com.example.customer_ledger_app.activity.CustomerDetailActivity.class);
+                Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
                 intent.putExtra("customerId", customer.getId());
                 intent.putExtra("customerName", customer.getName());
                 startActivity(intent);

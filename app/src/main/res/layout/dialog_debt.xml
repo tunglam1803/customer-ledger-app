@@ -25,7 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:hint="Số tiền"
-            android:inputType="text"
+            android:inputType="number"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
@@ -86,7 +86,9 @@
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
             android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColorHint="@color/black_900"
+            android:focusable="false"
+            android:clickable="true" />
     </LinearLayout>
 
 </LinearLayout>

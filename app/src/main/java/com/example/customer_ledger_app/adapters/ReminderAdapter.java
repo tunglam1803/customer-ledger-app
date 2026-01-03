@@ -8,7 +8,9 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.fragment.RemindersFragment;
 import com.example.customer_ledger_app.models.Debt;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -72,7 +74,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
             final android.widget.EditText etAmount = dialogView.findViewById(R.id.etAmount);
             final android.widget.EditText etDesc = dialogView.findViewById(R.id.etDesc);
             final android.widget.EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
-            etAmount.setText(String.valueOf(debt.getAmount()));
+            etAmount.setText(String.format(java.util.Locale.getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
             etDesc.setText(debt.getDescription());
             etAmount.setEnabled(false);
             etDesc.setEnabled(false);
@@ -96,7 +98,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
             builder.setView(dialogView);
             builder.setPositiveButton("Sửa ngày hạn", (dialog, which) -> {
                 long newDueDate = dueDateSeconds[0];
-                com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("debts")
+                FirebaseFirestore.getInstance().collection("debts")
                         .document(debt.getId())
                         .update("due_date", newDueDate, "updated_at", System.currentTimeMillis()/1000)
                         .addOnSuccessListener(aVoid -> {
@@ -107,8 +109,8 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                                 androidx.fragment.app.FragmentManager fm = ((androidx.fragment.app.FragmentActivity) activity).getSupportFragmentManager();
                                 java.util.List<androidx.fragment.app.Fragment> fragments = fm.getFragments();
                                 for (androidx.fragment.app.Fragment f : fragments) {
-                                    if (f instanceof com.example.customer_ledger_app.fragment.RemindersFragment) {
-                                        ((com.example.customer_ledger_app.fragment.RemindersFragment) f).reloadRemindersFromAdapter();
+                                    if (f instanceof RemindersFragment) {
+                                        ((RemindersFragment) f).reloadRemindersFromAdapter();
                                     }
                                 }
                             }
