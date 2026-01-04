@@ -103,14 +103,14 @@ public class CustomerDetailFragment extends Fragment {
         loadDebts();
 
         btnEditCustomer.setOnClickListener(v -> {
-            if (btnEditCustomer.getText().toString().equals("Sửa")) {
+            if (btnEditCustomer.getText().toString().equals("Sửa TTKH")) {
                 // Chuyển sang chế độ sửa, KHÔNG cho sửa ngày tạo
                 if (etCustomerName != null) etCustomerName.setEnabled(true);
                 if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
                 if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
                 if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
                 if (etCreatedAt != null) etCreatedAt.setEnabled(false); // Không cho sửa ngày tạo
-                btnEditCustomer.setText("Lưu");
+                btnEditCustomer.setText("Lưu TTKH");
             } else {
                 // Lưu dữ liệu, ngày cập nhật sẽ tự động update
                 String name = etCustomerName.getText().toString().trim();
@@ -161,17 +161,23 @@ public class CustomerDetailFragment extends Fragment {
         final EditText etAmount = dialogView.findViewById(R.id.etAmount);
         final EditText etDesc = dialogView.findViewById(R.id.etDesc);
         final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
-        final long[] dueDateSeconds = {0};
+
+        // Mặc định due date là ngày hiện tại
+        Calendar calendar = Calendar.getInstance();
+        long defaultDateSeconds = calendar.getTimeInMillis() / 1000L;
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        etDueDate.setText(sdf.format(calendar.getTime()));
+        final long[] dueDateSeconds = {defaultDateSeconds};
+
         etDueDate.setOnClickListener(v -> {
-            Calendar calendar = Calendar.getInstance();
+            Calendar cal = Calendar.getInstance();
             new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
-                calendar.set(year, month, dayOfMonth, 0, 0, 0);
-                calendar.set(Calendar.MILLISECOND, 0);
-                long millis = calendar.getTimeInMillis();
+                cal.set(year, month, dayOfMonth, 0, 0, 0);
+                cal.set(Calendar.MILLISECOND, 0);
+                long millis = cal.getTimeInMillis();
                 dueDateSeconds[0] = millis / 1000L;
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                etDueDate.setText(sdf.format(calendar.getTime()));
-            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+                etDueDate.setText(sdf.format(cal.getTime()));
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
         });
         // Format số tiền khi nhập: 1.000.000
         etAmount.addTextChangedListener(new android.text.TextWatcher() {
@@ -222,25 +228,108 @@ public class CustomerDetailFragment extends Fragment {
 
     // Hiển thị dialog sửa/xóa nợ
     private void showDebtOptionsDialog(Debt debt) {
-        // Nếu phiếu nợ đã thanh toán thì chỉ cho xóa, không cho sửa
-        if (debt.getStatus() != null && debt.getStatus().equals("paid")) {
-            String[] options = {"Xóa"};
-            new AlertDialog.Builder(getContext())
-                    .setTitle("Tùy chọn phiếu nợ")
-                    .setItems(options, (dialog, which) -> {
-                        if (which == 0) confirmDeleteDebt(debt);
-                    })
-                    .show();
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("Chi tiết phiếu nợ");
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_add_debt, null);
+
+        EditText etDescription = dialogView.findViewById(R.id.etDescription);
+        EditText etAmount = dialogView.findViewById(R.id.etAmount);
+        EditText etCreatedDate = dialogView.findViewById(R.id.etCreatedDate);
+        EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+        View btnDelete = dialogView.findViewById(R.id.btnDeleteDebt);
+        androidx.appcompat.widget.AppCompatButton btnSave = dialogView.findViewById(R.id.btnSave);
+
+        // Set dữ liệu
+        etDescription.setText(debt.getDescription() != null ? debt.getDescription() : "");
+        etAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
+        if (debt.getCreated_at() > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            etCreatedDate.setText(sdf.format(new Date(debt.getCreated_at() * 1000L)));
         } else {
-            String[] options = {"Sửa", "Xóa"};
-            new AlertDialog.Builder(getContext())
-                    .setTitle("Tùy chọn phiếu nợ")
-                    .setItems(options, (dialog, which) -> {
-                        if (which == 0) showEditDebtDialog(debt);
-                        else if (which == 1) confirmDeleteDebt(debt);
-                    })
-                    .show();
+            etCreatedDate.setText("");
         }
+        if (debt.getDue_date() > 0) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
+        } else {
+            etDueDate.setText("");
+        }
+
+
+        // Ban đầu: chỉ xem, không cho sửa
+        etDescription.setEnabled(false);
+        etAmount.setEnabled(false);
+        etDueDate.setEnabled(false);
+        etCreatedDate.setEnabled(false);
+
+        // Nếu phiếu nợ đã thanh toán thì disable nút Sửa, chỉ cho xóa
+        if (debt.getStatus() != null && debt.getStatus().equals("paid")) {
+            btnSave.setEnabled(false);
+            btnSave.setText("Đã thanh toán");
+        } else {
+            btnSave.setText("Sửa");
+        }
+
+        // Chọn ngày cho etDueDate (chỉ khi cho sửa)
+        etDueDate.setOnClickListener(v -> {
+            if (etDueDate.isEnabled()) {
+                Calendar calendar = Calendar.getInstance();
+                if (debt.getDue_date() > 0) calendar.setTimeInMillis(debt.getDue_date() * 1000L);
+                new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                    calendar.set(year, month, dayOfMonth, 0, 0, 0);
+                    calendar.set(Calendar.MILLISECOND, 0);
+                    long millis = calendar.getTimeInMillis();
+                    etDueDate.setText(new SimpleDateFormat("dd/MM/yyyy").format(new Date(millis)));
+                }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+
+        // Khi ấn Sửa: cho sửa các trường (trừ ngày tạo), đổi nút thành Lưu
+        btnSave.setOnClickListener(v -> {
+            if (!etDescription.isEnabled()) {
+                etDescription.setEnabled(true);
+                etAmount.setEnabled(true);
+                etDueDate.setEnabled(true);
+                etCreatedDate.setEnabled(false); // Không cho sửa ngày tạo phiếu
+                btnSave.setText("Lưu");
+            } else {
+                // Lưu dữ liệu
+                String desc = etDescription.getText().toString();
+                long amount = 0;
+                try {
+                    String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
+                    amount = Long.parseLong(amountStr);
+                } catch (Exception ignored) {}
+                long dueDate = 0;
+                try {
+                    String dueDateStr = etDueDate.getText().toString();
+                    if (!dueDateStr.isEmpty()) {
+                        Date date = new SimpleDateFormat("dd/MM/yyyy").parse(dueDateStr);
+                        dueDate = date.getTime() / 1000L;
+                    }
+                } catch (Exception ignored) {}
+                Map<String, Object> updates = new HashMap<>();
+                updates.put("amount", amount);
+                updates.put("description", desc);
+                updates.put("due_date", dueDate);
+                updates.put("updated_at", System.currentTimeMillis()/1000);
+                FirebaseFirestore.getInstance().collection("debts")
+                        .document(debt.getId())
+                        .update(updates)
+                        .addOnSuccessListener(aVoid -> {
+                            loadDebts();
+                            Toast.makeText(getContext(), "Đã lưu phiếu nợ", Toast.LENGTH_SHORT).show();
+                        })
+                        .addOnFailureListener(e -> Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            }
+        });
+
+        // Xử lý nút Xóa
+        btnDelete.setOnClickListener(v -> confirmDeleteDebt(debt));
+
+        builder.setView(dialogView);
+        builder.show();
     }
 
     private void showEditDebtDialog(Debt debt) {
@@ -557,8 +646,8 @@ public class CustomerDetailFragment extends Fragment {
 
     private long parseDate(String dateStr) {
         try {
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy", getDefault());
-            java.util.Date date = sdf.parse(dateStr);
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", getDefault());
+            Date date = sdf.parse(dateStr);
             return date.getTime() / 1000;
         } catch (Exception e) {
             return 0;

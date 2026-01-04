@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Thêm Phiếu Nợ"
+        android:text="Mô Tả Phiếu Nợ"
         android:textColor="@color/black"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mô Tả *"
+            android:text="Mô Tả"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Số Tiền (VNĐ) *"
+            android:text="Số Tiền (VNĐ)"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -63,8 +63,36 @@
             android:id="@+id/etAmount"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập số tiền"
+            android:hint="Số tiền"
             android:inputType="number"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/edit_text_background"
+            android:textColor="@color/black"
+            android:textColorHint="@color/teal_200" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ngày làm phiếu nợ"
+            android:textColor="@color/teal_700"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <EditText
+            android:id="@+id/etCreatedDate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="Ngày tạo phiếu"
+            android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
@@ -82,7 +110,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ngày Hạn *"
+            android:text="Ngày Hạn"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -98,7 +126,9 @@
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
             android:textColor="@color/black"
-            android:textColorHint="@color/teal_200" />
+            android:textColorHint="@color/teal_200"
+            android:focusable="false"
+            android:clickable="true" />
     </LinearLayout>
 
     <!-- Buttons -->
@@ -108,21 +138,23 @@
         android:orientation="horizontal"
         android:spacing="8dp">
 
-        <Button
-            android:id="@+id/btnCancel"
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnDeleteDebt"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Hủy"
-            android:textColor="@color/teal_700"
+            android:layout_marginRight="15dp"
+            android:text="Xóa"
+            android:textColor="@color/white"
             android:background="@drawable/btn_cancel" />
 
-        <Button
-            android:id="@+id/btnAdd"
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSave"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="✅ Thêm"
+            android:layout_marginLeft="15dp"
+            android:text="Sửa"
             android:textColor="@color/white"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
