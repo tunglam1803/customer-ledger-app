@@ -133,6 +133,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         debt.setDescription(description);
                         debt.setCreated_at(System.currentTimeMillis()/1000);
                         debt.setUpdated_at(System.currentTimeMillis()/1000);
+                        debt.setDue_date(System.currentTimeMillis()/1000);
                         firebaseHelper.addDebt(debt, null, null);
                     }
                     // Thêm payment nếu có
