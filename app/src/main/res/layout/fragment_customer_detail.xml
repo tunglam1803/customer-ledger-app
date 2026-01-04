@@ -285,16 +285,14 @@
             </androidx.cardview.widget.CardView>
 
 
-            <!-- Lịch sử nợ -->
-            <TextView
-                android:id="@+id/tvDebtHistoryLabel"
-                android:layout_width="wrap_content"
+            <!-- Tabs: Lịch sử nợ & Lịch sử thanh toán -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabHistory"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Lịch sử nợ"
-                android:textStyle="bold"
-                android:textSize="16sp"
-                android:layout_marginTop="18dp"
-                android:textColor="@color/teal_700"/>
+                app:tabIndicatorColor="@color/teal_700"
+                app:tabSelectedTextColor="@color/teal_700"
+                app:tabTextColor="@color/black" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDebtHistory"
@@ -302,6 +300,14 @@
                 android:layout_height="match_parent"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/edit_text_primary"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPaymentHistory"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/edit_text_primary"
+                android:visibility="gone"/>
         </LinearLayout>
     </ScrollView>
 

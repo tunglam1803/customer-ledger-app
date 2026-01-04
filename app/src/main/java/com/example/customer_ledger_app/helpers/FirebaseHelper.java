@@ -8,7 +8,9 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QuerySnapshot;
 import com.example.customer_ledger_app.models.Debt;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class FirebaseHelper {
@@ -207,35 +209,51 @@ public class FirebaseHelper {
                 .add(paymentMap)
                 .addOnSuccessListener(docRef -> {
                     Log.d(TAG, "✅ Payment added: " + docRef.getId());
-                    // Sau khi thêm payment, kiểm tra các debts của customer
+                    // Sau khi thêm payment, kiểm tra các debts của customer theo FIFO
                     db.collection("debts")
                         .whereEqualTo("customer_id", payment.getCustomerId())
                         .whereEqualTo("user_id", userId)
                         .get()
                         .addOnSuccessListener(debtsSnapshot -> {
                             if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
-                                for (DocumentSnapshot debtDoc : debtsSnapshot.getDocuments()) {
-                                    Debt debt = debtDoc.toObject(Debt.class);
-                                    if (debt != null) {
-                                        // Tính tổng payments cho debt này
-                                        db.collection("payments")
-                                            .whereEqualTo("customerId", payment.getCustomerId())
-                                            .whereEqualTo("user_id", userId)
-                                            .get()
-                                            .addOnSuccessListener(paymentsSnapshot -> {
-                                                long totalPaid = 0;
-                                                if (paymentsSnapshot != null) {
-                                                    for (DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
-                                                        Payment pay = payDoc.toObject(Payment.class);
-                                                        if (pay != null) totalPaid += pay.getAmount();
-                                                    }
-                                                }
-                                                if (totalPaid >= debt.getAmount() && !"paid".equals(debt.getStatus())) {
+                                // Lấy tất cả payments của customer này
+                                db.collection("payments")
+                                    .whereEqualTo("customerId", payment.getCustomerId())
+                                    .whereEqualTo("user_id", userId)
+                                    .get()
+                                    .addOnSuccessListener(paymentsSnapshot -> {
+                                        // Tính tổng số tiền đã trả
+                                        long totalPaid = 0;
+                                        if (paymentsSnapshot != null) {
+                                            for (DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
+                                                Payment pay = payDoc.toObject(Payment.class);
+                                                if (pay != null) totalPaid += pay.getAmount();
+                                            }
+                                        }
+                                        // Sắp xếp debts theo ngày tạo (giả sử có trường createdDate, nếu không thì theo thứ tự trả về)
+                                        List<DocumentSnapshot> debtDocs = new ArrayList<>();
+                                        for (DocumentSnapshot doc : debtsSnapshot.getDocuments()) {
+                                            Debt debt = doc.toObject(Debt.class);
+                                            if (debt != null && !"paid".equals(debt.getStatus())) {
+                                                debtDocs.add(doc);
+                                            }
+                                        }
+                                        // Optional: sort by createdDate if available
+                                        // debtDocs.sort(Comparator.comparing(doc -> doc.getDate("createdDate")));
+                                        for (DocumentSnapshot debtDoc : debtDocs) {
+                                            Debt debt = debtDoc.toObject(Debt.class);
+                                            if (debt == null) continue;
+                                            if (totalPaid >= debt.getAmount()) {
+                                                if (!"paid".equals(debt.getStatus())) {
                                                     debtDoc.getReference().update("status", "paid");
                                                 }
-                                            });
-                                    }
-                                }
+                                                totalPaid -= debt.getAmount();
+                                            } else {
+                                                // Chưa đủ tiền để trả hết debt này
+                                                break;
+                                            }
+                                        }
+                                    });
                             }
                         });
                     if (listener != null) listener.onSuccess();

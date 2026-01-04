@@ -119,41 +119,83 @@ public class AddCustomerDialogFragment extends DialogFragment {
         }
 
         btnAdd.setEnabled(false);
-        btnAdd.setText("⏳ Đang lưu...");
-
-        firebaseHelper.addCustomer(
-                name, phone, address,
-                (customerId) -> {
-                    // Thêm debt nếu có
-                    if (debtAmount > 0) {
-                        Debt debt = new Debt();
-                        debt.setCustomer_id(customerId);
-                        debt.setAmount(debtAmount);
-                        debt.setStatus("unpaid");
-                        debt.setDescription(description);
-                        debt.setCreated_at(System.currentTimeMillis()/1000);
-                        debt.setUpdated_at(System.currentTimeMillis()/1000);
-                        debt.setDue_date(System.currentTimeMillis()/1000);
-                        firebaseHelper.addDebt(debt, null, null);
+        btnAdd.setText("⏳ Đang kiểm tra...");
+        // Kiểm tra trùng số điện thoại
+        firebaseHelper.getCustomers(querySnapshot -> {
+            String existedCustomerId = null;
+            if (querySnapshot != null) {
+                for (com.google.firebase.firestore.DocumentSnapshot doc : querySnapshot) {
+                    com.example.customer_ledger_app.models.Customer c = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
+                    if (c != null && phone.equals(c.getPhone())) {
+                        existedCustomerId = doc.getId();
+                        break;
                     }
-                    // Thêm payment nếu có
-                    if (paidAmount > 0) {
-                        Payment payment = new Payment();
-                        payment.setCustomerId(customerId);
-                        payment.setAmount(paidAmount);
-                        payment.setPaidDate(System.currentTimeMillis()/1000);
-                        payment.setNote("");
-                        firebaseHelper.addPayment(payment, null, null);
-                    }
-                    Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();
-                    if (listener != null) listener.onCustomerAdded();
-                    dismiss();
-                },
-                error -> {
-                    Toast.makeText(getContext(), "❌ " + error, Toast.LENGTH_SHORT).show();
-                    btnAdd.setEnabled(true);
-                    btnAdd.setText("✅ Thêm");
                 }
-        );
+            }
+            if (existedCustomerId != null) {
+                // Đã tồn tại KH, chỉ thêm nợ và payment
+                Toast.makeText(getContext(), "Số điện thoại khách hàng đã được lưu trước đó! Chỉ thêm nợ và thanh toán.", Toast.LENGTH_LONG).show();
+                if (debtAmount > 0) {
+                    Debt debt = new Debt();
+                    debt.setCustomer_id(existedCustomerId);
+                    debt.setAmount(debtAmount);
+                    debt.setStatus("unpaid");
+                    debt.setDescription(description);
+                    debt.setCreated_at(System.currentTimeMillis()/1000);
+                    debt.setUpdated_at(System.currentTimeMillis()/1000);
+                    debt.setDue_date(System.currentTimeMillis()/1000);
+                    firebaseHelper.addDebt(debt, null, null);
+                }
+                if (paidAmount > 0) {
+                    Payment payment = new Payment();
+                    payment.setCustomerId(existedCustomerId);
+                    payment.setAmount(paidAmount);
+                    payment.setPaidDate(System.currentTimeMillis()/1000);
+                    payment.setNote(description);
+                    firebaseHelper.addPayment(payment, null, null);
+                }
+                if (listener != null) listener.onCustomerAdded();
+                dismiss();
+            } else {
+                // Không trùng, thêm mới customer
+                btnAdd.setText("⏳ Đang lưu...");
+                firebaseHelper.addCustomer(
+                        name, phone, address,
+                        (customerId) -> {
+                            if (debtAmount > 0) {
+                                Debt debt = new Debt();
+                                debt.setCustomer_id(customerId);
+                                debt.setAmount(debtAmount);
+                                debt.setStatus("unpaid");
+                                debt.setDescription(description);
+                                debt.setCreated_at(System.currentTimeMillis()/1000);
+                                debt.setUpdated_at(System.currentTimeMillis()/1000);
+                                debt.setDue_date(System.currentTimeMillis()/1000);
+                                firebaseHelper.addDebt(debt, null, null);
+                            }
+                            if (paidAmount > 0) {
+                                Payment payment = new Payment();
+                                payment.setCustomerId(customerId);
+                                payment.setAmount(paidAmount);
+                                payment.setPaidDate(System.currentTimeMillis()/1000);
+                                payment.setNote(description);
+                                firebaseHelper.addPayment(payment, null, null);
+                            }
+                            Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();
+                            if (listener != null) listener.onCustomerAdded();
+                            dismiss();
+                        },
+                        error -> {
+                            Toast.makeText(getContext(), "❌ " + error, Toast.LENGTH_SHORT).show();
+                            btnAdd.setEnabled(true);
+                            btnAdd.setText("✅ Thêm");
+                        }
+                );
+            }
+        }, error -> {
+            Toast.makeText(getContext(), "❌ " + error, Toast.LENGTH_SHORT).show();
+            btnAdd.setEnabled(true);
+            btnAdd.setText("✅ Thêm");
+        });
     }
 }

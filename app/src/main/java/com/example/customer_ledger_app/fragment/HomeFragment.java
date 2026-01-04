@@ -14,6 +14,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.activity.CustomerDetailActivity;
 import com.example.customer_ledger_app.adapters.CustomerAdapter;
@@ -40,7 +42,7 @@ public class HomeFragment extends Fragment {
     private long totalPaid = 0;
 
     private FirebaseHelper firebaseHelper;
-    private androidx.swiperefreshlayout.widget.SwipeRefreshLayout swipeRefreshLayout;
+    private SwipeRefreshLayout swipeRefreshLayout;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -99,10 +101,16 @@ public class HomeFragment extends Fragment {
                             .setPositiveButton("Xóa", (dialog, which) -> {
                                 firebaseHelper.deleteCustomer(customer.id,
                                         () -> {
-                                            Toast.makeText(requireContext(), "Đã xóa khách hàng", Toast.LENGTH_SHORT).show();
+                                            if (getContext() != null) {
+                                                Toast.makeText(getContext(), "Đã xóa khách hàng", Toast.LENGTH_SHORT).show();
+                                            }
                                             loadCustomers();
                                         },
-                                        error -> Toast.makeText(requireContext(), "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show()
+                                        error -> {
+                                            if (getContext() != null) {
+                                                Toast.makeText(getContext(), "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show();
+                                            }
+                                        }
                                 );
                             })
                             .setNegativeButton("Hủy", null)
@@ -140,14 +148,20 @@ public class HomeFragment extends Fragment {
                     loadDebtsAndPayments();
                     adapter.notifyDataSetChanged();
                     if (customers.isEmpty()) {
-                        Toast.makeText(getContext(), "Chưa có khách hàng", Toast.LENGTH_SHORT).show();
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(), "Chưa có khách hàng", Toast.LENGTH_SHORT).show();
+                        }
                     } else {
-                        Toast.makeText(getContext(), "Tải " + customers.size() + " khách hàng", Toast.LENGTH_SHORT).show();
+                        if (getContext() != null) {
+                            Toast.makeText(getContext(), "Tải " + customers.size() + " khách hàng", Toast.LENGTH_SHORT).show();
+                        }
                     }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 },
                 error -> {
-                    Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    if (getContext() != null) {
+                        Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 }
         );
