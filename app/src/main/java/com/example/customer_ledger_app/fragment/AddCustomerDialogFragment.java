@@ -91,6 +91,12 @@ public class AddCustomerDialogFragment extends DialogFragment {
             etPhone.setError("Vui lòng nhập số điện thoại");
             return;
         }
+        // Kiểm tra số điện thoại phải đúng 10 số
+        if (!phone.matches("^\\d{10}$")) {
+            etPhone.setError("Số điện thoại phải đủ 10 số");
+            etPhone.requestFocus();
+            return;
+        }
         if (address.isEmpty()) {
             etAddress.setError("Vui lòng nhập địa chỉ");
             return;
@@ -119,7 +125,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
         }
 
         btnAdd.setEnabled(false);
-        btnAdd.setText("⏳ Đang kiểm tra...");
+        btnAdd.setText("Đang kiểm tra...");
         // Kiểm tra trùng số điện thoại
         firebaseHelper.getCustomers(querySnapshot -> {
             String existedCustomerId = null;
