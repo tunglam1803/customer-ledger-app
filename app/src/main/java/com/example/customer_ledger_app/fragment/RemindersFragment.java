@@ -67,6 +67,7 @@ public class RemindersFragment extends Fragment {
                         Payment payment = new Payment();
                         payment.setCustomerId(debt.getCustomer_id());
                         payment.setAmount(amount);
+                        payment.setNote(note);
                         payment.setPaidDate(System.currentTimeMillis()/1000);
                         firebaseHelper.addPayment(payment,
                                 () -> {
@@ -126,7 +127,7 @@ public class RemindersFragment extends Fragment {
                         // Lấy payments
                         firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
-                                java.util.Map<String, Long> paidMap = new java.util.HashMap<>();
+                                Map<String, Long> paidMap = new HashMap<>();
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);

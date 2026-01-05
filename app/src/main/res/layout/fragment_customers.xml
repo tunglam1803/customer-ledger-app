@@ -59,12 +59,21 @@
             android:textSize="12sp" />
     </LinearLayout>
 
+
     <!-- Customer List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvCustomersFilter"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <!-- Payment List (ẩn mặc định) -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPayments"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
 
     <!-- Empty State -->
     <LinearLayout

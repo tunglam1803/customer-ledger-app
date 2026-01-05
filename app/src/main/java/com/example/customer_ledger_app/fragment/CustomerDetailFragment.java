@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,16 +52,23 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import com.example.customer_ledger_app.adapters.PaymentAdapter;
+import com.example.customer_ledger_app.models.Customer;
+import com.google.android.material.tabs.TabLayout;
+
 public class CustomerDetailFragment extends Fragment {
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone;
     private EditText etDebt, etPaidAmount, etRemainDebt;
     private Button btnEditCustomer, btnExport, btnAddDebt;
-    private RecyclerView rvDebtHistory;
+    private RecyclerView rvDebtHistory, rvPaymentHistory;
     private DebtAdapter debtAdapter;
+    private PaymentAdapter paymentAdapter;
     private List<Debt> debts = new ArrayList<>();
+    private List<Payment> payments = new ArrayList<>();
     private FirebaseHelper firebaseHelper;
     private String customerId, customerName;
+    private TabLayout tabHistory;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -83,11 +91,36 @@ public class CustomerDetailFragment extends Fragment {
         btnExport = view.findViewById(R.id.btnExport);
         btnAddDebt = view.findViewById(R.id.btnAddDebt);
         rvDebtHistory = view.findViewById(R.id.rvDebtHistory);
+        rvPaymentHistory = view.findViewById(R.id.rvPaymentHistory);
+        tabHistory = view.findViewById(R.id.tabHistory);
 
-        // Setup RecyclerView
+        // Setup RecyclerView cho nợ
         debtAdapter = new DebtAdapter(debts, this::showDebtOptionsDialog);
         rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvDebtHistory.setAdapter(debtAdapter);
+        // Setup RecyclerView cho thanh toán
+        paymentAdapter = new PaymentAdapter(payments, null, null, (payment, customer) -> showPaymentDetailDialog(payment));
+        rvPaymentHistory.setLayoutManager(new LinearLayoutManager(getContext()));
+        rvPaymentHistory.setAdapter(paymentAdapter);
+        rvPaymentHistory.setVisibility(View.GONE);
+
+        // Setup TabLayout
+        tabHistory.addTab(tabHistory.newTab().setText("Lịch sử nợ"));
+        tabHistory.addTab(tabHistory.newTab().setText("Lịch sử thanh toán"));
+        tabHistory.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab tab) {
+                if (tab.getPosition() == 0) {
+                    rvDebtHistory.setVisibility(View.VISIBLE);
+                    rvPaymentHistory.setVisibility(View.GONE);
+                } else {
+                    rvDebtHistory.setVisibility(View.GONE);
+                    rvPaymentHistory.setVisibility(View.VISIBLE);
+                }
+            }
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {}
+        });
         btnAddDebt.setOnClickListener(v -> showAddDebtDialog());
 
         // Get data từ Bundle
@@ -101,6 +134,7 @@ public class CustomerDetailFragment extends Fragment {
 
         loadCustomerData();
         loadDebts();
+        loadPayments();
 
         btnEditCustomer.setOnClickListener(v -> {
             if (btnEditCustomer.getText().toString().equals("Sửa TTKH")) {
@@ -151,6 +185,47 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         return view;
+    }
+
+    private void showPaymentDetailDialog(Payment payment) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
+        View view = inflater.inflate(R.layout.fragment_payment_detail, null);
+
+        EditText etPaymentAmount = view.findViewById(R.id.etPaymentAmount);
+        EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
+        EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
+
+        etPaymentAmount.setText(String.format("%,d", payment.getAmount()));
+        etPaymentDate.setText(formatDate(payment.getPaidDate()));
+        etPaymentNote.setText(payment.getNote() != null ? payment.getNote() : "");
+
+        etPaymentAmount.setEnabled(false);
+        etPaymentDate.setEnabled(false);
+        etPaymentNote.setEnabled(false);
+
+        builder.setView(view);
+        AlertDialog dialog = builder.create();
+        view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void loadPayments() {
+        payments.clear();
+        firebaseHelper.getAllPayments(paymentsSnapshot -> {
+            if (paymentsSnapshot != null) {
+                for (DocumentSnapshot doc : paymentsSnapshot) {
+                    Payment payment = doc.toObject(Payment.class);
+                    if (payment != null && customerId.equals(payment.getCustomerId())) {
+                        payments.add(payment);
+                    }
+                }
+            }
+            if (paymentAdapter != null) paymentAdapter.notifyDataSetChanged();
+        }, error -> {
+            if (paymentAdapter != null) paymentAdapter.notifyDataSetChanged();
+        });
     }
     // Hiển thị dialog thêm nợ mới
     private void showAddDebtDialog() {
@@ -229,7 +304,6 @@ public class CustomerDetailFragment extends Fragment {
     // Hiển thị dialog sửa/xóa nợ
     private void showDebtOptionsDialog(Debt debt) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle("Chi tiết phiếu nợ");
         LayoutInflater inflater = LayoutInflater.from(getContext());
         View dialogView = inflater.inflate(R.layout.dialog_add_debt, null);
 

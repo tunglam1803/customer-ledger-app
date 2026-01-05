@@ -1,6 +1,7 @@
 package com.example.customer_ledger_app.fragment;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -18,8 +19,11 @@ import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
 import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
+import com.example.customer_ledger_app.adapters.PaymentAdapter;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -27,18 +31,24 @@ import java.util.HashMap;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
+import android.widget.EditText;
+
 import com.google.android.material.textfield.TextInputEditText;
 
 public class CustomersFragment extends Fragment {
     private RecyclerView rvCustomers;
+    private RecyclerView rvPayments;
     private Button btnFilterAll, btnFilterOwing, btnFilterPaid;
     private TextInputEditText etSearch;
     private List<Customer> allCustomers = new ArrayList<>();
     private String currentFilter = "all";
+    private final List<Payment> payments = new ArrayList<>();
+    private PaymentAdapter paymentAdapter;
     private CustomerAdapter customerAdapter;
     private final List<Customer> customers = new ArrayList<>();
     private final Map<String, Long> totalDebtMap = new HashMap<>();
     private final Map<String, Long> totalPaidMap = new HashMap<>();
+    private final Map<String, Customer> customerMap = new HashMap<>();
     private FirebaseHelper firebaseHelper;
 
     @Override
@@ -46,6 +56,7 @@ public class CustomersFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_customers, container, false);
 
         rvCustomers = view.findViewById(R.id.rvCustomersFilter);
+        rvPayments = view.findViewById(R.id.rvPayments);
         btnFilterAll = view.findViewById(R.id.btnFilterAll);
         btnFilterOwing = view.findViewById(R.id.btnFilterOwing);
         btnFilterPaid = view.findViewById(R.id.btnFilterPaid);
@@ -106,46 +117,55 @@ public class CustomersFragment extends Fragment {
             totalDebtMap,
             totalPaidMap,
             customer -> {
-                // Mở CustomerDetailActivity khi click
                 Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
                 intent.putExtra("customerId", customer.getId());
                 intent.putExtra("customerName", customer.getName());
                 startActivity(intent);
             },
-                customer -> {
-                    // Xác nhận xóa
-                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                            .setTitle("Xóa khách hàng")
-                            .setMessage("Bạn có chắc chắn muốn xóa khách hàng này?")
-                            .setPositiveButton("Xóa", (dialog, which) -> {
-                                firebaseHelper.deleteCustomer(customer.id,
-                                        () -> {
-                                            android.widget.Toast.makeText(requireContext(), "Đã xóa khách hàng", android.widget.Toast.LENGTH_SHORT).show();
-                                            loadCustomers();
-                                        },
-                                        error -> android.widget.Toast.makeText(requireContext(), "Lỗi xóa: " + error, android.widget.Toast.LENGTH_SHORT).show()
-                                );
-                            })
-                            .setNegativeButton("Hủy", null)
-                            .show();
-                }
+            customer -> {
+                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Xóa khách hàng")
+                        .setMessage("Bạn có chắc chắn muốn xóa khách hàng này?")
+                        .setPositiveButton("Xóa", (dialog, which) -> {
+                            firebaseHelper.deleteCustomer(customer.id,
+                                    () -> {
+                                        android.widget.Toast.makeText(requireContext(), "Đã xóa khách hàng", android.widget.Toast.LENGTH_SHORT).show();
+                                        loadCustomers();
+                                    },
+                                    error -> android.widget.Toast.makeText(requireContext(), "Lỗi xóa: " + error, android.widget.Toast.LENGTH_SHORT).show()
+                            );
+                        })
+                        .setNegativeButton("Hủy", null)
+                        .show();
+            }
         );
         rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvCustomers.setAdapter(customerAdapter);
+
+        // Hiển thị dialog chi tiết payment
+        paymentAdapter = new PaymentAdapter(payments, customerMap,
+            payment -> {
+                // Xử lý xóa payment nếu cần
+            },
+                this::showPaymentDetailDialog
+        );
+        rvPayments.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvPayments.setAdapter(paymentAdapter);
     }
 
     private void loadCustomers() {
         firebaseHelper.getCustomers(
                 (querySnapshot) -> {
                     allCustomers.clear();
+                    customerMap.clear();
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Customer customer = doc.toObject(Customer.class);
                             customer.id = doc.getId();
                             allCustomers.add(customer);
+                            customerMap.put(customer.id, customer);
                         });
                     }
-                    // Sau khi lấy customers, lấy debts và payments
                     loadDebtsAndPayments();
                 },
                 error -> {
@@ -153,10 +173,56 @@ public class CustomersFragment extends Fragment {
                 }
         );
     }
+    private void showPaymentDetailDialog(Payment payment, Customer customer) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
+        View view = inflater.inflate(R.layout.dialog_payment_detail, null);
+
+        EditText etCustomerName = view.findViewById(R.id.etCustomerName);
+        EditText etPhone = view.findViewById(R.id.etPhone);
+        EditText etPaymentAmount = view.findViewById(R.id.etPaymentAmount);
+        EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
+        EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
+
+        // Lấy customerName và phoneNumber từ customerMap theo customerId trong payment
+        String customerName = "Không rõ";
+        String customerPhone = "";
+        String customerId = payment.getCustomerId();
+        if (customerId != null && customerMap.containsKey(customerId)) {
+            Customer c = customerMap.get(customerId);
+            if (c != null) {
+                if (c.getName() != null && !c.getName().isEmpty()) customerName = c.getName();
+                if (c.getPhone() != null) customerPhone = c.getPhone();
+            }
+        }
+        etCustomerName.setText(customerName);
+        etPhone.setText(customerPhone);
+        etPaymentAmount.setText(String.format("%,d", payment.getAmount()));
+        etPaymentDate.setText(formatDate(payment.getPaidDate()));
+        etPaymentNote.setText(payment.getNote() != null ? payment.getNote() : "");
+
+        etCustomerName.setEnabled(false);
+        etPhone.setEnabled(false);
+        etPaymentAmount.setEnabled(false);
+        etPaymentDate.setEnabled(false);
+        etPaymentNote.setEnabled(false);
+
+        builder.setView(view);
+        AlertDialog dialog = builder.create();
+        view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private String formatDate(long timestamp) {
+        if (timestamp == 0) return "";
+        Date date = new Date(timestamp * 1000);
+        return new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(date);
+    }
     @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {
         totalDebtMap.clear();
         totalPaidMap.clear();
+        payments.clear();
         firebaseHelper.getAllDebts(
                 debtsSnapshot -> {
                     if (debtsSnapshot != null) {
@@ -167,8 +233,10 @@ public class CustomersFragment extends Fragment {
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
                         });
                     }
+                    // Đảm bảo clear payments trước khi add mới
                     firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
+                                payments.clear(); // Đảm bảo luôn clear trước khi add
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);
@@ -177,17 +245,23 @@ public class CustomersFragment extends Fragment {
                                         if (customerId != null) {
                                             totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
                                         }
+                                        payments.add(payment);
                                     });
                                 }
                                 filterAndDisplayCustomers();
+                                paymentAdapter.notifyDataSetChanged();
                             },
                             error -> {
+                                payments.clear(); // Clear luôn nếu lỗi
                                 filterAndDisplayCustomers();
+                                paymentAdapter.notifyDataSetChanged();
                             }
                     );
                 },
                 error -> {
+                    payments.clear(); // Clear luôn nếu lỗi
                     filterAndDisplayCustomers();
+                    paymentAdapter.notifyDataSetChanged();
                 }
         );
     }
@@ -195,24 +269,35 @@ public class CustomersFragment extends Fragment {
     @SuppressLint("NotifyDataSetChanged")
     private void filterAndDisplayCustomers() {
         String keyword = etSearch.getText() != null ? etSearch.getText().toString().trim().toLowerCase() : "";
-        customers.clear();
-        for (Customer customer : allCustomers) {
-            String customerId = customer.getId();
-            long totalDebt = totalDebtMap.getOrDefault(customerId, 0L);
-            long totalPaid = totalPaidMap.getOrDefault(customerId, 0L);
-            long remaining = totalDebt - totalPaid;
-            boolean owing = remaining > 0;
-            boolean paid = (totalDebt > 0 && remaining == 0) || (totalDebt == 0 && totalPaid == 0);
-            boolean matchFilter = currentFilter.equals("all")
-                    || (currentFilter.equals("owing") && owing)
-                    || (currentFilter.equals("paid") && paid);
-            boolean matchSearch = customer.getName().toLowerCase().contains(keyword)
-                    || (customer.getPhone() != null && customer.getPhone().toLowerCase().contains(keyword));
-            if (matchFilter && matchSearch) {
-                customers.add(customer);
+        if (currentFilter.equals("paid")) {
+            // Hiển thị danh sách payment
+            rvCustomers.setVisibility(View.GONE);
+            rvPayments.setVisibility(View.VISIBLE);
+            // Lọc payment theo keyword nếu cần
+            // (ví dụ: theo note hoặc amount)
+            paymentAdapter.notifyDataSetChanged();
+        } else {
+            rvCustomers.setVisibility(View.VISIBLE);
+            rvPayments.setVisibility(View.GONE);
+            customers.clear();
+            for (Customer customer : allCustomers) {
+                String customerId = customer.getId();
+                long totalDebt = totalDebtMap.getOrDefault(customerId, 0L);
+                long totalPaid = totalPaidMap.getOrDefault(customerId, 0L);
+                long remaining = totalDebt - totalPaid;
+                boolean owing = remaining > 0;
+                boolean paid = (totalDebt > 0 && remaining == 0) || (totalDebt == 0 && totalPaid == 0);
+                boolean matchFilter = currentFilter.equals("all")
+                        || (currentFilter.equals("owing") && owing)
+                        || (currentFilter.equals("paid") && paid);
+                boolean matchSearch = customer.getName().toLowerCase().contains(keyword)
+                        || (customer.getPhone() != null && customer.getPhone().toLowerCase().contains(keyword));
+                if (matchFilter && matchSearch) {
+                    customers.add(customer);
+                }
             }
+            customerAdapter.notifyDataSetChanged();
         }
-        customerAdapter.notifyDataSetChanged();
     }
 
     @Override
