@@ -1,6 +1,7 @@
 package com.example.customer_ledger_app.fragment;
 
 import android.annotation.SuppressLint;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -20,7 +21,9 @@ import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 import com.example.customer_ledger_app.adapters.PaymentAdapter;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -28,6 +31,8 @@ import java.util.HashMap;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
+import android.widget.EditText;
+
 import com.google.android.material.textfield.TextInputEditText;
 
 public class CustomersFragment extends Fragment {
@@ -137,14 +142,12 @@ public class CustomersFragment extends Fragment {
         rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvCustomers.setAdapter(customerAdapter);
 
+        // Hiển thị dialog chi tiết payment
         paymentAdapter = new PaymentAdapter(payments, customerMap,
             payment -> {
                 // Xử lý xóa payment nếu cần
             },
-            (payment, customer) -> {
-                // Hiển thị dialog chi tiết payment
-                showPaymentDetailDialog(payment, customer);
-            }
+                this::showPaymentDetailDialog
         );
         rvPayments.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvPayments.setAdapter(paymentAdapter);
@@ -170,41 +173,51 @@ public class CustomersFragment extends Fragment {
                 }
         );
     }
-        private void showPaymentDetailDialog(Payment payment, Customer customer) {
-            android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(requireContext());
-            LayoutInflater inflater = requireActivity().getLayoutInflater();
-            View view = inflater.inflate(R.layout.fragment_payment_detail, null);
+    private void showPaymentDetailDialog(Payment payment, Customer customer) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        LayoutInflater inflater = requireActivity().getLayoutInflater();
+        View view = inflater.inflate(R.layout.dialog_payment_detail, null);
 
-            android.widget.EditText etCustomerName = view.findViewById(R.id.etCustomerName);
-            android.widget.EditText etPhone = view.findViewById(R.id.etPhone);
-            android.widget.EditText etPaymentAmount = view.findViewById(R.id.etPaymentAmount);
-            android.widget.EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
-            android.widget.EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
+        EditText etCustomerName = view.findViewById(R.id.etCustomerName);
+        EditText etPhone = view.findViewById(R.id.etPhone);
+        EditText etPaymentAmount = view.findViewById(R.id.etPaymentAmount);
+        EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
+        EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
 
-            etCustomerName.setText(customer != null ? customer.getName() : "Không rõ");
-            etPhone.setText(customer != null ? customer.getPhone() : "");
-            etPaymentAmount.setText(String.format("%,d", payment.getAmount()));
-            etPaymentDate.setText(formatDate(payment.getPaidDate()));
-            etPaymentNote.setText(payment.getNote() != null ? payment.getNote() : "");
-
-            etCustomerName.setEnabled(false);
-            etPhone.setEnabled(false);
-            etPaymentAmount.setEnabled(false);
-            etPaymentDate.setEnabled(false);
-            etPaymentNote.setEnabled(false);
-
-            builder.setView(view);
-            android.app.AlertDialog dialog = builder.create();
-            view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
-            view.findViewById(R.id.btnSave).setVisibility(View.GONE); // Ẩn nút Xuất
-            dialog.show();
+        // Lấy customerName và phoneNumber từ customerMap theo customerId trong payment
+        String customerName = "Không rõ";
+        String customerPhone = "";
+        String customerId = payment.getCustomerId();
+        if (customerId != null && customerMap.containsKey(customerId)) {
+            Customer c = customerMap.get(customerId);
+            if (c != null) {
+                if (c.getName() != null && !c.getName().isEmpty()) customerName = c.getName();
+                if (c.getPhone() != null) customerPhone = c.getPhone();
+            }
         }
+        etCustomerName.setText(customerName);
+        etPhone.setText(customerPhone);
+        etPaymentAmount.setText(String.format("%,d", payment.getAmount()));
+        etPaymentDate.setText(formatDate(payment.getPaidDate()));
+        etPaymentNote.setText(payment.getNote() != null ? payment.getNote() : "");
 
-        private String formatDate(long timestamp) {
-            if (timestamp == 0) return "";
-            java.util.Date date = new java.util.Date(timestamp * 1000);
-            return new java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(date);
-        }
+        etCustomerName.setEnabled(false);
+        etPhone.setEnabled(false);
+        etPaymentAmount.setEnabled(false);
+        etPaymentDate.setEnabled(false);
+        etPaymentNote.setEnabled(false);
+
+        builder.setView(view);
+        AlertDialog dialog = builder.create();
+        view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private String formatDate(long timestamp) {
+        if (timestamp == 0) return "";
+        Date date = new Date(timestamp * 1000);
+        return new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(date);
+    }
     @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {
         totalDebtMap.clear();
@@ -220,8 +233,10 @@ public class CustomersFragment extends Fragment {
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
                         });
                     }
+                    // Đảm bảo clear payments trước khi add mới
                     firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
+                                payments.clear(); // Đảm bảo luôn clear trước khi add
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);
@@ -237,12 +252,14 @@ public class CustomersFragment extends Fragment {
                                 paymentAdapter.notifyDataSetChanged();
                             },
                             error -> {
+                                payments.clear(); // Clear luôn nếu lỗi
                                 filterAndDisplayCustomers();
                                 paymentAdapter.notifyDataSetChanged();
                             }
                     );
                 },
                 error -> {
+                    payments.clear(); // Clear luôn nếu lỗi
                     filterAndDisplayCustomers();
                     paymentAdapter.notifyDataSetChanged();
                 }
