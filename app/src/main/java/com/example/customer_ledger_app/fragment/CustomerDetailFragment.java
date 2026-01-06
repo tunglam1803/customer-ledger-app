@@ -119,8 +119,8 @@ public class CustomerDetailFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
 
         // Hiển thị fragment_container khi mở chi tiết
-        android.view.View containerView = requireActivity().findViewById(R.id.fragment_container);
-        if (containerView != null) containerView.setVisibility(android.view.View.VISIBLE);
+        View containerView = requireActivity().findViewById(R.id.fragment_container);
+        if (containerView != null) containerView.setVisibility(View.VISIBLE);
 
         etDebt = view.findViewById(R.id.etDebt);
         etPaidAmount = view.findViewById(R.id.etPaidAmount);

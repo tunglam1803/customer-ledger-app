@@ -1,6 +1,7 @@
 package com.example.customer_ledger_app.adapters;
 
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,7 +39,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = debts.get(position);
         holder.tvAmount.setText(formatCurrency(debt.getAmount()));
-        holder.tvDueDate.setText(formatDate(debt.getDue_date()));
+        holder.tvCreatedDate.setText(formatDate(debt.getCreated_at()));
         holder.tvStatus.setText(debt.getStatus() != null && debt.getStatus().equals("paid") ? "✅ Đã thanh toán" : "⏳ Chưa thanh toán");
 
         holder.itemView.setOnClickListener(v -> listener.onDebtClick(debt));
@@ -59,13 +60,13 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView tvDescription, tvAmount, tvDueDate, tvStatus;
+        TextView tvDescription, tvAmount, tvCreatedDate, tvStatus;
 
-        public ViewHolder(android.view.View itemView) {
+        public ViewHolder(View itemView) {
             super(itemView);
             tvDescription = itemView.findViewById(R.id.tvDescription);  // ← Uncomment
             tvAmount = itemView.findViewById(R.id.tvAmount);            // ← Uncomment
-            tvDueDate = itemView.findViewById(R.id.tvDueDate);
+            tvCreatedDate = itemView.findViewById(R.id.tvCreatedDate);
             tvStatus = itemView.findViewById(R.id.tvStatus);
         }
     }
