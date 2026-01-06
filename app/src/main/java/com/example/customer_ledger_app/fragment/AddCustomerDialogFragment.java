@@ -16,7 +16,7 @@ import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 
 public class AddCustomerDialogFragment extends DialogFragment {
-    private EditText etName, etPhone, etAddress, etTotalDebt, etTotalPaid, etDescription;
+    private EditText etName, etPhone, etAddress, etDescription;
     private Button btnAdd, btnCancel;
     private FirebaseHelper firebaseHelper;
     private OnCustomerAddedListener listener;
@@ -40,18 +40,12 @@ public class AddCustomerDialogFragment extends DialogFragment {
         etName = view.findViewById(R.id.etName);
         etPhone = view.findViewById(R.id.etPhone);
         etAddress = view.findViewById(R.id.etAddress);
-        etTotalDebt = view.findViewById(R.id.etTotalDebt);
-        etTotalPaid = view.findViewById(R.id.etTotalPaid);
         etDescription = view.findViewById(R.id.etDescription);
         btnAdd = view.findViewById(R.id.btnAdd);
         btnCancel = view.findViewById(R.id.btnCancel);
 
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
-
-        etTotalDebt.addTextChangedListener(new CurrencyTextWatcher(etTotalDebt));
-
-        etTotalPaid.addTextChangedListener(new CurrencyTextWatcher(etTotalPaid));
 
         if (btnAdd != null) {
             btnAdd.setOnClickListener(v -> saveCustomer());
@@ -77,11 +71,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
         String name = etName.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
         String address = etAddress.getText().toString().trim();
-        String totalDebt = etTotalDebt.getText().toString().trim();
-        String totalPaid = etTotalPaid.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
-
-        long debtAmount, paidAmount;
 
         if (name.isEmpty()) {
             etName.setError("Vui lòng nhập tên");
@@ -101,26 +91,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
             etAddress.setError("Vui lòng nhập địa chỉ");
             return;
         }
-        if (totalDebt.isEmpty()) {
-            etTotalDebt.setError("Vui lòng nhập tổng nợ");
-            return;
-        }
-        if (totalPaid.isEmpty()) {
-            etTotalPaid.setError("Vui lòng nhập tổng trả");
-            return;
-        }
         if (description.isEmpty()) {
             etDescription.setError("Vui lòng nhập mô tả");
-            return;
-        }
-
-        try {
-            String debtStr = totalDebt.replace(".", "");
-            String paidStr = totalPaid.replace(".", "");
-            debtAmount = debtStr.isEmpty() ? 0 : Long.parseLong(debtStr);
-            paidAmount = paidStr.isEmpty() ? 0 : Long.parseLong(paidStr);
-        } catch (NumberFormatException e) {
-            Toast.makeText(getContext(), "❌ Số tiền không hợp lệ", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -128,65 +100,25 @@ public class AddCustomerDialogFragment extends DialogFragment {
         btnAdd.setText("Đang kiểm tra...");
         // Kiểm tra trùng số điện thoại
         firebaseHelper.getCustomers(querySnapshot -> {
-            String existedCustomerId = null;
+            boolean existed = false;
             if (querySnapshot != null) {
                 for (com.google.firebase.firestore.DocumentSnapshot doc : querySnapshot) {
                     com.example.customer_ledger_app.models.Customer c = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
                     if (c != null && phone.equals(c.getPhone())) {
-                        existedCustomerId = doc.getId();
+                        existed = true;
                         break;
                     }
                 }
             }
-            if (existedCustomerId != null) {
-                // Đã tồn tại KH, chỉ thêm nợ và payment
-                Toast.makeText(getContext(), "Số điện thoại khách hàng đã được lưu trước đó! Chỉ thêm nợ và thanh toán.", Toast.LENGTH_LONG).show();
-                if (debtAmount > 0) {
-                    Debt debt = new Debt();
-                    debt.setCustomer_id(existedCustomerId);
-                    debt.setAmount(debtAmount);
-                    debt.setStatus("unpaid");
-                    debt.setDescription(description);
-                    debt.setCreated_at(System.currentTimeMillis()/1000);
-                    debt.setUpdated_at(System.currentTimeMillis()/1000);
-                    debt.setDue_date(System.currentTimeMillis()/1000);
-                    firebaseHelper.addDebt(debt, null, null);
-                }
-                if (paidAmount > 0) {
-                    Payment payment = new Payment();
-                    payment.setCustomerId(existedCustomerId);
-                    payment.setAmount(paidAmount);
-                    payment.setPaidDate(System.currentTimeMillis()/1000);
-                    payment.setNote(description);
-                    firebaseHelper.addPayment(payment, null, null);
-                }
-                if (listener != null) listener.onCustomerAdded();
-                dismiss();
+            if (existed) {
+                Toast.makeText(getContext(), "Số điện thoại khách hàng đã được lưu trước đó!", Toast.LENGTH_LONG).show();
+                btnAdd.setEnabled(true);
+                btnAdd.setText("Thêm");
             } else {
-                // Không trùng, thêm mới customer
                 btnAdd.setText("⏳ Đang lưu...");
                 firebaseHelper.addCustomer(
-                        name, phone, address,
+                        name, phone, address, description,
                         (customerId) -> {
-                            if (debtAmount > 0) {
-                                Debt debt = new Debt();
-                                debt.setCustomer_id(customerId);
-                                debt.setAmount(debtAmount);
-                                debt.setStatus("unpaid");
-                                debt.setDescription(description);
-                                debt.setCreated_at(System.currentTimeMillis()/1000);
-                                debt.setUpdated_at(System.currentTimeMillis()/1000);
-                                debt.setDue_date(System.currentTimeMillis()/1000);
-                                firebaseHelper.addDebt(debt, null, null);
-                            }
-                            if (paidAmount > 0) {
-                                Payment payment = new Payment();
-                                payment.setCustomerId(customerId);
-                                payment.setAmount(paidAmount);
-                                payment.setPaidDate(System.currentTimeMillis()/1000);
-                                payment.setNote(description);
-                                firebaseHelper.addPayment(payment, null, null);
-                            }
                             Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();
                             if (listener != null) listener.onCustomerAdded();
                             dismiss();
@@ -194,14 +126,14 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         error -> {
                             Toast.makeText(getContext(), "❌ " + error, Toast.LENGTH_SHORT).show();
                             btnAdd.setEnabled(true);
-                            btnAdd.setText("✅ Thêm");
+                            btnAdd.setText("Thêm");
                         }
                 );
             }
         }, error -> {
             Toast.makeText(getContext(), "❌ " + error, Toast.LENGTH_SHORT).show();
             btnAdd.setEnabled(true);
-            btnAdd.setText("✅ Thêm");
+            btnAdd.setText("Thêm");
         });
     }
 }

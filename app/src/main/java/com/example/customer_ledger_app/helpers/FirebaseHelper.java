@@ -25,7 +25,7 @@ public class FirebaseHelper {
 
     // ========== ADD CUSTOMER ==========
     // Thêm customer, trả về customerId
-    public void addCustomer(String name, String phone, String address,
+    public void addCustomer(String name, String phone, String address, String description,
                            OnAddCustomerIdListener listener, OnFailureListener failureListener) {
         Map<String, Object> customer = new HashMap<>();
         customer.put("user_id", userId);
@@ -34,6 +34,7 @@ public class FirebaseHelper {
         customer.put("address", address);
         customer.put("created_at", System.currentTimeMillis()/1000);
         customer.put("updated_at", System.currentTimeMillis()/1000);
+        customer.put("description", description);
 
         db.collection("customers")
                 .add(customer)

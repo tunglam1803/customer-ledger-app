@@ -64,6 +64,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -84,10 +85,10 @@ import com.google.android.material.tabs.TabLayout;
 
 public class CustomerDetailFragment extends Fragment {
     // Biến lưu trạng thái ảnh cho dialog thêm nợ
-    private android.net.Uri selectedImageUri = null;
+    private Uri selectedImageUri = null;
     private String uploadedImageUrl = null;
     private ActivityResultCallback activityResultCallback;
-    private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> imagePickerLauncher = registerForActivityResult(
+    private final ActivityResultLauncher<Intent> imagePickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (activityResultCallback != null) {
@@ -101,7 +102,7 @@ public class CustomerDetailFragment extends Fragment {
         void onResult(androidx.activity.result.ActivityResult result);
     }
 
-    private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone;
+    private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone, etDescription;
     private EditText etDebt, etPaidAmount, etRemainDebt;
     private Button btnEditCustomer, btnExport, btnAddDebt;
     private RecyclerView rvDebtHistory, rvPaymentHistory;
@@ -805,7 +806,8 @@ public class CustomerDetailFragment extends Fragment {
                         if (customer != null) {
                             etCustomerName.setText(customer.getName());
                             etCustomerPhone.setText(customer.getPhone());
-                            etCustomerAddress.setText(customer.getAddress() != null ? customer.getAddress() : "");
+                            etCustomerAddress.setText(customer.getAddress() != null ? customer.getAddress() : "Chưa có địa chỉ");
+                            etCustomerDesc.setText(customer.getDescription() != null ? customer.getDescription() : "Chưa có ghi chú");
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
                             loadDebtAndPaymentForCustomer(customerId);
@@ -827,7 +829,6 @@ public class CustomerDetailFragment extends Fragment {
         final long[] totalPaid = {0};
         final boolean[] debtsLoaded = {false};
         final boolean[] paymentsLoaded = {false};
-        final String[] customerDesc = {""};
 
         // Lấy debts của customerId
         firebaseHelper.getDebts(customerId, debtsSnapshot -> {
@@ -836,21 +837,18 @@ public class CustomerDetailFragment extends Fragment {
                     Debt debt = doc.toObject(Debt.class);
                     if (debt != null) {
                         totalDebt[0] += debt.getAmount();
-                        if (debt.getDescription() != null && !debt.getDescription().isEmpty()) {
-                            customerDesc[0] = debt.getDescription();
-                        }
                     }
                 }
             }
             debtsLoaded[0] = true;
             // Khi cả hai đã xong thì cập nhật UI
             if (paymentsLoaded[0]) {
-                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+                updateDebtUI(totalDebt[0], totalPaid[0]);
             }
         }, error -> {
             debtsLoaded[0] = true;
             if (paymentsLoaded[0]) {
-                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+                updateDebtUI(totalDebt[0], totalPaid[0]);
             }
         });
 
@@ -866,25 +864,22 @@ public class CustomerDetailFragment extends Fragment {
             }
             paymentsLoaded[0] = true;
             if (debtsLoaded[0]) {
-                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+                updateDebtUI(totalDebt[0], totalPaid[0]);
             }
         }, error -> {
             paymentsLoaded[0] = true;
             if (debtsLoaded[0]) {
-                updateDebtUI(totalDebt[0], totalPaid[0], customerDesc[0]);
+                updateDebtUI(totalDebt[0], totalPaid[0]);
             }
         });
     }
 
     // Hàm cập nhật UI tổng nợ, đã trả, còn nợ
-    private void updateDebtUI(long totalDebt, long totalPaid, String desc) {
+    private void updateDebtUI(long totalDebt, long totalPaid) {
         long remain = totalDebt - totalPaid;
         etDebt.setText(String.format("%,d VNĐ", totalDebt));
         etPaidAmount.setText(String.format("%,d VNĐ", totalPaid));
         etRemainDebt.setText(String.format("%,d VNĐ", remain));
-        if (etCustomerDesc != null && desc != null && !desc.isEmpty()) {
-            etCustomerDesc.setText(desc);
-        }
     }
 
     private String formatDate(Long timestamp) {
