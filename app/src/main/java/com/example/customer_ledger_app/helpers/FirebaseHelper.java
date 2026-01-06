@@ -77,6 +77,7 @@ public class FirebaseHelper {
         debtMap.put("status", "unpaid");
         debtMap.put("created_at", System.currentTimeMillis()/1000);
         debtMap.put("updated_at", System.currentTimeMillis()/1000);
+        debtMap.put("imageUrl", debt.getImageUrl());
 
         db.collection("debts")
                 .add(debtMap)

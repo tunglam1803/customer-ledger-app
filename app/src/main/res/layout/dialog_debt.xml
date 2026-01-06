@@ -70,6 +70,36 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="Ngày tạo"
+            android:textColor="@color/black_900"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <EditText
+            android:id="@+id/etCreatedDate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:background="@drawable/edit_text_background"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="Ngày tạo"
+            android:inputType="date"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/black_900" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="Hạn trả"
             android:textColor="@color/black_900"
             android:textSize="12sp"
@@ -80,15 +110,52 @@
             android:id="@+id/etDueDate"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Ngày hạn"
-            android:inputType="text"
+            android:background="@drawable/edit_text_background"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="Hạn trả"
+            android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:background="@drawable/edit_text_background"
             android:textColor="@color/black"
-            android:textColorHint="@color/black_900"
-            android:focusable="false"
-            android:clickable="true" />
+            android:textColorHint="@color/black_900" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ảnh công nợ"
+            android:textColor="@color/black_900"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnPickImage"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Chọn ảnh" />
+
+        <ImageView
+            android:id="@+id/imgPreview"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:visibility="gone"
+            android:scaleType="fitCenter" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnUpload"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Upload"
+            android:enabled="false" />
+
     </LinearLayout>
 
 </LinearLayout>
