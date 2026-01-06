@@ -35,11 +35,11 @@
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvDueDate"
+                    android:id="@+id/tvCreatedDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Ngày hạn"
+                    android:text="Ngày tạo"
                     android:textColor="@color/teal_700"
                     android:textSize="14sp" />
             </LinearLayout>

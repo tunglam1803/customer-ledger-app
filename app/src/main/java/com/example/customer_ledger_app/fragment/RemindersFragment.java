@@ -62,13 +62,13 @@ public class RemindersFragment extends Fragment {
             @Override
             public void onPayNow(Debt debt) {
                 PaymentDialogFragment dialog = PaymentDialogFragment.newInstance(debt);
-                dialog.setPaymentListener((amount, note) -> {
+                dialog.setPaymentListener((amount, paidAt, note) -> {
                     if (amount > 0) {
                         Payment payment = new Payment();
                         payment.setCustomerId(debt.getCustomer_id());
                         payment.setAmount(amount);
                         payment.setNote(note);
-                        payment.setPaidDate(System.currentTimeMillis()/1000);
+                        payment.setPaidDate(paidAt);
                         firebaseHelper.addPayment(payment,
                                 () -> {
                                     Toast.makeText(getContext(), "Thanh toán thành công", Toast.LENGTH_SHORT).show();

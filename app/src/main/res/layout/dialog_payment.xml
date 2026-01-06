@@ -65,6 +65,8 @@
             android:layout_height="48dp"
             android:hint="Chọn ngày"
             android:inputType="date"
+            android:focusable="false"
+            android:clickable="true"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"

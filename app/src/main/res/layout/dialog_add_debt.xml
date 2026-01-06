@@ -97,7 +97,9 @@
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
             android:textColor="@color/black"
-            android:textColorHint="@color/teal_200" />
+            android:textColorHint="@color/teal_200"
+            android:focusable="false"
+            android:clickable="true" />
     </LinearLayout>
 
     <!-- Ngày Hạn -->
@@ -129,6 +131,44 @@
             android:textColorHint="@color/teal_200"
             android:focusable="false"
             android:clickable="true" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ảnh công nợ"
+            android:textColor="@color/teal_700"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnPickImage"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:enabled="false"
+            android:text="Chọn ảnh" />
+
+        <ImageView
+            android:id="@+id/imgPreview"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:visibility="visible"
+            android:scaleType="fitCenter" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnUpload"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="Upload"
+            android:enabled="false" />
+
     </LinearLayout>
 
     <!-- Buttons -->

@@ -25,6 +25,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -216,7 +217,7 @@ public class CustomersFragment extends Fragment {
     private String formatDate(long timestamp) {
         if (timestamp == 0) return "";
         Date date = new Date(timestamp * 1000);
-        return new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(date);
+        return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(date);
     }
     @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {

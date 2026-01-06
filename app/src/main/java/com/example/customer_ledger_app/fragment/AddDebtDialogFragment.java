@@ -34,8 +34,6 @@ public class AddDebtDialogFragment extends DialogFragment {
                 .inflate(R.layout.dialog_add_debt, null);
         etAmount = view.findViewById(R.id.etAmount);
         etDueDate = view.findViewById(R.id.etDueDate);
-        btnAdd = view.findViewById(R.id.btnAdd);
-        btnCancel = view.findViewById(R.id.btnCancel);
 
         // Get customerId từ Bundle
         if (getArguments() != null) {
