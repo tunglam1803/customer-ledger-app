@@ -88,6 +88,7 @@ public class CustomerDetailFragment extends Fragment {
     private Uri selectedImageUri = null;
     private String uploadedImageUrl = null;
     private ActivityResultCallback activityResultCallback;
+    private ImageView imgAvatar;
     private final ActivityResultLauncher<Intent> imagePickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -96,6 +97,9 @@ public class CustomerDetailFragment extends Fragment {
                 }
             }
     );
+
+    // Launcher cho chọn avatar khi sửa TTKH
+    private ActivityResultLauncher<Intent> avatarPickerLauncher;
 
     // Interface callback cho dialog
     private interface ActivityResultCallback {
@@ -116,8 +120,65 @@ public class CustomerDetailFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+                // Khởi tạo launcher avatarPickerLauncher đúng chuẩn Android
+                avatarPickerLauncher = registerForActivityResult(
+                        new ActivityResultContracts.StartActivityForResult(),
+                        result -> {
+                            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                                Uri avatarUri = result.getData().getData();
+                                imgAvatar.setImageURI(avatarUri);
+                                // Tự động upload avatar
+                                Toast.makeText(getContext(), "Đang upload avatar...", Toast.LENGTH_SHORT).show();
+                                uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
+                                    @Override
+                                    public void onSuccess(String url) {
+                                        requireActivity().runOnUiThread(() -> {
+                                            imgAvatar.setImageURI(avatarUri);
+                                            imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
+                                            Toast.makeText(getContext(), "Upload avatar thành công", Toast.LENGTH_SHORT).show();
+                                        });
+                                    }
+                                    @Override
+                                    public void onFailure(String error) {
+                                        requireActivity().runOnUiThread(() -> {
+                                            Toast.makeText(getContext(), "Upload avatar thất bại", Toast.LENGTH_SHORT).show();
+                                        });
+                                    }
+                                });
+                            }
+                        }
+                );
         // Không gán lại imagePickerLauncher ở đây nữa (đã khởi tạo ở khai báo class)
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
+
+        // ...gán các view...
+
+        imgAvatar = view.findViewById(R.id.imgAvatar);
+        btnEditCustomer = view.findViewById(R.id.btnEditCustomer);
+        // ...gán các view khác...
+
+        // Xử lý click avatar: sửa thì chọn ảnh, không sửa thì xem full
+        if (imgAvatar != null && btnEditCustomer != null) {
+            imgAvatar.setOnClickListener(v -> {
+                if (btnEditCustomer.getText().toString().equals("Lưu TTKH")) {
+                    // Đang ở chế độ sửa, chọn ảnh mới
+                    Intent intent = new Intent(Intent.ACTION_PICK);
+                    intent.setType("image/*");
+                    avatarPickerLauncher.launch(intent);
+                } else {
+                    // Không ở chế độ sửa, xem full avatar
+                    Object tag = imgAvatar.getTag();
+                    String url = null;
+                    if (tag instanceof String) url = (String) tag;
+                    if (url == null || url.isEmpty()) {
+                        // Nếu chưa có url, lấy từ src hiện tại (nếu là ic_person thì bỏ qua)
+                        // Không có avatar, không làm gì
+                        return;
+                    }
+                    showFullImageDialog(url);
+                }
+            });
+        }
 
         // Hiển thị fragment_container khi mở chi tiết
         View containerView = requireActivity().findViewById(R.id.fragment_container);
@@ -138,6 +199,7 @@ public class CustomerDetailFragment extends Fragment {
         rvDebtHistory = view.findViewById(R.id.rvDebtHistory);
         rvPaymentHistory = view.findViewById(R.id.rvPaymentHistory);
         tabHistory = view.findViewById(R.id.tabHistory);
+        imgAvatar = view.findViewById(R.id.imgAvatar);
 
         // Setup RecyclerView cho nợ
         debtAdapter = new DebtAdapter(debts, this::showDebtOptionsDialog);
@@ -202,6 +264,11 @@ public class CustomerDetailFragment extends Fragment {
                 updates.put("description", desc);
                 updates.put("phone", phone);
                 updates.put("updated_at", System.currentTimeMillis() / 1000);
+                // Nếu có avatar mới (đã upload), lấy từ tag
+                Object avatarTag = imgAvatar.getTag();
+                if (avatarTag instanceof String && !((String) avatarTag).isEmpty()) {
+                    updates.put("avatar", (String) avatarTag);
+                }
                 firebaseHelper.updateCustomer(customerId, updates,
                         () -> {
                             if (etCustomerName != null) etCustomerName.setEnabled(false);
@@ -298,7 +365,34 @@ public class CustomerDetailFragment extends Fragment {
                     addDebtImgPreview.setVisibility(View.VISIBLE);
                     addDebtImgPreview.setImageURI(selectedImageUri);
                 }
-                if (addDebtBtnUpload != null) addDebtBtnUpload.setEnabled(true);
+                if (addDebtBtnUpload != null) {
+                    addDebtBtnUpload.setEnabled(false);
+                    addDebtBtnUpload.setText("Đang upload...");
+                }
+                // Tự động upload ảnh ngay sau khi chọn
+                uploadImageToSupabase(selectedImageUri, new OnImageUploadListener() {
+                    @Override
+                    public void onSuccess(String url) {
+                        requireActivity().runOnUiThread(() -> {
+                            uploadedImageUrl = url;
+                            if (addDebtBtnUpload != null) {
+                                addDebtBtnUpload.setEnabled(false);
+                                addDebtBtnUpload.setText("Đã upload");
+                            }
+                            Toast.makeText(getContext(), "Upload ảnh thành công", Toast.LENGTH_SHORT).show();
+                        });
+                    }
+                    @Override
+                    public void onFailure(String error) {
+                        requireActivity().runOnUiThread(() -> {
+                            if (addDebtBtnUpload != null) {
+                                addDebtBtnUpload.setEnabled(true);
+                                addDebtBtnUpload.setText("Upload");
+                            }
+                            Toast.makeText(getContext(), "Upload ảnh thất bại", Toast.LENGTH_SHORT).show();
+                        });
+                    }
+                });
             }
         };
 
@@ -311,35 +405,7 @@ public class CustomerDetailFragment extends Fragment {
             });
         }
 
-        // Upload ảnh lên Supabase
-        if (addDebtBtnUpload != null) {
-            addDebtBtnUpload.setOnClickListener(v -> {
-                if (selectedImageUri == null) {
-                    Toast.makeText(getContext(), "Chưa chọn ảnh", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                addDebtBtnUpload.setEnabled(false);
-                addDebtBtnUpload.setText("Đang upload...");
-                uploadImageToSupabase(selectedImageUri, new OnImageUploadListener() {
-                    @Override
-                    public void onSuccess(String url) {
-                            requireActivity().runOnUiThread(() -> {
-                                uploadedImageUrl = url;
-                                Toast.makeText(getContext(), "Upload thành công", Toast.LENGTH_SHORT).show();
-                                addDebtBtnUpload.setText("Đã upload");
-                            });
-                    }
-                    @Override
-                    public void onFailure(String error) {
-                            requireActivity().runOnUiThread(() -> {
-                                Toast.makeText(getContext(), "Upload thất bại", Toast.LENGTH_SHORT).show();
-                                addDebtBtnUpload.setEnabled(true);
-                                addDebtBtnUpload.setText("Upload");
-                            });
-                    }
-                });
-            });
-        }
+        // Nút upload chỉ để báo trạng thái, không còn upload thủ công nữa
 
         // Mặc định created date là ngày hiện tại
         Calendar calendar = Calendar.getInstance();
@@ -493,6 +559,103 @@ public class CustomerDetailFragment extends Fragment {
         Button btnPickImage = dialogView.findViewById(R.id.btnPickImage);
         Button btnUpload = dialogView.findViewById(R.id.btnUpload);
         ImageView imgPreview = dialogView.findViewById(R.id.imgPreview);
+        AppCompatButton btnPay = dialogView.findViewById(R.id.btnPay);
+        if (btnPay != null) {
+            btnPay.setOnClickListener(v -> {
+                // Hiển thị dialog ghi nhận thanh toán
+                AlertDialog.Builder payBuilder = new AlertDialog.Builder(getContext());
+                LayoutInflater payInflater = LayoutInflater.from(getContext());
+                View payView = payInflater.inflate(R.layout.dialog_payment, null);
+                EditText etPaymentAmount = payView.findViewById(R.id.etPaymentAmount);
+                EditText etPaymentDate = payView.findViewById(R.id.etPaymentDate);
+                EditText etPaymentNote = payView.findViewById(R.id.etPaymentNote);
+                AppCompatButton btnSavePayment = payView.findViewById(R.id.btnSave);
+                AppCompatButton btnCancelPayment = payView.findViewById(R.id.btnCancel);
+
+                // Mặc định ngày thanh toán là hôm nay
+                Calendar cal = Calendar.getInstance();
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                etPaymentDate.setText(sdf.format(cal.getTime()));
+                final long[] paidDateSeconds = {cal.getTimeInMillis() / 1000L};
+                etPaymentDate.setOnClickListener(dateV -> {
+                    Calendar c = Calendar.getInstance();
+                    new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                        c.set(year, month, dayOfMonth, 0, 0, 0);
+                        c.set(Calendar.MILLISECOND, 0);
+                        paidDateSeconds[0] = c.getTimeInMillis() / 1000L;
+                        etPaymentDate.setText(sdf.format(c.getTime()));
+                    }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+                });
+                etPaymentAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
+                etPaymentNote.setText(debt.getDescription());
+
+                payBuilder.setView(payView);
+                AlertDialog payDialog = payBuilder.create();
+
+                btnSavePayment.setOnClickListener(saveV -> {
+                    String amountStr = etPaymentAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
+                    if (amountStr.isEmpty()) {
+                        etPaymentAmount.setError("Vui lòng nhập số tiền");
+                        return;
+                    }
+                    long amount = 0;
+                    try {
+                        amount = Long.parseLong(amountStr);
+                    } catch (Exception ignored) {}
+                    if (amount <= 0) {
+                        etPaymentAmount.setError("Số tiền phải > 0");
+                        return;
+                    }
+                    String note = etPaymentNote.getText().toString();
+                    // Lưu payment và gắn debtId
+                    Payment payment = new Payment();
+                    payment.setCustomerId(debt.getCustomer_id());
+                    payment.setAmount(amount);
+                    payment.setPaidDate(paidDateSeconds[0]);
+                    payment.setNote(note);
+                    payment.setDebtId(debt.getId());
+                    // Gọi FirebaseHelper để lưu
+                    firebaseHelper.addPayment(payment, () -> {
+                        // Sau khi lưu payment, kiểm tra tổng payment cho debtId này
+                        FirebaseFirestore.getInstance().collection("payments")
+                            .whereEqualTo("debtId", debt.getId())
+                            .get()
+                            .addOnSuccessListener(querySnapshot -> {
+                                long totalPaidForDebt = 0;
+                                if (querySnapshot != null) {
+                                    for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                                        Payment p = doc.toObject(Payment.class);
+                                        if (p != null) {
+                                            totalPaidForDebt += p.getAmount();
+                                        }
+                                    }
+                                }
+                                if (totalPaidForDebt >= debt.getAmount()) {
+                                    Map<String, Object> updates = new HashMap<>();
+                                    updates.put("status", "paid");
+                                    FirebaseFirestore.getInstance().collection("debts")
+                                        .document(debt.getId())
+                                        .update(updates)
+                                        .addOnSuccessListener(aVoid -> {
+                                            loadDebts();
+                                        });
+                                }
+                                Toast.makeText(getContext(), "Đã ghi nhận thanh toán", Toast.LENGTH_SHORT).show();
+                                loadPayments();
+                                loadDebtAndPaymentForCustomer(debt.getCustomer_id());
+                                payDialog.dismiss();
+                            })
+                            .addOnFailureListener(e -> {
+                                Toast.makeText(getContext(), "Lỗi kiểm tra thanh toán: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            });
+                    }, error -> {
+                        Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    });
+                });
+                btnCancelPayment.setOnClickListener(cancelV -> payDialog.dismiss());
+                payDialog.show();
+            });
+        }
 
         etDescription.setText(debt.getDescription() != null ? debt.getDescription() : "");
         etAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
@@ -534,6 +697,8 @@ public class CustomerDetailFragment extends Fragment {
         // Nếu phiếu nợ đã thanh toán thì disable nút Sửa, chỉ cho xóa
         if (debt.getStatus() != null && debt.getStatus().equals("paid")) {
             btnSave.setEnabled(false);
+            btnPay.setEnabled(false);
+            btnPay.setBackgroundColor(Color.parseColor("#B8B8B8"));
             btnSave.setText("Đã thanh toán");
         } else {
             btnSave.setText("Sửa");
@@ -810,6 +975,20 @@ public class CustomerDetailFragment extends Fragment {
                             etCustomerDesc.setText(customer.getDescription() != null ? customer.getDescription() : "Chưa có ghi chú");
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
+                            // Hiển thị avatar nếu có
+                            if (imgAvatar != null) {
+                                if (customer.getAvatar() != null && !customer.getAvatar().isEmpty()) {
+                                    Glide.with(imgAvatar.getContext())
+                                            .load(customer.getAvatar())
+                                            .placeholder(R.drawable.ic_person)
+                                            .error(R.drawable.ic_person)
+                                            .into(imgAvatar);
+                                    imgAvatar.setTag(customer.getAvatar());
+                                } else {
+                                    imgAvatar.setImageResource(R.drawable.ic_person);
+                                    imgAvatar.setTag("");
+                                }
+                            }
                             loadDebtAndPaymentForCustomer(customerId);
                         }
                         break;
