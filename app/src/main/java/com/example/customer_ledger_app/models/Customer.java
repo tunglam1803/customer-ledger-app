@@ -12,6 +12,8 @@ public class Customer implements Serializable {
     public Long created_at;
     public Long updated_at;
 
+    private String avatar;
+
     // Constructors
     public Customer() {
     }
@@ -22,7 +24,7 @@ public class Customer implements Serializable {
         this.address = address;
     }
 
-    public Customer(String id, String user_id, String name, String phone, String address, String description, Long created_at, Long updated_at) {
+    public Customer(String id, String user_id, String name, String phone, String address, String description, Long created_at, Long updated_at, String avatar) {
         this.id = id;
         this.user_id = user_id;
         this.name = name;
@@ -31,6 +33,7 @@ public class Customer implements Serializable {
         this.description = description;
         this.created_at = created_at;
         this.updated_at = updated_at;
+        this.avatar = avatar;
     }
 
     // Getters & Setters
@@ -53,6 +56,13 @@ public class Customer implements Serializable {
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
 
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
 
     public Long getCreated_at() {
         return created_at;
