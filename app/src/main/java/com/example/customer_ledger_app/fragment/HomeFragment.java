@@ -143,6 +143,11 @@ public class HomeFragment extends Fragment {
                             customer.id = doc.getId();
                             customers.add(customer);
                         });
+                        // Sort customers by created_at descending (newest first)
+                        customers.sort((c1, c2) -> Long.compare(
+                            c2.created_at != null ? c2.created_at : 0,
+                            c1.created_at != null ? c1.created_at : 0
+                        ));
                     }
                     // Sau khi lấy customers, lấy debts/payments để tính tổng
                     loadDebtsAndPayments();

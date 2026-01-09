@@ -38,6 +38,16 @@
                     android:textStyle="bold"
                     android:layout_gravity="center_vertical"
                     android:layout_marginStart="12dp" />
+
+<!--                <androidx.appcompat.widget.AppCompatButton-->
+<!--                    android:id="@+id/btnExport"-->
+<!--                    android:layout_width="0dp"-->
+<!--                    android:layout_height="48dp"-->
+<!--                    android:layout_weight="1"-->
+<!--                    android:layout_marginLeft="10dp"-->
+<!--                    android:text="Xuất"-->
+<!--                    android:textColor="@color/white"-->
+<!--                    android:background="@drawable/btn_secondary"/>-->
             </LinearLayout>
 
             <!-- Thông Tin Khách Hàng -->
@@ -65,7 +75,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:src="@drawable/ic_person"
-                            android:scaleType="fitCenter" />
+                            android:scaleType="centerCrop" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -346,17 +356,16 @@
             android:layout_marginRight="10dp"
             android:text="Sửa TTKH"
             android:textColor="@color/white"
-            android:background="@drawable/btn_primary" />
+            android:background="@drawable/btn_secondary" />
 
         <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnExport"
+            android:id="@+id/btnAddPayment"
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:layout_marginLeft="10dp"
-            android:text="Xuất"
+            android:text="Thanh toán"
             android:textColor="@color/white"
-            android:background="@drawable/btn_secondary"/>
+            android:background="@drawable/btn_primary"/>
     </LinearLayout>
 
 </LinearLayout>
