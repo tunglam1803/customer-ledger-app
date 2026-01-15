@@ -11,6 +11,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,17 +27,17 @@ import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class HomeFragment extends Fragment {
     private RecyclerView rvCustomers;
     private FloatingActionButton fabAddCustomer;
     private CustomerAdapter adapter;
-    private List<Customer> customers = new ArrayList<>();
-    private java.util.Map<String, Long> totalDebtMap = new java.util.HashMap<>();
-    private java.util.Map<String, Long> totalPaidMap = new java.util.HashMap<>();
-
-    // Thống kê
+    private final List<Customer> customers = new ArrayList<>();
+    private final Map<String, Long> totalDebtMap = new HashMap<>();
+    private final Map<String, Long> totalPaidMap = new HashMap<>();
     private TextView tvTotalDebt, tvPaid, tvRemaining;
     private long totalDebt = 0;
     private long totalPaid = 0;
@@ -54,23 +55,16 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // ← Khởi tạo FirebaseHelper
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
 
         initViews(view);
         setupRecyclerView();
         setupFAB();
-        // KHÔNG gọi loadCustomers() ở đây để tránh nhân đôi dữ liệu
+        loadCustomers();
     }
 
     private void initViews(View view) {
-        // Nếu bạn chưa thêm SwipeRefreshLayout vào layout, hãy thêm nó vào fragment_home.xml:
-        // <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        //     android:id="@+id/swipeRefreshLayout"
-        //     ... >
-        //     <RecyclerView ... />
-        // </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
         swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         rvCustomers = view.findViewById(R.id.rvCustomers);
         fabAddCustomer = view.findViewById(R.id.fabAddCustomer);
@@ -143,13 +137,11 @@ public class HomeFragment extends Fragment {
                             customer.id = doc.getId();
                             customers.add(customer);
                         });
-                        // Sort customers by created_at descending (newest first)
                         customers.sort((c1, c2) -> Long.compare(
                             c2.created_at != null ? c2.created_at : 0,
                             c1.created_at != null ? c1.created_at : 0
                         ));
                     }
-                    // Sau khi lấy customers, lấy debts/payments để tính tổng
                     loadDebtsAndPayments();
                     adapter.notifyDataSetChanged();
                     if (customers.isEmpty()) {
@@ -199,13 +191,11 @@ public class HomeFragment extends Fragment {
                                         }
                                     });
                                 }
-                                // Tính tổng nợ/đã thu cho toàn bộ khách hàng
                                 totalDebt = 0;
                                 totalPaid = 0;
                                 for (Long value : totalDebtMap.values()) totalDebt += value;
                                 for (Long value : totalPaidMap.values()) totalPaid += value;
                                 updateStats();
-                                // Cập nhật lại danh sách khách hàng với số nợ mới nhất
                                 if (adapter != null) adapter.notifyDataSetChanged();
                             },
                             error -> {
@@ -229,12 +219,17 @@ public class HomeFragment extends Fragment {
         tvRemaining.setText(formatCurrency(remaining));
 
         if (remaining > 0) {
-            tvRemaining.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            tvRemaining.setTextColor(
+                    ContextCompat.getColor(requireContext(), android.R.color.holo_red_dark)
+            );
         } else {
-            tvRemaining.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+            tvRemaining.setTextColor(
+                    ContextCompat.getColor(requireContext(), android.R.color.holo_green_dark)
+            );
         }
     }
 
+    @SuppressLint("DefaultLocale")
     private static String formatCurrency(long amount) {
         return String.format("%,d VNĐ", amount);
     }
@@ -242,12 +237,5 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Không tự động load lại khi quay lại màn hình, chỉ load khi khởi tạo hoặc người dùng kéo xuống refresh
-    }
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        // Load dữ liệu lần đầu khi fragment được tạo
-        loadCustomers();
     }
 }

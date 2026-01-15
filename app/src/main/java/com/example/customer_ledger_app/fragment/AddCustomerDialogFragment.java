@@ -1,30 +1,47 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import com.example.customer_ledger_app.R;
-import com.example.customer_ledger_app.formatter.CurrencyTextWatcher;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
-import com.example.customer_ledger_app.models.Debt;
-import com.example.customer_ledger_app.models.Payment;
+import com.example.customer_ledger_app.models.Customer;
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 
 public class AddCustomerDialogFragment extends DialogFragment {
     private EditText etName, etPhone, etAddress, etDescription;
     private Button btnAdd, btnCancel, btnPickAvatar;
-    private android.widget.ImageView imgAvatar;
+    private ImageView imgAvatar;
     private FirebaseHelper firebaseHelper;
     private OnCustomerAddedListener listener;
-    private android.net.Uri selectedAvatarUri = null;
+    private Uri selectedAvatarUri = null;
     private String uploadedAvatarUrl = null;
-    private androidx.activity.result.ActivityResultLauncher<android.content.Intent> imagePickerLauncher;
+    private ActivityResultLauncher<Intent> imagePickerLauncher;
+
+    private final String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
+    private final String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
+    private final String BUCKET = "uploads";
+    private final String fileName = "customer_avatar_" + (System.currentTimeMillis()/1000) + ".jpg";
+    private final String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
     public interface OnCustomerAddedListener {
         void onCustomerAdded();
@@ -39,7 +56,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
 
-        android.view.View view = requireActivity().getLayoutInflater()
+        View view = requireActivity().getLayoutInflater()
                 .inflate(R.layout.dialog_add_customer, null);
 
         etName = view.findViewById(R.id.etName);
@@ -52,9 +69,9 @@ public class AddCustomerDialogFragment extends DialogFragment {
         imgAvatar = view.findViewById(R.id.imgAvatar);
         // Image picker launcher
         imagePickerLauncher = registerForActivityResult(
-                new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+                new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
                         selectedAvatarUri = result.getData().getData();
                         imgAvatar.setImageURI(selectedAvatarUri);
                         // Tải ảnh lên Supabase
@@ -85,7 +102,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
         if (btnPickAvatar != null) {
             btnPickAvatar.setOnClickListener(v -> {
-                Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+                Intent intent = new Intent(Intent.ACTION_PICK);
                 intent.setType("image/*");
                 imagePickerLauncher.launch(intent);
             });
@@ -107,13 +124,14 @@ public class AddCustomerDialogFragment extends DialogFragment {
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(
                     (int)(getResources().getDisplayMetrics().widthPixels * 0.9),
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                    ViewGroup.LayoutParams.WRAP_CONTENT
             );
         }
 
         return dialog;
     }
 
+    @SuppressLint("SetTextI18n")
     private void saveCustomer() {
         String name = etName.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
@@ -149,8 +167,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
         firebaseHelper.getCustomers(querySnapshot -> {
             boolean existed = false;
             if (querySnapshot != null) {
-                for (com.google.firebase.firestore.DocumentSnapshot doc : querySnapshot) {
-                    com.example.customer_ledger_app.models.Customer c = doc.toObject(com.example.customer_ledger_app.models.Customer.class);
+                for (DocumentSnapshot doc : querySnapshot) {
+                    Customer c = doc.toObject(Customer.class);
                     if (c != null && phone.equals(c.getPhone())) {
                         existed = true;
                         break;
@@ -182,20 +200,12 @@ public class AddCustomerDialogFragment extends DialogFragment {
             btnAdd.setEnabled(true);
             btnAdd.setText("Thêm");
         });
-
-    // --- Upload avatar lên Supabase giống debt ---
     }
 
-    private void uploadImageToSupabase(android.net.Uri uri, OnImageUploadListener listener) {
-        String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
-        String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
-        String BUCKET = "uploads";
-        String fileName = "customer_avatar_" + (System.currentTimeMillis()/1000) + ".jpg";
-        String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
-
+    private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener) {
         try {
-            java.io.InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
-            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int nRead;
             byte[] data = new byte[4096];
             while ((nRead = inputStream.read(data, 0, data.length)) != -1) {

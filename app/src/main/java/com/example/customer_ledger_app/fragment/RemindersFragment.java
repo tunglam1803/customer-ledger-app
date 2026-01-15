@@ -24,19 +24,12 @@ import java.util.List;
 import java.util.Map;
 
 import com.example.customer_ledger_app.models.Payment;
-import com.example.customer_ledger_app.fragment.PaymentDialogFragment;
 
 public class RemindersFragment extends Fragment {
-        // Cho phép adapter gọi reload khi update ngày hạn
-        public void reloadRemindersFromAdapter() {
-            if (getActivity() != null && isAdded()) {
-                getActivity().runOnUiThread(this::loadReminders);
-            }
-        }
     private RecyclerView rvReminders;
     private ReminderAdapter reminderAdapter;
     private List<Debt> reminders = new ArrayList<>();
-    private java.util.Map<String, String> customerNameMap = new java.util.HashMap<>();
+    private Map<String, String> customerNameMap = new HashMap<>();
     private TextView tvOverdueCount, tvUpcomingCount;
     private FirebaseHelper firebaseHelper;
 
@@ -55,6 +48,12 @@ public class RemindersFragment extends Fragment {
         loadReminders();
 
         return view;
+    }
+
+    public void reloadRemindersFromAdapter() {
+        if (getActivity() != null && isAdded()) {
+            getActivity().runOnUiThread(this::loadReminders);
+        }
     }
 
     private void setupRecyclerView() {
@@ -91,7 +90,6 @@ public class RemindersFragment extends Fragment {
     }
 
     private void loadReminders() {
-        // Lấy danh sách khách hàng trước, sau đó lấy debts và payments
         firebaseHelper.getCustomers(
             customersSnapshot -> {
                 customerNameMap.clear();
@@ -101,7 +99,6 @@ public class RemindersFragment extends Fragment {
                         customerNameMap.put(doc.getId(), customer.name);
                     });
                 }
-                // Lấy tất cả debts (không lọc status), gom nhóm theo customerId
                 firebaseHelper.getAllDebts(
                     debtsSnapshot -> {
                         Map<String, Long> totalDebtMap = new HashMap<>();
@@ -114,9 +111,7 @@ public class RemindersFragment extends Fragment {
                                 String customerId = debt.getCustomer_id();
                                 long amount = debt.getAmount();
                                 totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
-                                // Đếm số phiếu nợ
                                 debtCountMap.put(customerId, debtCountMap.getOrDefault(customerId, 0) + 1);
-                                // Lấy ngày hạn gần nhất và debtId tương ứng
                                 long due = debt.getDue_date();
                                 if (!latestDueDateMap.containsKey(customerId) || due > latestDueDateMap.get(customerId)) {
                                     latestDueDateMap.put(customerId, due);
@@ -124,7 +119,6 @@ public class RemindersFragment extends Fragment {
                                 }
                             });
                         }
-                        // Lấy payments
                         firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
                                 Map<String, Long> paidMap = new HashMap<>();

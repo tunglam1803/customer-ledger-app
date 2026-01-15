@@ -3,9 +3,7 @@ package com.example.customer_ledger_app.models;
 public class Payment {
     private String id;
     private String customerId;
-
     private String debtId;
-
     private long amount;
     private long paidDate;
     private String note;

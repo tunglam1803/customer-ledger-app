@@ -19,13 +19,11 @@ public class MyApp extends Application {
         Log.d(TAG, "Initializing Firebase...");
 
         try {
-            // Initialize Firebase
             if (FirebaseApp.getApps(this).isEmpty()) {
                 FirebaseApp.initializeApp(this);
                 Log.d(TAG, "✅ Firebase initialized successfully");
             }
 
-            // Test connections
             FirebaseAuth auth = FirebaseAuth.getInstance();
             FirebaseFirestore db = FirebaseFirestore.getInstance();
 
