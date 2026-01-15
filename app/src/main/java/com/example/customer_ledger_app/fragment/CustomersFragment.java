@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,6 +35,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -88,10 +91,11 @@ public class CustomersFragment extends Fragment {
         }
 
         private void updateTabUI() {
-            int selectedColor = getResources().getColor(R.color.teal_700);
-            int unselectedColor = getResources().getColor(R.color.white);
-            int selectedText = getResources().getColor(R.color.white);
-            int unselectedText = getResources().getColor(R.color.teal_700);
+            int selectedColor   = ContextCompat.getColor(requireContext(), R.color.teal_700);
+            int unselectedColor = ContextCompat.getColor(requireContext(), R.color.white);
+            int selectedText    = ContextCompat.getColor(requireContext(), R.color.white);
+            int unselectedText  = ContextCompat.getColor(requireContext(), R.color.teal_700);
+
             btnFilterAll.setBackgroundColor(currentFilter.equals("all") ? selectedColor : unselectedColor);
             btnFilterOwing.setBackgroundColor(currentFilter.equals("owing") ? selectedColor : unselectedColor);
             btnFilterPaid.setBackgroundColor(currentFilter.equals("paid") ? selectedColor : unselectedColor);
@@ -124,16 +128,16 @@ public class CustomersFragment extends Fragment {
                 startActivity(intent);
             },
             customer -> {
-                new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                new AlertDialog.Builder(requireContext())
                         .setTitle("Xóa khách hàng")
                         .setMessage("Bạn có chắc chắn muốn xóa khách hàng này?")
                         .setPositiveButton("Xóa", (dialog, which) -> {
                             firebaseHelper.deleteCustomer(customer.id,
                                     () -> {
-                                        android.widget.Toast.makeText(requireContext(), "Đã xóa khách hàng", android.widget.Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(requireContext(), "Đã xóa khách hàng", Toast.LENGTH_SHORT).show();
                                         loadCustomers();
                                     },
-                                    error -> android.widget.Toast.makeText(requireContext(), "Lỗi xóa: " + error, android.widget.Toast.LENGTH_SHORT).show()
+                                    error -> Toast.makeText(requireContext(), "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show()
                             );
                         })
                         .setNegativeButton("Hủy", null)
@@ -143,10 +147,8 @@ public class CustomersFragment extends Fragment {
         rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvCustomers.setAdapter(customerAdapter);
 
-        // Hiển thị dialog chi tiết payment
         paymentAdapter = new PaymentAdapter(payments, customerMap,
             payment -> {
-                // Xử lý xóa payment nếu cần
             },
                 this::showPaymentDetailDialog
         );
@@ -174,6 +176,7 @@ public class CustomersFragment extends Fragment {
                 }
         );
     }
+    @SuppressLint("DefaultLocale")
     private void showPaymentDetailDialog(Payment payment, Customer customer) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -185,7 +188,6 @@ public class CustomersFragment extends Fragment {
         EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
         EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
 
-        // Lấy customerName và phoneNumber từ customerMap theo customerId trong payment
         String customerName = "Không rõ";
         String customerPhone = "";
         String customerId = payment.getCustomerId();
@@ -234,10 +236,9 @@ public class CustomersFragment extends Fragment {
                             totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
                         });
                     }
-                    // Đảm bảo clear payments trước khi add mới
                     firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
-                                payments.clear(); // Đảm bảo luôn clear trước khi add
+                                payments.clear();
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);
@@ -248,34 +249,36 @@ public class CustomersFragment extends Fragment {
                                         }
                                         payments.add(payment);
                                     });
+                                    payments.sort((c1, c2) ->
+                                            Long.compare(
+                                                    c2.getPaidDate(),
+                                                    c1.getPaidDate()
+                                            )
+                                    );
                                 }
                                 filterAndDisplayCustomers();
                                 paymentAdapter.notifyDataSetChanged();
                             },
                             error -> {
-                                payments.clear(); // Clear luôn nếu lỗi
+                                payments.clear();
                                 filterAndDisplayCustomers();
                                 paymentAdapter.notifyDataSetChanged();
                             }
                     );
                 },
                 error -> {
-                    payments.clear(); // Clear luôn nếu lỗi
+                    payments.clear();
                     filterAndDisplayCustomers();
                     paymentAdapter.notifyDataSetChanged();
                 }
         );
     }
-    // Lọc và hiển thị danh sách khách hàng theo filter và search
     @SuppressLint("NotifyDataSetChanged")
     private void filterAndDisplayCustomers() {
         String keyword = etSearch.getText() != null ? etSearch.getText().toString().trim().toLowerCase() : "";
         if (currentFilter.equals("paid")) {
-            // Hiển thị danh sách payment
             rvCustomers.setVisibility(View.GONE);
             rvPayments.setVisibility(View.VISIBLE);
-            // Lọc payment theo keyword nếu cần
-            // (ví dụ: theo note hoặc amount)
             paymentAdapter.notifyDataSetChanged();
         } else {
             rvCustomers.setVisibility(View.VISIBLE);

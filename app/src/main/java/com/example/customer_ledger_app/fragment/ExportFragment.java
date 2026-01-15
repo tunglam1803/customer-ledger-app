@@ -62,7 +62,7 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportExcel() {
-        android.app.AlertDialog progressDialog = showProgressDialog();
+        AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
@@ -164,7 +164,7 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportPDF() {
-        android.app.AlertDialog progressDialog = showProgressDialog();
+        AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
@@ -262,13 +262,11 @@ public class ExportFragment extends Fragment {
                         Canvas canvas = page.getCanvas();
                         // Vẽ nền header
                         canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
-                        // Vẽ header (xuống dòng nếu dài)
                         int x = margin;
                         int headerY = margin + textSize + 20;
                         for (int i = 0; i < colCount; i++) {
                             String header = headers[i];
                             int colCenter = x + colWidths[i] / 2;
-                            // Nếu tiêu đề dài hơn colWidths[i], xuống dòng
                             if (paintHeader.measureText(header) > colWidths[i] - 20) {
                                 String[] words = header.split(" ");
                                 StringBuilder line = new StringBuilder();
@@ -289,19 +287,14 @@ public class ExportFragment extends Fragment {
                             }
                             x += colWidths[i];
                         }
-                        // Vẽ viền đậm header
                         Paint paintHeaderBorder = new Paint();
                         paintHeaderBorder.setStrokeWidth(4);
                         canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight, paintHeaderBorder);
-                        // XÓA dòng vẽ đường kẻ ngang header dư thừa
-                        // y = margin + headerHeight;
                         y = margin + headerHeight;
-                        // Vẽ từng dòng
                         for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
                             RowData row = rows.get(rowIdx);
                             x = margin;
                             int maxLines = 1;
-                            // Tính số dòng thực tế cho ghi chú
                             if (row.values[5] != null && !row.values[5].isEmpty()) {
                                 String value = row.values[5];
                                 int wrapWidth = colWidths[5] - 20;
@@ -315,13 +308,12 @@ public class ExportFragment extends Fragment {
                                 }
                                 if (lines.size() > maxLines) maxLines = lines.size();
                             }
-                            // Zebra row: vẽ đúng chiều cao dòng thực tế
                             if (rowIdx % 2 == 1) {
                                 canvas.drawRect(margin, y, margin + tableWidth, y + rowHeight * maxLines, paintZebra);
                             }
                             for (int i = 0; i < colCount; i++) {
                                 String value = row.values[i] != null ? row.values[i] : "";
-                                if (i == 5) { // Ghi chú phiếu nợ, wrap text
+                                if (i == 5) {
                                     int wrapWidth = colWidths[i] - 20;
                                     java.util.List<String> lines = new java.util.ArrayList<>();
                                     int start = 0;
@@ -334,19 +326,16 @@ public class ExportFragment extends Fragment {
                                     for (int l = 0; l < lines.size(); l++) {
                                         canvas.drawText(lines.get(l), x + 10, y + textSize + l * (textSize + 4), paint);
                                     }
-                                } else if (i == 0) { // STT căn giữa
+                                } else if (i == 0) {
                                     int colCenter = x + colWidths[i] / 2;
                                     canvas.drawText(value, colCenter, y + textSize, paintHeader);
                                 } else {
                                     canvas.drawText(value, x + 10, y + textSize, paint);
                                 }
-                                // Vẽ đường kẻ dọc cột
                                 canvas.drawLine(x, y, x, y + rowHeight * maxLines, paintLine);
                                 x += colWidths[i];
                             }
-                            // Vẽ đường kẻ dọc cuối bảng
                             canvas.drawLine(x, y, x, y + rowHeight * maxLines, paintLine);
-                            // Vẽ đường kẻ ngang dòng
                             canvas.drawLine(margin, y + rowHeight * maxLines, margin + tableWidth, y + rowHeight * maxLines, paintLine);
                             y += rowHeight * maxLines;
                             if (y + rowHeight > pageHeight - margin) {
@@ -354,9 +343,7 @@ public class ExportFragment extends Fragment {
                                 pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pdfDocument.getPages().size() + 1).create();
                                 page = pdfDocument.startPage(pageInfo);
                                 canvas = page.getCanvas();
-                                // Vẽ lại nền header
                                 canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
-                                // Vẽ lại header cho trang mới
                                 x = margin;
                                 int headerY2 = margin + textSize + 20;
                                 for (int i = 0; i < colCount; i++) {
@@ -383,7 +370,6 @@ public class ExportFragment extends Fragment {
                                     x += colWidths[i];
                                 }
                                 canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight, paintHeaderBorder);
-                                // KHÔNG vẽ lại đường kẻ ngang header dư thừa
                                 y = margin + headerHeight;
                             }
                         }
@@ -430,7 +416,6 @@ public class ExportFragment extends Fragment {
     private AlertDialog showProgressDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setCancelable(false);
-        // Layout custom: ProgressBar + TextView
         LinearLayout layout = new LinearLayout(requireContext());
         layout.setOrientation(LinearLayout.HORIZONTAL);
         int pad = (int) (16 * getResources().getDisplayMetrics().density);

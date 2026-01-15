@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.ImageButton;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,9 +11,7 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.customer_ledger_app.activity.LoginActivity;
 import com.example.customer_ledger_app.adapters.MainPagerAdapter;
-import com.example.customer_ledger_app.fragment.AddCustomerDialogFragment;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.firebase.FirebaseApp;
@@ -34,14 +31,12 @@ public class MainActivity extends AppCompatActivity {
         Log.d(TAG, "🚀 MainActivity started");
 
         try {
-            // ← Init Firebase
             FirebaseApp.initializeApp(this);
             Log.d(TAG, "✅ Firebase initialized");
         } catch (Exception e) {
             Log.e(TAG, "Firebase already initialized");
         }
 
-        // ← Init Views
         try {
             viewPager = findViewById(R.id.viewPager);
             tabLayout = findViewById(R.id.tabLayout);
@@ -54,7 +49,6 @@ public class MainActivity extends AppCompatActivity {
 
         preferencesHelper = new PreferencesHelper(this);
 
-        // Kiểm tra đăng nhập
         if (!preferencesHelper.isLoggedIn()) {
             Intent intent = new Intent(MainActivity.this, LoginActivity.class);
             startActivity(intent);
@@ -121,11 +115,12 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-    private void refreshAllFragments() {
-        // Force reload ViewPager
-        MainPagerAdapter adapter = (MainPagerAdapter) viewPager.getAdapter();
-        if (adapter != null) {
-            adapter.notifyDataSetChanged();
-        }
-    }
+//    @SuppressLint("NotifyDataSetChanged")
+//    private void refreshAllFragments() {
+//        // Force reload ViewPager
+//        MainPagerAdapter adapter = (MainPagerAdapter) viewPager.getAdapter();
+//        if (adapter != null) {
+//            adapter.notifyDataSetChanged();
+//        }
+//    }
 }

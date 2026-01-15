@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
-    private List<Debt> debts;
-    private OnDebtClickListener listener;
+    private final List<Debt> debts;
+    private final OnDebtClickListener listener;
 
     public interface OnDebtClickListener {
         void onDebtClick(Debt debt);

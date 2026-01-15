@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.helpers;
 
+import android.annotation.SuppressLint;
 import android.util.Log;
 
 import com.example.customer_ledger_app.models.Payment;
@@ -15,16 +16,12 @@ import java.util.Map;
 
 public class FirebaseHelper {
     private static final String TAG = "FirebaseHelper";
+    @SuppressLint("StaticFieldLeak")
     private static FirebaseFirestore db = FirebaseFirestore.getInstance();
-    private String userId;
-
-    // ========== CONSTRUCTOR ==========
+    private final String userId;
     public FirebaseHelper(String userId) {
         this.userId = userId;
     }
-
-    // ========== ADD CUSTOMER ==========
-    // Thêm customer, trả về customerId
     public void addCustomer(String name, String phone, String address, String description, String avatar,
                            OnAddCustomerIdListener listener, OnFailureListener failureListener) {
         Map<String, Object> customer = new HashMap<>();
@@ -138,7 +135,6 @@ public class FirebaseHelper {
                             doc.getReference().delete();
                         }
                     }
-                    // Xóa tất cả payments liên quan
                     db.collection("payments")
                             .whereEqualTo("customerId", customerId)
                             .whereEqualTo("user_id", userId)
@@ -149,7 +145,6 @@ public class FirebaseHelper {
                                         doc.getReference().delete();
                                     }
                                 }
-                                // Xóa customer cuối cùng
                                 db.collection("customers")
                                         .document(customerId)
                                         .delete()
@@ -174,7 +169,6 @@ public class FirebaseHelper {
                             OnFailureListener failureListener) {
         db.collection("debts")
                 .whereEqualTo("user_id", userId)
-                // KHÔNG filter status, lấy tất cả các khoản nợ của user
                 .get()
                 .addOnSuccessListener(querySnapshot -> {
                     Log.d(TAG, "✅ Fetched " + querySnapshot.size() + " debts (all status)");
@@ -226,7 +220,6 @@ public class FirebaseHelper {
                                     .whereEqualTo("user_id", userId)
                                     .get()
                                     .addOnSuccessListener(paymentsSnapshot -> {
-                                        // Tính tổng số tiền đã trả
                                         long totalPaid = 0;
                                         if (paymentsSnapshot != null) {
                                             for (DocumentSnapshot payDoc : paymentsSnapshot.getDocuments()) {
@@ -242,8 +235,6 @@ public class FirebaseHelper {
                                                 debtDocs.add(doc);
                                             }
                                         }
-                                        // Optional: sort by createdDate if available
-                                        // debtDocs.sort(Comparator.comparing(doc -> doc.getDate("createdDate")));
                                         for (DocumentSnapshot debtDoc : debtDocs) {
                                             Debt debt = debtDoc.toObject(Debt.class);
                                             if (debt == null) continue;
@@ -253,7 +244,6 @@ public class FirebaseHelper {
                                                 }
                                                 totalPaid -= debt.getAmount();
                                             } else {
-                                                // Chưa đủ tiền để trả hết debt này
                                                 break;
                                             }
                                         }

@@ -41,11 +41,9 @@ public class LoginActivity extends AppCompatActivity {
                 return;
             }
 
-            // Initialize Firebase & Preferences
             auth = FirebaseAuth.getInstance();
             preferencesHelper = new PreferencesHelper(this);
 
-            // Check if already logged in
             if (preferencesHelper.isLoggedIn()) {
                 Log.d(TAG, "User already logged in, going to MainActivity");
                 Intent intent = new Intent(LoginActivity.this, MainActivity.class);

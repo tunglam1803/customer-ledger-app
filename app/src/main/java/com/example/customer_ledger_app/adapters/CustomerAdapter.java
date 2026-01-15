@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -19,11 +21,11 @@ import java.util.List;
 import java.util.Map;
 
 public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHolder> {
-    private List<Customer> customers;
-    private Map<String, Long> totalDebtMap; // customerId -> tổng nợ
-    private Map<String, Long> totalPaidMap; // customerId -> tổng đã trả
-    private OnCustomerClickListener listener;
-    private OnCustomerDeleteListener deleteListener;
+    private final List<Customer> customers;
+    private final Map<String, Long> totalDebtMap;
+    private final Map<String, Long> totalPaidMap;
+    private final OnCustomerClickListener listener;
+    private final OnCustomerDeleteListener deleteListener;
 
     public interface OnCustomerClickListener {
         void onCustomerClick(Customer customer);
@@ -40,6 +42,7 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         this.deleteListener = deleteListener;
     }
 
+    @NonNull
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         return new ViewHolder(

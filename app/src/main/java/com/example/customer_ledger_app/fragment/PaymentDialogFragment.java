@@ -1,10 +1,12 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
-import android.view.LayoutInflater;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import androidx.annotation.NonNull;
@@ -12,13 +14,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import com.example.customer_ledger_app.models.Debt;
-import com.example.customer_ledger_app.models.Payment;
 import com.example.customer_ledger_app.R;
 
-import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 
 public class PaymentDialogFragment extends DialogFragment {
     public interface PaymentListener {
@@ -41,13 +42,14 @@ public class PaymentDialogFragment extends DialogFragment {
         this.listener = listener;
     }
 
+    @SuppressLint("SimpleDateFormat")
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         if (getArguments() != null) {
             debt = (Debt) getArguments().getSerializable(ARG_DEBT);
         }
-        View view1 = LayoutInflater.from(getContext()).inflate(R.layout.dialog_payment, null);
+        View view1 = getLayoutInflater().inflate(R.layout.dialog_payment, null);
         EditText etAmount = view1.findViewById(R.id.etPaymentAmount);
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
         etAmount.setHint("Nhập số tiền thanh toán");
@@ -56,21 +58,20 @@ public class PaymentDialogFragment extends DialogFragment {
         } else {
             etAmount.setText("");
         }
-        // Format số tiền khi nhập: 1.000.000
-        etAmount.addTextChangedListener(new android.text.TextWatcher() {
+        etAmount.addTextChangedListener(new TextWatcher() {
             private String current = "";
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override
-            public void afterTextChanged(android.text.Editable s) {
+            public void afterTextChanged(Editable s) {
                 if (!s.toString().equals(current)) {
                     etAmount.removeTextChangedListener(this);
                     String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
                     if (!cleanString.isEmpty()) {
                         long parsed = Long.parseLong(cleanString);
-                        String formatted = String.format(java.util.Locale.getDefault(), "%,d", parsed).replace(',', '.');
+                        String formatted = String.format(Locale.getDefault(), "%,d", parsed).replace(',', '.');
                         current = formatted;
                         etAmount.setText(formatted);
                         etAmount.setSelection(formatted.length());
@@ -84,7 +85,6 @@ public class PaymentDialogFragment extends DialogFragment {
         });
 
         EditText etNote = view1.findViewById(R.id.etPaymentNote);
-        // Ẩn trường ngày thanh toán nếu có
         EditText etPaymentDate = view1.findViewById(R.id.etPaymentDate);
         if (etPaymentDate != null) etPaymentDate.setVisibility(View.VISIBLE);
 
