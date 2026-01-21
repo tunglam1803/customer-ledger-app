@@ -52,14 +52,20 @@
         <EditText
             android:id="@+id/etDescription"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="wrap_content"
             android:hint="Mô tả phiếu nợ"
-            android:inputType="text"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:maxLines="6"
+            android:gravity="top|start"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
             android:textColor="@color/black"
             android:textColorHint="@color/teal_200" />
+
     </LinearLayout>
 
     <!-- Số Tiền -->
