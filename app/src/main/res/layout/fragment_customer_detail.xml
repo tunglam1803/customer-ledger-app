@@ -39,15 +39,21 @@
                     android:layout_gravity="center_vertical"
                     android:layout_marginStart="12dp" />
 
-<!--                <androidx.appcompat.widget.AppCompatButton-->
-<!--                    android:id="@+id/btnExport"-->
-<!--                    android:layout_width="0dp"-->
-<!--                    android:layout_height="48dp"-->
-<!--                    android:layout_weight="1"-->
-<!--                    android:layout_marginLeft="10dp"-->
-<!--                    android:text="Xuất"-->
-<!--                    android:textColor="@color/white"-->
-<!--                    android:background="@drawable/btn_secondary"/>-->
+
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnExport"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="94dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="16dp"
+                    android:textColor="@color/white"
+                    android:background="@drawable/bg_button_primary"
+                    android:drawableEnd="@drawable/ic_export"
+                    android:drawableTint="@color/white"
+                    android:drawablePadding="8dp"
+                    android:layout_gravity="center_vertical" />
             </LinearLayout>
 
             <!-- Thông Tin Khách Hàng -->

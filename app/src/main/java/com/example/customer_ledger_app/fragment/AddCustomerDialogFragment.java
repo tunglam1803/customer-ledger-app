@@ -25,6 +25,7 @@ import com.example.customer_ledger_app.models.Customer;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 
 public class AddCustomerDialogFragment extends DialogFragment {
@@ -51,6 +52,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
         this.listener = listener;
     }
 
+    @SuppressLint("SetTextI18n")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -184,7 +186,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                 firebaseHelper.addCustomer(
                         name, phone, address, description, uploadedAvatarUrl,
                         (customerId) -> {
-                            Toast.makeText(getContext(), "✅ Thêm thành công", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), "Thêm thành công", Toast.LENGTH_SHORT).show();
                             if (listener != null) listener.onCustomerAdded();
                             dismiss();
                         },
@@ -223,11 +225,11 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
             new okhttp3.OkHttpClient().newCall(request).enqueue(new okhttp3.Callback() {
                 @Override
-                public void onFailure(okhttp3.Call call, java.io.IOException e) {
+                public void onFailure(okhttp3.Call call, IOException e) {
                     listener.onFailure(e.getMessage());
                 }
                 @Override
-                public void onResponse(okhttp3.Call call, okhttp3.Response response) throws java.io.IOException {
+                public void onResponse(okhttp3.Call call, okhttp3.Response response) throws IOException {
                     if (response.isSuccessful()) {
                         String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + fileName;
                         listener.onSuccess(publicUrl);
