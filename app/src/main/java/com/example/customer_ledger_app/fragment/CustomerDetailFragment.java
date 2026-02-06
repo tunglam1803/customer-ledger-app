@@ -1270,7 +1270,7 @@ public class CustomerDetailFragment extends Fragment {
             try {
                 // Chuẩn bị header - mỗi phiếu nợ 1 dòng
                 String[] headers = {"STT", "Tên khách hàng", "Địa chỉ", "Ghi chú phiếu nợ", "Ngày tạo TK", "Ngày cập nhật TK", "Điện thoại", "Số tiền (phiếu nợ)", "Trạng thái", "Ngày tạo phiếu nợ", "Ngày đến hạn"};
-                com.example.customer_ledger_app.models.Customer customer = new com.example.customer_ledger_app.models.Customer();
+                Customer customer = new Customer();
                 customer.setName(etCustomerName.getText().toString());
                 customer.setAddress(etCustomerAddress.getText().toString());
                 customer.setDescription(etCustomerDesc.getText().toString());
