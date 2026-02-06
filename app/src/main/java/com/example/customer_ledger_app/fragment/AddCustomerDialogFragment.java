@@ -76,7 +76,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
                     if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
                         selectedAvatarUri = result.getData().getData();
                         imgAvatar.setImageURI(selectedAvatarUri);
-                        // Tải ảnh lên Supabase
                         btnPickAvatar.setEnabled(false);
                         btnPickAvatar.setText("Đang upload...");
                         uploadImageToSupabase(selectedAvatarUri, new OnImageUploadListener() {
@@ -148,7 +147,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
             etPhone.setError("Vui lòng nhập số điện thoại");
             return;
         }
-        // Kiểm tra số điện thoại phải đúng 10 số
         if (!phone.matches("^\\d{10}$")) {
             etPhone.setError("Số điện thoại phải đủ 10 số");
             etPhone.requestFocus();
