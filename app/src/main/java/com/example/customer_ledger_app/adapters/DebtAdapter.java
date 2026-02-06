@@ -74,8 +74,8 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
 
         public ViewHolder(View itemView) {
             super(itemView);
-            tvDescription = itemView.findViewById(R.id.tvDescription);  // ← Uncomment
-            tvAmount = itemView.findViewById(R.id.tvAmount);            // ← Uncomment
+            tvDescription = itemView.findViewById(R.id.tvDescription);
+            tvAmount = itemView.findViewById(R.id.tvAmount);
             tvCreatedDate = itemView.findViewById(R.id.tvCreatedDate);
             tvStatus = itemView.findViewById(R.id.tvStatus);
         }
