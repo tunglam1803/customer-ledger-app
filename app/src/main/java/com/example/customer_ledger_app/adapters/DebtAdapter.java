@@ -38,6 +38,16 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = debts.get(position);
+        // Tiêu đề: "Phiếu nợ" + mô tả (nếu có). Nếu quá dài thì rút gọn với '...'
+        String desc = debt.getDescription();
+        String shortDesc = "";
+        if (desc != null && !desc.isEmpty()) {
+            int max = 40; // giới hạn ký tự
+            shortDesc = desc.length() > max ? desc.substring(0, max).trim() + "..." : desc;
+        }
+        String title = "Phiếu nợ" + (!shortDesc.isEmpty() ? ": " + shortDesc : "");
+        holder.tvDescription.setText(title);
+
         holder.tvAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvCreatedDate.setText(formatDate(debt.getCreated_at()));
         holder.tvStatus.setText(debt.getStatus() != null && debt.getStatus().equals("paid") ? "✅ Đã thanh toán" : "⏳ Chưa thanh toán");

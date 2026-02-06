@@ -25,11 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.DataSource;
-import com.bumptech.glide.load.engine.GlideException;
-import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.CustomTarget;
-import com.bumptech.glide.request.target.Target;
 import com.bumptech.glide.request.transition.Transition;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.adapters.DebtAdapter;
@@ -41,8 +37,10 @@ import com.example.customer_ledger_app.models.Payment;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -50,14 +48,11 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 
 import android.app.AlertDialog;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -70,7 +65,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatButton;
-import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -81,7 +75,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import com.example.customer_ledger_app.adapters.PaymentAdapter;
-import com.example.customer_ledger_app.models.Customer;
 import com.google.android.material.tabs.TabLayout;
 
 public class CustomerDetailFragment extends Fragment {
@@ -109,16 +102,20 @@ public class CustomerDetailFragment extends Fragment {
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone, etDescription;
     private EditText etDebt, etPaidAmount, etRemainDebt;
+    private TextView tvDescription;
     private Button btnEditCustomer, btnExport, btnAddDebt, btnAddPayment;
     private RecyclerView rvDebtHistory, rvPaymentHistory;
     private DebtAdapter debtAdapter;
     private PaymentAdapter paymentAdapter;
-    private List<Debt> debts = new ArrayList<>();
-    private List<Payment> payments = new ArrayList<>();
+    private final List<Debt> debts = new ArrayList<>();
+    private final List<Payment> payments = new ArrayList<>();
     private FirebaseHelper firebaseHelper;
     private String customerId, customerName;
     private TabLayout tabHistory;
+    // Prevent multiple concurrent exports
+    private boolean isExporting = false;
 
+    @SuppressLint("SetTextI18n")
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
                 // Khởi tạo launcher avatarPickerLauncher đúng chuẩn Android
@@ -193,7 +190,7 @@ public class CustomerDetailFragment extends Fragment {
         etCustomerPhone = view.findViewById(R.id.etCustomerPhone);
         btnEditCustomer = view.findViewById(R.id.btnEditCustomer);
         btnAddPayment = view.findViewById(R.id.btnAddPayment);
-//        btnExport = view.findViewById(R.id.btnExport);
+        btnExport = view.findViewById(R.id.btnExport);
         btnAddDebt = view.findViewById(R.id.btnAddDebt);
         rvDebtHistory = view.findViewById(R.id.rvDebtHistory);
         rvPaymentHistory = view.findViewById(R.id.rvPaymentHistory);
@@ -283,7 +280,7 @@ public class CustomerDetailFragment extends Fragment {
             }
         });
 
-//        btnExport.setOnClickListener(v -> exportCustomerToExcel());
+        btnExport.setOnClickListener(v -> exportCustomerToExcel());
         btnAddPayment.setOnClickListener(v -> setBtnAddPayment());
 
         // Xử lý nút back
@@ -299,6 +296,7 @@ public class CustomerDetailFragment extends Fragment {
         return view;
     }
 
+    @SuppressLint("DefaultLocale")
     private void showPaymentDetailDialog(Payment payment) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -342,6 +340,7 @@ public class CustomerDetailFragment extends Fragment {
         });
     }
     // Hiển thị dialog thêm nợ mới
+    @SuppressLint("SetTextI18n")
     private void showAddDebtDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Thêm nợ mới");
@@ -412,13 +411,13 @@ public class CustomerDetailFragment extends Fragment {
         // Mặc định created date là ngày hiện tại
         Calendar calendar = Calendar.getInstance();
         long defaultDateSeconds = calendar.getTimeInMillis() / 1000L;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        @SuppressLint("SimpleDateFormat") SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         etCreatedDate.setText(sdf.format(calendar.getTime()));
         final long[] createdDateSeconds = {defaultDateSeconds};
 
         etCreatedDate.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
-            new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+            new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                 cal.set(year, month, dayOfMonth, 0, 0, 0);
                 cal.set(Calendar.MILLISECOND, 0);
                 long millis = cal.getTimeInMillis();
@@ -432,7 +431,7 @@ public class CustomerDetailFragment extends Fragment {
 
         etDueDate.setOnClickListener(v -> {
             Calendar cal = Calendar.getInstance();
-            new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+            new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                 cal.set(year, month, dayOfMonth, 0, 0, 0);
                 cal.set(Calendar.MILLISECOND, 0);
                 long millis = cal.getTimeInMillis();
@@ -501,8 +500,8 @@ public class CustomerDetailFragment extends Fragment {
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
         try {
-            java.io.InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
-            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int nRead;
             byte[] data = new byte[4096];
             while ((nRead = inputStream.read(data, 0, data.length)) != -1) {
@@ -547,6 +546,7 @@ public class CustomerDetailFragment extends Fragment {
     }
 
     // Hiển thị dialog sửa/xóa nợ
+    @SuppressLint("SimpleDateFormat")
     private void showDebtOptionsDialog(Debt debt) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         LayoutInflater inflater = LayoutInflater.from(getContext());
@@ -581,7 +581,7 @@ public class CustomerDetailFragment extends Fragment {
                 final long[] paidDateSeconds = {cal.getTimeInMillis() / 1000L};
                 etPaymentDate.setOnClickListener(dateV -> {
                     Calendar c = Calendar.getInstance();
-                    new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                    new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                         c.set(year, month, dayOfMonth, 0, 0, 0);
                         c.set(Calendar.MILLISECOND, 0);
                         paidDateSeconds[0] = c.getTimeInMillis() / 1000L;
@@ -1237,83 +1237,169 @@ public class CustomerDetailFragment extends Fragment {
         }
     }
 
+    private long parseMoneyString(String s) {
+        try {
+            if (s == null) return 0;
+            String clean = s.replace("VNĐ", "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
+            if (clean.isEmpty()) return 0;
+            return Long.parseLong(clean);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     // ================== XUẤT EXCEL =====================
     private void exportCustomerToExcel() {
-        // Hiển thị ProgressDialog
-        AlertDialog progressDialog = showProgressDialog();
-        try {
-            // Chuẩn bị dữ liệu
-            String[] headers = {"STT", "Tên khách hàng", "Địa chỉ", "Ghi chú phiếu nợ", "Ngày tạo TK", "Ngày cập nhật TK", "Điện thoại", "Tổng nợ", "Đã thu", "Còn nợ"};
-            com.example.customer_ledger_app.models.Customer customer = new com.example.customer_ledger_app.models.Customer();
-            customer.setName(etCustomerName.getText().toString());
-            customer.setAddress(etCustomerAddress.getText().toString());
-            customer.setDescription(etCustomerDesc.getText().toString());
-            customer.setCreated_at(parseDate(etCreatedAt.getText().toString()));
-            customer.setUpdated_at(parseDate(etUpdatedAt.getText().toString()));
-            customer.setPhone(etCustomerPhone.getText().toString());
-
-            // Gộp ghi chú các phiếu nợ
-            StringBuilder notes = new StringBuilder();
-            for (int i = 0; i < debts.size(); i++) {
-                Debt d = debts.get(i);
-                if (d.getDescription() != null && !d.getDescription().isEmpty()) {
-                    notes.append("- ").append(d.getDescription());
-                    if (i < debts.size() - 1) notes.append("\n");
-                }
-            }
-
-            // Tính tổng nợ, đã thu, còn nợ
-            long tongNo = 0, daThu = 0, conNo = 0;
-            for (Debt d : debts) {
-                if (d.getStatus() != null && d.getStatus().equals("unpaid")) {
-                    conNo += d.getAmount();
-                } else {
-                    daThu += d.getAmount();
-                }
-                tongNo += d.getAmount();
-            }
-
-            // Tạo workbook và sheet
-            Workbook workbook = new XSSFWorkbook();
-            Sheet sheet = workbook.createSheet("KhachHang");
-
-            // Header
-            Row headerRow = sheet.createRow(0);
-            for (int i = 0; i < headers.length; i++) {
-                headerRow.createCell(i).setCellValue(headers[i]);
-            }
-
-            // Data row
-            Row row = sheet.createRow(1);
-            row.createCell(0).setCellValue(1); // STT
-            row.createCell(1).setCellValue(customer.getName());
-            row.createCell(2).setCellValue(customer.getAddress());
-            row.createCell(3).setCellValue(notes.toString());
-            row.createCell(4).setCellValue(etCreatedAt.getText().toString());
-            row.createCell(5).setCellValue(etUpdatedAt.getText().toString());
-            row.createCell(6).setCellValue(customer.getPhone());
-            row.createCell(7).setCellValue(formatMoney(tongNo));
-            row.createCell(8).setCellValue(formatMoney(daThu));
-            row.createCell(9).setCellValue(formatMoney(conNo));
-
-            // Không dùng autoSizeColumn trên Android vì sẽ lỗi java.awt
-            // for (int i = 0; i < headers.length; i++) sheet.autoSizeColumn(i);
-
-            // Lưu file
-            String fileName = "ThongTinKhachHang_" + customer.getName().replaceAll("\\s+", "_") + ".xlsx";
-            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-            File file = new File(downloadsDir, fileName);
-            FileOutputStream fos = new FileOutputStream(file);
-            workbook.write(fos);
-            fos.close();
-            workbook.close();
-
-            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-            Toast.makeText(requireContext(), "Đã xuất file: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-            Toast.makeText(requireContext(), "Lỗi xuất Excel: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        if (isExporting) return;
+        isExporting = true;
+        if (btnExport != null) {
+            btnExport.setEnabled(false);
+            btnExport.setText("Đang xuất...");
+            btnExport.setAlpha(0.6f);
         }
+        final AlertDialog progressDialog = showProgressDialog();
+
+        long uiTongNo = parseMoneyString(etDebt != null ? etDebt.getText().toString() : "");
+        long uiDaThu = parseMoneyString(etPaidAmount != null ? etPaidAmount.getText().toString() : "");
+        long uiConNo = parseMoneyString(etRemainDebt != null ? etRemainDebt.getText().toString() : "");
+
+        new Thread(() -> {
+            Workbook workbook = null;
+            FileOutputStream fos = null;
+            String savedPath = null;
+            try {
+                // Chuẩn bị header - mỗi phiếu nợ 1 dòng
+                String[] headers = {"STT", "Tên khách hàng", "Địa chỉ", "Ghi chú phiếu nợ", "Ngày tạo TK", "Ngày cập nhật TK", "Điện thoại", "Số tiền (phiếu nợ)", "Trạng thái", "Ngày tạo phiếu nợ", "Ngày đến hạn"};
+                com.example.customer_ledger_app.models.Customer customer = new com.example.customer_ledger_app.models.Customer();
+                customer.setName(etCustomerName.getText().toString());
+                customer.setAddress(etCustomerAddress.getText().toString());
+                customer.setDescription(etCustomerDesc.getText().toString());
+                customer.setCreated_at(parseDate(etCreatedAt.getText().toString()));
+                customer.setUpdated_at(parseDate(etUpdatedAt.getText().toString()));
+                customer.setPhone(etCustomerPhone.getText().toString());
+
+                // Sử dụng giá trị từ UI để đảm bảo nhất quán với giao diện
+                long tongNo = uiTongNo;
+                long daThu = uiDaThu;
+                long conNo = uiConNo; 
+
+                // Tạo workbook và sheet
+                workbook = new XSSFWorkbook();
+                Sheet sheet = workbook.createSheet("KhachHang");
+
+                // Header
+                Row headerRow = sheet.createRow(0);
+                for (int i = 0; i < headers.length; i++) {
+                    headerRow.createCell(i).setCellValue(headers[i]);
+                }
+
+                // Nếu không có phiếu nợ, vẫn tạo 1 dòng trống (khách hàng)
+                int rowNum = 1;
+                if (debts.isEmpty()) {
+                    Row row = sheet.createRow(rowNum++);
+                    row.createCell(0).setCellValue(1);
+                    row.createCell(1).setCellValue(customer.getName());
+                    row.createCell(2).setCellValue(customer.getAddress());
+                    row.createCell(3).setCellValue("");
+                    row.createCell(4).setCellValue(etCreatedAt.getText().toString());
+                    row.createCell(5).setCellValue(etUpdatedAt.getText().toString());
+                    row.createCell(6).setCellValue(customer.getPhone());
+                    row.createCell(7).setCellValue(formatMoney(0));
+                    row.createCell(8).setCellValue("");
+                    row.createCell(9).setCellValue("");
+                    row.createCell(10).setCellValue("");
+                } else {
+                    for (int i = 0; i < debts.size(); i++) {
+                        Debt d = debts.get(i);
+                        Row row = sheet.createRow(rowNum++);
+                        row.createCell(0).setCellValue(i + 1); // STT
+                        row.createCell(1).setCellValue(customer.getName());
+                        row.createCell(2).setCellValue(customer.getAddress());
+                        row.createCell(3).setCellValue(d.getDescription() != null ? d.getDescription() : "");
+                        row.createCell(4).setCellValue(etCreatedAt.getText().toString());
+                        row.createCell(5).setCellValue(etUpdatedAt.getText().toString());
+                        row.createCell(6).setCellValue(customer.getPhone());
+                        row.createCell(7).setCellValue(formatMoney(d.getAmount()));
+                        row.createCell(8).setCellValue(d.getStatus() != null ? d.getStatus() : "");
+                        row.createCell(9).setCellValue(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "");
+                        row.createCell(10).setCellValue(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "");
+                    }
+                }
+
+                // Dòng tổng ở cuối
+                Row summaryRow = sheet.createRow(rowNum++);
+                summaryRow.createCell(2).setCellValue("TỔNG NỢ");
+                summaryRow.createCell(5).setCellValue("ĐÃ THU");
+                summaryRow.createCell(8).setCellValue("CÒN NỢ");
+
+                Row valueRow = sheet.createRow(rowNum++);
+                valueRow.createCell(2).setCellValue(formatMoney(tongNo));
+                valueRow.createCell(5).setCellValue(formatMoney(daThu));
+                valueRow.createCell(8).setCellValue(formatMoney(conNo));
+
+                // Thêm sheet chứa toàn bộ phiếu thanh toán
+                Sheet paymentsSheet = workbook.createSheet("ThanhToan");
+                String[] payHeaders = {"STT", "Tên khách hàng", "Số tiền", "Ghi chú", "Ngày thanh toán", "Thuộc phiếu nợ"};
+                Row payHeaderRow = paymentsSheet.createRow(0);
+                for (int i = 0; i < payHeaders.length; i++) {
+                    payHeaderRow.createCell(i).setCellValue(payHeaders[i]);
+                }
+                int payRowNum = 1;
+                long totalPayments = 0;
+                for (int i = 0; i < payments.size(); i++) {
+                    Payment p = payments.get(i);
+                    Row prow = paymentsSheet.createRow(payRowNum++);
+                    prow.createCell(0).setCellValue(i + 1);
+                    prow.createCell(1).setCellValue(customer.getName());
+                    prow.createCell(2).setCellValue(formatMoney(p.getAmount()));
+                    prow.createCell(3).setCellValue(p.getNote() != null ? p.getNote() : "");
+                    prow.createCell(4).setCellValue(p.getPaidDate() > 0 ? formatDate(p.getPaidDate()) : "");
+                    prow.createCell(5).setCellValue(p.getDebtId() != null ? p.getDebtId() : "");
+                    totalPayments += p.getAmount();
+                }
+                Row paySummaryRow = paymentsSheet.createRow(payRowNum++);
+                paySummaryRow.createCell(1).setCellValue("TỔNG ĐÃ THU");
+                paySummaryRow.createCell(2).setCellValue(formatMoney(totalPayments));
+
+                // Lưu file
+                String fileName = "ThongTinKhachHang_" + customer.getName().replaceAll("\\s+", "_") + ".xlsx";
+                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File file = new File(downloadsDir, fileName);
+                fos = new FileOutputStream(file);
+                workbook.write(fos);
+                savedPath = file.getAbsolutePath();
+
+                // Thông báo thành công trên UI thread
+                final String finalPath = savedPath;
+                requireActivity().runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    Toast.makeText(requireContext(), "Đã xuất file: " + finalPath, Toast.LENGTH_LONG).show();
+                    // Restore export button state
+                    if (btnExport != null) {
+                        btnExport.setEnabled(true);
+                        btnExport.setText("Export");
+                        btnExport.setAlpha(1f);
+                    }
+                    isExporting = false;
+                });
+            } catch (Exception e) {
+                final String msg = e.getMessage();
+                requireActivity().runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    Toast.makeText(requireContext(), "Lỗi xuất Excel: " + msg, Toast.LENGTH_LONG).show();
+                    // Restore export button state on error
+                    if (btnExport != null) {
+                        btnExport.setEnabled(true);
+                        btnExport.setText("Export");
+                        btnExport.setAlpha(1f);
+                    }
+                    isExporting = false;
+                });
+            } finally {
+                try { if (fos != null) fos.close(); } catch (Exception ignored) {}
+                try { if (workbook != null) workbook.close(); } catch (Exception ignored) {}
+            }
+        }).start();
     }
 
     private long parseDate(String dateStr) {
