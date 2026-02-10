@@ -19,6 +19,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.fragment.RemindersFragment;
 import com.example.customer_ledger_app.models.Debt;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -116,7 +117,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                         .document(debt.getId())
                         .update("due_date", newDueDate, "updated_at", System.currentTimeMillis()/1000)
                         .addOnSuccessListener(aVoid -> {
-                            Toast.makeText(holder.itemView.getContext(), "Đã cập nhật ngày hạn", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(holder.itemView.getContext(), "Đã cập nhật ngày hạn");
                             // Gọi cập nhật lại danh sách reminders nếu context là RemindersFragment
                             Activity activity = (Activity) holder.itemView.getContext();
                             if (activity instanceof FragmentActivity) {
@@ -130,7 +131,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                             }
                         })
                         .addOnFailureListener(e -> {
-                            Toast.makeText(holder.itemView.getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(holder.itemView.getContext(), "Lỗi cập nhật: " + e.getMessage());
                         });
             });
             builder.setNegativeButton("Đóng", null);

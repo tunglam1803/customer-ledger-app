@@ -3,6 +3,6 @@
     <!-- Minimal circle shape appearance used for avatars -->
     <style name="ShapeAppearance.Circle" parent="ShapeAppearance.MaterialComponents.SmallComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
+        <item name="cornerSize">20%</item>
     </style>
 </resources>

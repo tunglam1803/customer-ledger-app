@@ -31,7 +31,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tên Khách Hàng"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -63,7 +63,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🔴 Quá Hạn"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnError"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -96,7 +96,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="1.000.000 VNĐ"
-                    android:textColor="#d32f2f"
+                    android:textColor="?attr/colorError"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -120,7 +120,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="31/12/2025"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -144,7 +144,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="2 ngày"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -166,7 +166,7 @@
                 android:layout_marginRight="15dp"
                 android:background="@drawable/btn_primary"
                 android:text="💳 Thanh Toán"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="12sp" />
 
             <androidx.appcompat.widget.AppCompatButton
@@ -177,7 +177,7 @@
                 android:layout_marginLeft="15dp"
                 android:background="@drawable/btn_secondary"
                 android:text="👁️ Xem Chi Tiết"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="12sp" />
         </LinearLayout>
 

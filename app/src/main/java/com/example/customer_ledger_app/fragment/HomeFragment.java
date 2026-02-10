@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.activity.CustomerDetailActivity;
 import com.example.customer_ledger_app.adapters.CustomerAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
@@ -26,15 +27,17 @@ import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class HomeFragment extends Fragment {
     private RecyclerView rvCustomers;
     private FloatingActionButton fabAddCustomer;
     private CustomerAdapter adapter;
-    private List<Customer> customers = new ArrayList<>();
-    private java.util.Map<String, Long> totalDebtMap = new java.util.HashMap<>();
-    private java.util.Map<String, Long> totalPaidMap = new java.util.HashMap<>();
+    private final List<Customer> customers = new ArrayList<>();
+    private final Map<String, Long> totalDebtMap = new HashMap<>();
+    private final Map<String, Long> totalPaidMap = new HashMap<>();
 
     // Thống kê
     private TextView tvTotalDebt, tvPaid, tvRemaining;
@@ -102,13 +105,13 @@ public class HomeFragment extends Fragment {
                                 firebaseHelper.deleteCustomer(customer.id,
                                         () -> {
                                             if (getContext() != null) {
-                                                Toast.makeText(getContext(), "Đã xóa khách hàng", Toast.LENGTH_SHORT).show();
+                                                ToastUtils.showShort(getContext(), "Đã xóa khách hàng");
                                             }
                                             loadCustomers();
                                         },
                                         error -> {
                                             if (getContext() != null) {
-                                                Toast.makeText(getContext(), "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show();
+                                                ToastUtils.showShort(getContext(), "Lỗi xóa: " + error);
                                             }
                                         }
                                 );
@@ -154,18 +157,18 @@ public class HomeFragment extends Fragment {
                     adapter.notifyDataSetChanged();
                     if (customers.isEmpty()) {
                         if (getContext() != null) {
-                            Toast.makeText(getContext(), "Chưa có khách hàng", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Chưa có khách hàng");
                         }
                     } else {
                         if (getContext() != null) {
-                            Toast.makeText(getContext(), "Tải " + customers.size() + " khách hàng", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Tải " + customers.size() + " khách hàng");
                         }
                     }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 },
                 error -> {
                     if (getContext() != null) {
-                        Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Lỗi: " + error);
                     }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 }

@@ -9,7 +9,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Thêm Khách Hàng Mới"
-        android:textColor="@color/black"
+        android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp" />
@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Tên Khách Hàng *"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -39,8 +39,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <!-- Số Điện Thoại -->
@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Số Điện Thoại *"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -68,8 +68,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <!-- Address -->
@@ -83,7 +83,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Địa chỉ *"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -97,8 +97,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <LinearLayout
@@ -111,7 +111,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Mô tả *"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -130,8 +130,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <!-- Avatar -->
@@ -157,7 +157,7 @@
             android:layout_height="40dp"
             android:padding="5dp"
             android:text="Chọn ảnh đại diện"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
 
@@ -175,7 +175,7 @@
             android:layout_weight="1"
             android:layout_marginRight="5dp"
             android:text="Hủy"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnSurface"
             android:background="@drawable/btn_cancel" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -185,7 +185,7 @@
             android:layout_weight="1"
             android:layout_marginLeft="5dp"
             android:text="Thêm"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
 

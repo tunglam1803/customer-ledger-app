@@ -36,6 +36,7 @@ import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.example.customer_ledger_app.ToastUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -126,20 +127,20 @@ public class CustomerDetailFragment extends Fragment {
                                 Uri avatarUri = result.getData().getData();
                                 imgAvatar.setImageURI(avatarUri);
                                 // Tự động upload avatar
-                                Toast.makeText(getContext(), "Đang upload avatar...", Toast.LENGTH_SHORT).show();
+                                ToastUtils.showShort(getContext(), "Đang upload avatar...");
                                 uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
                                     @Override
                                     public void onSuccess(String url) {
                                         requireActivity().runOnUiThread(() -> {
                                             imgAvatar.setImageURI(avatarUri);
                                             imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
-                                            Toast.makeText(getContext(), "Upload avatar thành công", Toast.LENGTH_SHORT).show();
+                                            ToastUtils.showShort(getContext(), "Upload avatar thành công");
                                         });
                                     }
                                     @Override
                                     public void onFailure(String error) {
                                         requireActivity().runOnUiThread(() -> {
-                                            Toast.makeText(getContext(), "Upload avatar thất bại", Toast.LENGTH_SHORT).show();
+                                            ToastUtils.showShort(getContext(), "Upload avatar thất bại");
                                         });
                                     }
                                 });
@@ -273,9 +274,9 @@ public class CustomerDetailFragment extends Fragment {
                             if (etCustomerPhone != null) etCustomerPhone.setEnabled(false);
                             if (etCreatedAt != null) etCreatedAt.setEnabled(false);
                             btnEditCustomer.setText("Sửa");
-                            Toast.makeText(requireContext(), "Cập nhật thành công", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(requireContext(), "Cập nhật thành công");
                         },
-                        error -> Toast.makeText(requireContext(), "Lỗi cập nhật: " + error, Toast.LENGTH_SHORT).show()
+                        error -> ToastUtils.showShort(requireContext(), "Lỗi cập nhật: " + error)
                 );
             }
         });
@@ -380,7 +381,7 @@ public class CustomerDetailFragment extends Fragment {
                                 addDebtBtnUpload.setEnabled(false);
                                 addDebtBtnUpload.setText("Đã upload");
                             }
-                            Toast.makeText(getContext(), "Upload ảnh thành công", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload ảnh thành công");
                         });
                     }
                     @Override
@@ -390,7 +391,7 @@ public class CustomerDetailFragment extends Fragment {
                                 addDebtBtnUpload.setEnabled(true);
                                 addDebtBtnUpload.setText("Upload");
                             }
-                            Toast.makeText(getContext(), "Upload ảnh thất bại", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload ảnh thất bại");
                         });
                     }
                 });
@@ -485,7 +486,7 @@ public class CustomerDetailFragment extends Fragment {
             if (uploadedImageUrl != null) {
                 debt.setImageUrl(uploadedImageUrl);
             }
-            firebaseHelper.addDebt(debt, this::loadDebts, err -> Toast.makeText(getContext(), "Lỗi thêm nợ: " + err, Toast.LENGTH_SHORT).show());
+            firebaseHelper.addDebt(debt, this::loadDebts, err -> ToastUtils.showShort(getContext(), "Lỗi thêm nợ: " + err));
         });
         builder.setNegativeButton("Hủy", null);
         builder.show();
@@ -642,16 +643,16 @@ public class CustomerDetailFragment extends Fragment {
                                             loadDebts();
                                         });
                                 }
-                                Toast.makeText(getContext(), "Đã ghi nhận thanh toán", Toast.LENGTH_SHORT).show();
+                                ToastUtils.showShort(getContext(), "Đã ghi nhận thanh toán");
                                 loadPayments();
                                 loadDebtAndPaymentForCustomer(debt.getCustomer_id());
                                 payDialog.dismiss();
                             })
                             .addOnFailureListener(e -> {
-                                Toast.makeText(getContext(), "Lỗi kiểm tra thanh toán: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                ToastUtils.showShort(getContext(), "Lỗi kiểm tra thanh toán: " + e.getMessage());
                             });
                     }, error -> {
-                        Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Lỗi: " + error);
                     });
                 });
                 btnCancelPayment.setOnClickListener(cancelV -> payDialog.dismiss());
@@ -746,7 +747,7 @@ public class CustomerDetailFragment extends Fragment {
         if (btnUpload != null) {
             btnUpload.setOnClickListener(v -> {
                 if (newSelectedImageUri[0] == null) {
-                    Toast.makeText(getContext(), "Chưa chọn ảnh", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(getContext(), "Chưa chọn ảnh");
                     return;
                 }
                 btnUpload.setEnabled(false);
@@ -756,7 +757,7 @@ public class CustomerDetailFragment extends Fragment {
                     public void onSuccess(String url) {
                         requireActivity().runOnUiThread(() -> {
                             newImageUrl[0] = url;
-                            Toast.makeText(getContext(), "Upload thành công", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload thành công");
                             btnUpload.setText("Đã upload");
                             btnUpload.setEnabled(true);
                             if (imgPreview != null) {
@@ -770,7 +771,7 @@ public class CustomerDetailFragment extends Fragment {
                     @Override
                     public void onFailure(String error) {
                         requireActivity().runOnUiThread(() -> {
-                            Toast.makeText(getContext(), "Upload thất bại", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload thất bại");
                             btnUpload.setEnabled(true);
                             btnUpload.setText("Upload");
                         });
@@ -849,10 +850,10 @@ public class CustomerDetailFragment extends Fragment {
                         .update(updates)
                         .addOnSuccessListener(aVoid -> {
                             loadDebts();
-                            Toast.makeText(getContext(), "Đã lưu phiếu nợ", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Đã lưu phiếu nợ");
                             dialog.dismiss();
                         })
-                        .addOnFailureListener(e -> Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                        .addOnFailureListener(e -> ToastUtils.showShort(getContext(), "Lỗi cập nhật: " + e.getMessage()));
             }
         });
     }
@@ -928,7 +929,7 @@ public class CustomerDetailFragment extends Fragment {
                     .document(debt.getId())
                     .update(updates)
                     .addOnSuccessListener(aVoid -> loadDebts())
-                    .addOnFailureListener(e -> Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                    .addOnFailureListener(e -> ToastUtils.showShort(getContext(), "Lỗi cập nhật: " + e.getMessage()));
         });
         builder.setNegativeButton("Hủy", null);
         builder.show();
@@ -944,18 +945,16 @@ public class CustomerDetailFragment extends Fragment {
                             .delete()
                             .addOnSuccessListener(aVoid -> {
                                 loadDebts();
-                                Toast.makeText(
+                                ToastUtils.showShort(
                                         requireContext(),
-                                        "Đã xóa phiếu nợ",
-                                        Toast.LENGTH_SHORT
-                                ).show();
+                                        "Đã xóa phiếu nợ"
+                                );
                             })
                             .addOnFailureListener(e ->
-                                    Toast.makeText(
+                                    ToastUtils.showShort(
                                             requireContext(),
-                                            "Lỗi xóa: " + e.getMessage(),
-                                            Toast.LENGTH_SHORT
-                                    ).show()
+                                            "Lỗi xóa: " + e.getMessage()
+                                    )
                             );
                 })
                 .setNegativeButton("Hủy", null)
@@ -998,7 +997,7 @@ public class CustomerDetailFragment extends Fragment {
                 }
             }
         }, error -> {
-            Toast.makeText(requireContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+            ToastUtils.showShort(requireContext(), "Lỗi: " + error);
         });
     }
 
@@ -1090,7 +1089,7 @@ public class CustomerDetailFragment extends Fragment {
                     updateStats();
                 },
                 error -> {
-                    Toast.makeText(requireContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(requireContext(), "Lỗi: " + error);
                 }
         );
     }
@@ -1123,7 +1122,7 @@ public class CustomerDetailFragment extends Fragment {
                     if (!remainStr.isEmpty()) remainDebt = Long.parseLong(remainStr);
                 } catch (Exception ignored) {}
                 if (remainDebt <= 0) {
-                    Toast.makeText(getContext(), "Không còn nợ để thanh toán!", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(getContext(), "Không còn nợ để thanh toán!");
                     return;
                 }
                 // Hiển thị dialog nhập số tiền thanh toán
@@ -1158,13 +1157,13 @@ public class CustomerDetailFragment extends Fragment {
                 btnSave.setOnClickListener(saveV -> {
                     String amountStr = etPaymentAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
                     if (amountStr.isEmpty()) {
-                        Toast.makeText(getContext(), "Vui lòng nhập số tiền!", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Vui lòng nhập số tiền!");
                         return;
                     }
                     long amount = 0;
                     try { amount = Long.parseLong(amountStr); } catch (Exception ignored) {}
                     if (amount <= 0) {
-                        Toast.makeText(getContext(), "Số tiền phải > 0!", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Số tiền phải > 0!");
                         return;
                     }
                     String note = etPaymentNote.getText().toString();
@@ -1217,9 +1216,9 @@ public class CustomerDetailFragment extends Fragment {
                         loadDebts();
                         loadDebtAndPaymentForCustomer(customerId);
                         dialog.dismiss();
-                        Toast.makeText(getContext(), "Đã thanh toán!", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Đã thanh toán!");
                     }, error -> {
-                        Toast.makeText(getContext(), "Lỗi thanh toán: " + error, Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Lỗi thanh toán: " + error);
                     });
                 });
                 btnCancel.setOnClickListener(cancelV -> dialog.dismiss());
@@ -1373,7 +1372,7 @@ public class CustomerDetailFragment extends Fragment {
                 final String finalPath = savedPath;
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                    Toast.makeText(requireContext(), "Đã xuất file: " + finalPath, Toast.LENGTH_LONG).show();
+                    ToastUtils.showLong(requireContext(), "Đã xuất file: " + finalPath);
                     // Restore export button state
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
@@ -1386,7 +1385,7 @@ public class CustomerDetailFragment extends Fragment {
                 final String msg = e.getMessage();
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                    Toast.makeText(requireContext(), "Lỗi xuất Excel: " + msg, Toast.LENGTH_LONG).show();
+                    ToastUtils.showLong(requireContext(), "Lỗi xuất Excel: " + msg);
                     // Restore export button state on error
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
@@ -1522,12 +1521,12 @@ public class CustomerDetailFragment extends Fragment {
                     loadedBitmap[0].compress(Bitmap.CompressFormat.JPEG, 95, out);
                 }
 
-                Toast.makeText(getContext(),
-                        "Đã lưu ảnh vào Thư viện", Toast.LENGTH_SHORT).show();
+                ToastUtils.showShort(getContext(),
+                        "Đã lưu ảnh vào Thư viện");
 
             } catch (Exception e) {
-                Toast.makeText(getContext(),
-                        "Lưu ảnh thất bại", Toast.LENGTH_SHORT).show();
+                ToastUtils.showShort(getContext(),
+                        "Lưu ảnh thất bại");
             }
         });
     }

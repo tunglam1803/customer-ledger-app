@@ -21,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
     private ImageButton btnLogout;
+    private ImageButton btnSettings;
     private PreferencesHelper preferencesHelper;
 
     @Override
@@ -41,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
             viewPager = findViewById(R.id.viewPager);
             tabLayout = findViewById(R.id.tabLayout);
             btnLogout = findViewById(R.id.btnLogout);
+            btnSettings = findViewById(R.id.btnSettings);
             Log.d(TAG, "✅ Views initialized");
         } catch (Exception e) {
             Log.e(TAG, "❌ View init error: " + e.getMessage(), e);
@@ -64,6 +66,11 @@ public class MainActivity extends AppCompatActivity {
                 .setPositiveButton("Đăng xuất", (dialog, which) -> logout())
                 .setNegativeButton("Hủy", null)
                 .show();
+        });
+
+        btnSettings.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, com.example.customer_ledger_app.activity.SettingsActivity.class);
+            startActivity(intent);
         });
     }
 

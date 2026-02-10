@@ -23,7 +23,7 @@
             android:contentDescription="@string/avatar"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
             app:strokeWidth="1dp"
-            app:strokeColor="#DDDDDD"
+            app:strokeColor="@color/colorSurfaceVariant"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -32,7 +32,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Tên Khách"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@id/imgAvatar"
@@ -45,7 +45,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Số điện thoại"
-            android:textColor="@color/teal_700"
+            android:textColor="?attr/colorPrimary"
             android:textSize="13sp"
             app:layout_constraintStart_toStartOf="@id/tvName"
             app:layout_constraintTop_toBottomOf="@id/tvName"
@@ -57,7 +57,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0 VNĐ"
-            android:textColor="#d32f2f"
+            android:textColor="?attr/colorError"
             android:textSize="14sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/btnDeleteCustomer"
@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Còn nợ"
-            android:textColor="@color/teal_700"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="11sp"
             app:layout_constraintEnd_toEndOf="@id/tvRemaining"
             app:layout_constraintTop_toBottomOf="@id/tvRemaining" />
@@ -88,7 +88,7 @@
             android:src="@drawable/delete_24px"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/tvName"
-            app:tint="@color/teal_700" />
+            app:tint="?attr/colorPrimary" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

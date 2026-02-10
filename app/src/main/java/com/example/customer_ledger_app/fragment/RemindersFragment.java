@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.adapters.ReminderAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
@@ -70,10 +71,10 @@ public class RemindersFragment extends Fragment {
                         payment.setPaidDate(paidAt);
                         firebaseHelper.addPayment(payment,
                                 () -> {
-                                    Toast.makeText(getContext(), "Thanh toán thành công", Toast.LENGTH_SHORT).show();
+                                    ToastUtils.showShort(getContext(), "Thanh toán thành công");
                                     loadReminders();
                                 },
-                                err -> Toast.makeText(getContext(), "Lỗi thanh toán: " + err, Toast.LENGTH_SHORT).show()
+                                err -> ToastUtils.showShort(getContext(), "Lỗi thanh toán: " + err)
                         );
                     }
                 });

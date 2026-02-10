@@ -23,7 +23,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="0dp"
-                android:background="@android:color/white">
+                android:background="?attr/colorSurface">
                 <ImageButton
                     android:id="@+id/btnBack"
                     android:layout_width="40dp"
@@ -49,10 +49,10 @@
                     android:layout_marginStart="94dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="16dp"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/bg_button_primary"
                     android:drawableEnd="@drawable/ic_export"
-                    android:drawableTint="@color/white"
+                    android:drawableTint="?attr/colorOnPrimary"
                     android:drawablePadding="8dp"
                     android:layout_gravity="center_vertical" />
             </LinearLayout>
@@ -71,19 +71,19 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <FrameLayout
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imgAvatar"
                         android:layout_width="100dp"
                         android:layout_height="100dp"
-                        android:background="@drawable/edit_text_background"
-                        android:layout_gravity="center">
-
-                        <ImageView
-                            android:id="@+id/imgAvatar"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/ic_person"
-                            android:scaleType="centerCrop" />
-                    </FrameLayout>
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/avatar"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_person"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                        app:strokeColor="?attr/colorSurfaceVariant"
+                        app:strokeWidth="1dp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -105,7 +105,7 @@
                             android:inputType="text"
                             android:textSize="14sp"
                             android:background="@drawable/edit_text_primary"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
 
                     </LinearLayout>
@@ -129,7 +129,7 @@
                             android:inputType="text"
                             android:textSize="14sp"
                             android:background="@drawable/edit_text_primary"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
                     </LinearLayout>
 
@@ -152,7 +152,7 @@
                             android:inputType="text"
                             android:textSize="14sp"
                             android:background="@drawable/edit_text_primary"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
                     </LinearLayout>
 
@@ -175,7 +175,7 @@
                             android:inputType="text"
                             android:textSize="14sp"
                             android:background="@drawable/edit_text_primary"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
 
                         <TextView
@@ -194,7 +194,7 @@
                             android:inputType="text"
                             android:textSize="14sp"
                             android:background="@drawable/edit_text_primary"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
                     </LinearLayout>
 
@@ -218,7 +218,7 @@
                             android:inputType="phone"
                             android:textSize="14sp"
                             android:background="@drawable/edit_text_primary"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
                     </LinearLayout>
 
@@ -249,7 +249,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0 VNĐ"
-                                android:textColor="@color/black"
+                                android:textColor="?attr/colorOnBackground"
                                 android:background="@drawable/edit_text_primary"
                                 android:textSize="14sp"
                                 android:enabled="false"
@@ -275,7 +275,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0 VNĐ"
-                                android:textColor="@color/black"
+                                android:textColor="?attr/colorOnBackground"
                                 android:background="@drawable/edit_text_primary"
                                 android:textSize="14sp"
                                 android:enabled="false"
@@ -302,7 +302,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="0 VNĐ"
                                 android:background="@drawable/edit_text_primary"
-                                android:textColor="@color/black"
+                                android:textColor="?attr/colorOnBackground"
                                 android:enabled="false"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -316,9 +316,9 @@
                 android:id="@+id/tabHistory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:tabIndicatorColor="@color/teal_700"
-                app:tabSelectedTextColor="@color/teal_700"
-                app:tabTextColor="@color/black" />
+                app:tabIndicatorColor="?attr/colorPrimary"
+                app:tabSelectedTextColor="?attr/colorPrimary"
+                app:tabTextColor="?attr/colorOnBackground" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDebtHistory"
@@ -352,7 +352,7 @@
             android:layout_weight="1"
             android:layout_marginRight="10dp"
             android:text="Thêm nợ"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -362,7 +362,7 @@
             android:layout_weight="1"
             android:layout_marginRight="10dp"
             android:text="Sửa TTKH"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnSurface"
             android:background="@drawable/btn_secondary" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -371,7 +371,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:text="Thanh toán"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary"/>
     </LinearLayout>
 

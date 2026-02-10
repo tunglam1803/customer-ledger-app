@@ -54,7 +54,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
-                        android:textColor="@color/black"
+                        android:textColor="?attr/colorOnBackground"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -78,7 +78,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
-                        android:textColor="@color/black"
+                        android:textColor="?attr/colorOnBackground"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -102,7 +102,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="0 VNĐ"
-                        android:textColor="#d32f2f"
+                        android:textColor="?attr/colorError"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -115,8 +115,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        app:boxBackgroundColor="@color/white"
-        app:boxStrokeColor="@color/teal_700"
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxStrokeColor="?attr/colorPrimary"
         app:hint="Số Tiền Thanh Toán (VNĐ)">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -131,8 +131,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        app:boxBackgroundColor="@color/white"
-        app:boxStrokeColor="@color/teal_700"
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxStrokeColor="?attr/colorPrimary"
         app:endIconMode="custom"
         app:hint="Ngày Thanh Toán">
 
@@ -149,8 +149,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        app:boxBackgroundColor="@color/white"
-        app:boxStrokeColor="@color/teal_700"
+        app:boxBackgroundColor="?attr/colorSurface"
+        app:boxStrokeColor="?attr/colorPrimary"
         app:hint="Ghi Chú (tùy chọn)">
 
         <com.google.android.material.textfield.TextInputEditText
@@ -187,9 +187,9 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/teal_700"
+            android:backgroundTint="?attr/colorPrimary"
             android:text="Thanh Toán"
-            android:textColor="@color/white" />
+            android:textColor="?attr/colorOnPrimary" />
     </LinearLayout>
 
 </LinearLayout>

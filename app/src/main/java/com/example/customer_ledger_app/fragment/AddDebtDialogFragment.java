@@ -13,6 +13,7 @@ import androidx.fragment.app.DialogFragment;
 import androidx.appcompat.app.AlertDialog;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Debt;
@@ -90,11 +91,11 @@ public class AddDebtDialogFragment extends DialogFragment {
             debt.setCustomer_id(customerId);
             firebaseHelper.addDebt(debt,
                 () -> {
-                    Toast.makeText(requireContext(), "Thêm nợ thành công", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(requireContext(), "Thêm nợ thành công");
                     dismiss();
                 },
                 error -> {
-                    Toast.makeText(requireContext(), "Thêm nợ thất bại", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(requireContext(), "Thêm nợ thất bại");
                 }
             );
         });

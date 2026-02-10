@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.customer_ledger_app.MainActivity;
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -37,7 +38,7 @@ public class LoginActivity extends AppCompatActivity {
 
             if (btnLogin == null) {
                 Log.e(TAG, "btnLogin is NULL!");
-                Toast.makeText(this, "Layout error: button not found", Toast.LENGTH_LONG).show();
+                ToastUtils.showLong(this, "Layout error: button not found");
                 return;
             }
 
@@ -58,7 +59,7 @@ public class LoginActivity extends AppCompatActivity {
 
         } catch (Exception e) {
             Log.e(TAG, "Exception in onCreate", e);
-            Toast.makeText(this, "❌ Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            ToastUtils.showLong(this, "❌ Error: " + e.getMessage());
         }
     }
 
@@ -101,7 +102,7 @@ public class LoginActivity extends AppCompatActivity {
                     // Save login info
                     preferencesHelper.saveLogin(userId, email);
 
-                    Toast.makeText(LoginActivity.this, "✅ Đăng nhập thành công", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(LoginActivity.this, "✅ Đăng nhập thành công");
 
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
@@ -116,11 +117,11 @@ public class LoginActivity extends AppCompatActivity {
 
                     // Handle different error types
                     if (errorMessage != null && errorMessage.contains("no user record")) {
-                        Toast.makeText(LoginActivity.this, "❌ Email không tồn tại", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(LoginActivity.this, "❌ Email không tồn tại");
                     } else if (errorMessage != null && errorMessage.contains("password is invalid")) {
-                        Toast.makeText(LoginActivity.this, "❌ Mật khẩu không chính xác", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(LoginActivity.this, "❌ Mật khẩu không chính xác");
                     } else {
-                        Toast.makeText(LoginActivity.this, "❌ Đăng nhập thất bại: " + errorMessage, Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(LoginActivity.this, "❌ Đăng nhập thất bại: " + errorMessage);
                     }
                 });
     }
@@ -132,7 +133,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (email.equals("test@test.com") && password.equals("123456")) {
             Log.d(TAG, "Demo login successful");
-            Toast.makeText(LoginActivity.this, "✅ Đăng nhập thành công (Demo)", Toast.LENGTH_SHORT).show();
+            ToastUtils.showShort(LoginActivity.this, "✅ Đăng nhập thành công (Demo)");
 
             // Save demo user
             preferencesHelper.saveLogin("demo_user_123", email);
@@ -142,7 +143,7 @@ public class LoginActivity extends AppCompatActivity {
             finish();
         } else {
             Log.d(TAG, "Invalid credentials");
-            Toast.makeText(LoginActivity.this, "❌ Thông tin không chính xác\n\nDemo: test@test.com / 123456", Toast.LENGTH_SHORT).show();
+            ToastUtils.showShort(LoginActivity.this, "❌ Thông tin không chính xác\n\nDemo: test@test.com / 123456");
         }
     }
 }
