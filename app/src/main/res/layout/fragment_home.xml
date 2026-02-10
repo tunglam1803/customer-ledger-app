@@ -24,6 +24,7 @@
             android:layout_width="0dp"
             android:layout_height="100dp"
             android:layout_weight="1"
+            android:layout_margin="3sp"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp">
 
@@ -46,7 +47,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="0 VNĐ"
+                    android:text="0đ"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -58,6 +59,7 @@
             android:layout_width="0dp"
             android:layout_height="100dp"
             android:layout_weight="1"
+            android:layout_margin="3sp"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp">
 
@@ -80,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="0 VNĐ"
+                    android:text="0đ"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -92,6 +94,7 @@
             android:layout_width="0dp"
             android:layout_height="100dp"
             android:layout_weight="1"
+            android:layout_margin="3sp"
             app:cardCornerRadius="12dp"
             app:cardElevation="4dp">
 
@@ -114,7 +117,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="0 VNĐ"
+                    android:text="0đ"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />

@@ -1058,9 +1058,9 @@ public class CustomerDetailFragment extends Fragment {
     // Hàm cập nhật UI tổng nợ, đã trả, còn nợ
     private void updateDebtUI(long totalDebt, long totalPaid) {
         long remain = totalDebt - totalPaid;
-        etDebt.setText(String.format("%,d VNĐ", totalDebt));
-        etPaidAmount.setText(String.format("%,d VNĐ", totalPaid));
-        etRemainDebt.setText(String.format("%,d VNĐ", remain));
+        etDebt.setText(String.format("%,dđ", totalDebt));
+        etPaidAmount.setText(String.format("%,dđ", totalPaid));
+        etRemainDebt.setText(String.format("%,dđ", remain));
     }
 
     private String formatDate(Long timestamp) {
@@ -1108,9 +1108,9 @@ public class CustomerDetailFragment extends Fragment {
             }
         }
 
-        etDebt.setText(String.format("%,d VNĐ", totalDebt + paid));
-        etPaidAmount.setText(String.format("%,d VNĐ", paid));
-        etRemainDebt.setText(String.format("%,d VNĐ", totalDebt));
+        etDebt.setText(String.format("%,dđ", totalDebt + paid));
+        etPaidAmount.setText(String.format("%,dđ", paid));
+        etRemainDebt.setText(String.format("%,dđ", totalDebt));
     }
 
     private void setBtnAddPayment() {
@@ -1119,7 +1119,7 @@ public class CustomerDetailFragment extends Fragment {
                 // Lấy số còn nợ hiện tại
                 long remainDebt = 0;
                 try {
-                    String remainStr = etRemainDebt.getText().toString().replace("VNĐ", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
+                    String remainStr = etRemainDebt.getText().toString().replace("đ", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
                     if (!remainStr.isEmpty()) remainDebt = Long.parseLong(remainStr);
                 } catch (Exception ignored) {}
                 if (remainDebt <= 0) {
@@ -1240,7 +1240,7 @@ public class CustomerDetailFragment extends Fragment {
     private long parseMoneyString(String s) {
         try {
             if (s == null) return 0;
-            String clean = s.replace("VNĐ", "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
+            String clean = s.replace("đ", "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
             if (clean.isEmpty()) return 0;
             return Long.parseLong(clean);
         } catch (Exception e) {

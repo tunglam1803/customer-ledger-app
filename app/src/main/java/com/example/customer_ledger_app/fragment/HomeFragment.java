@@ -236,7 +236,7 @@ public class HomeFragment extends Fragment {
     }
 
     private static String formatCurrency(long amount) {
-        return String.format("%,d VNĐ", amount);
+        return String.format("%,dđ", amount);
     }
 
     @Override

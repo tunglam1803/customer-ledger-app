@@ -144,7 +144,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
     }
 
     private String formatCurrency(long amount) {
-        return String.format(Locale.getDefault(), "%,d VNĐ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
     private String formatDate(long timestamp) {

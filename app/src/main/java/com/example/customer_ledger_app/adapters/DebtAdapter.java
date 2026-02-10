@@ -61,7 +61,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     }
 
     private String formatCurrency(long amount) {
-        return String.format(Locale.getDefault(), "%,d VNĐ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
     private String formatDate(long timestamp) {

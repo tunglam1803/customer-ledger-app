@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.adapters;
 
+import android.annotation.SuppressLint;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -89,8 +90,9 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         }
     }
 
+    @SuppressLint("DefaultLocale")
     private String formatCurrency(long amount) {
-        return String.format("%,d VNĐ", amount);
+        return String.format("%,dđ", amount);
     }
     private String formatDate(long timestamp) {
         if (timestamp == 0) return "";

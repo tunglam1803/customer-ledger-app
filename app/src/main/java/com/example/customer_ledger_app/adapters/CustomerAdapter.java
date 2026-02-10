@@ -88,7 +88,7 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
     }
 
     private String formatCurrency(long amount) {
-        return String.format("%,d VNĐ", amount);
+        return String.format("%,dđ", amount);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
