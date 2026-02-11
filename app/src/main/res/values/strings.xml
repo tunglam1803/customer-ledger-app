@@ -16,4 +16,5 @@
     <string name="moneyDefault">0đ</string>
     <string name="daThu">Đã Thu</string>
     <string name="totalDebt">Tổng Nợ</string>
+    <string name="cusDetail">Chi tiết khách hàng</string>
 </resources>

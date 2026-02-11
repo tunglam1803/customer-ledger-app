@@ -12,6 +12,7 @@
     <attr name="colorSurface" format="color" />
     <attr name="colorOnSurface" format="color" />
     <attr name="colorSurfaceVariant" format="color" />
+    <attr name="colorOnET" format="color" />
 
     <attr name="colorPrimary" format="color" />
     <attr name="colorPrimaryVariant" format="color" />

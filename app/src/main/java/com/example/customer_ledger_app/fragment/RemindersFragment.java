@@ -29,8 +29,8 @@ import com.example.customer_ledger_app.models.Payment;
 public class RemindersFragment extends Fragment {
     private RecyclerView rvReminders;
     private ReminderAdapter reminderAdapter;
-    private List<Debt> reminders = new ArrayList<>();
-    private Map<String, String> customerNameMap = new HashMap<>();
+    private final List<Debt> reminders = new ArrayList<>();
+    private final Map<String, String> customerNameMap = new HashMap<>();
     private TextView tvOverdueCount, tvUpcomingCount;
     private FirebaseHelper firebaseHelper;
 

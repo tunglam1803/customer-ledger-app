@@ -64,16 +64,9 @@ public class HomeFragment extends Fragment {
         initViews(view);
         setupRecyclerView();
         setupFAB();
-        // KHÔNG gọi loadCustomers() ở đây để tránh nhân đôi dữ liệu
     }
 
     private void initViews(View view) {
-        // Nếu bạn chưa thêm SwipeRefreshLayout vào layout, hãy thêm nó vào fragment_home.xml:
-        // <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        //     android:id="@+id/swipeRefreshLayout"
-        //     ... >
-        //     <RecyclerView ... />
-        // </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
         swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout);
         rvCustomers = view.findViewById(R.id.rvCustomers);
         fabAddCustomer = view.findViewById(R.id.fabAddCustomer);
@@ -238,6 +231,7 @@ public class HomeFragment extends Fragment {
         }
     }
 
+    @SuppressLint("DefaultLocale")
     private static String formatCurrency(long amount) {
         return String.format("%,dđ", amount);
     }

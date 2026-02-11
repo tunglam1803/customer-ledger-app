@@ -13,6 +13,7 @@
     <color name="colorOnBackground">#000000</color>
     <color name="colorSurface">#FFFFFF</color>
     <color name="colorOnSurface">#000000</color>
+    <color name="colorOnET">#FFFFFF</color>
 
     <!-- Accent / action -->
     <color name="teal_700">#00796B</color>
