@@ -3,13 +3,13 @@ package com.example.customer_ledger_app.helpers;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 public class PreferencesHelper {
     private static final String PREF_NAME = "CustomerLedgerPrefs";
     private static final String KEY_USER_ID = "userId";
     private static final String KEY_USER_EMAIL = "userEmail";
     private static final String KEY_IS_LOGGED_IN = "isLoggedIn";
-
-    // Theme preference: store AppCompatDelegate mode (int)
     private static final String KEY_THEME_MODE = "themeMode";
 
     private final SharedPreferences sharedPreferences;
@@ -54,7 +54,6 @@ public class PreferencesHelper {
     }
 
     public int getThemeMode() {
-        // default to follow system
-        return sharedPreferences.getInt(KEY_THEME_MODE, androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        return sharedPreferences.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
     }
 }

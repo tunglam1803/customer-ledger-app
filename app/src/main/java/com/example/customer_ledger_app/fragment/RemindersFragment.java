@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -90,6 +91,7 @@ public class RemindersFragment extends Fragment {
         rvReminders.setAdapter(reminderAdapter);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void loadReminders() {
         firebaseHelper.getCustomers(
             customersSnapshot -> {
@@ -126,7 +128,7 @@ public class RemindersFragment extends Fragment {
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);
-                                        if (payment != null && payment.getCustomerId() != null) {
+                                        if (payment.getCustomerId() != null) {
                                             String customerId = payment.getCustomerId();
                                             paidMap.put(customerId, paidMap.getOrDefault(customerId, 0L) + payment.getAmount());
                                         }
@@ -153,17 +155,17 @@ public class RemindersFragment extends Fragment {
                                 updateStats();
                             },
                             error -> {
-                                // Handle error
+                                ToastUtils.showShort(getContext(), "Lỗi tải danh sách phiếu nợ: " + error);
                             }
                         );
                     },
                     error -> {
-                        // Handle error
+                        ToastUtils.showShort(getContext(), "Lỗi tải danh sách khách hàng: " + error);
                     }
                 );
             },
             error -> {
-                // Handle error
+                ToastUtils.showShort(getContext(), "Lỗi tải danh sách khách hàng: " + error);
             }
         );
     }

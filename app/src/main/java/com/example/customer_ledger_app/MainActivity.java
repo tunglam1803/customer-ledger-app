@@ -29,11 +29,11 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Log.d(TAG, "🚀 MainActivity started");
+        Log.d(TAG, "MainActivity started");
 
         try {
             FirebaseApp.initializeApp(this);
-            Log.d(TAG, "✅ Firebase initialized");
+            Log.d(TAG, "Firebase initialized");
         } catch (Exception e) {
             Log.e(TAG, "Firebase already initialized");
         }
@@ -43,9 +43,9 @@ public class MainActivity extends AppCompatActivity {
             tabLayout = findViewById(R.id.tabLayout);
             btnLogout = findViewById(R.id.btnLogout);
             btnSettings = findViewById(R.id.btnSettings);
-            Log.d(TAG, "✅ Views initialized");
+            Log.d(TAG, "Views initialized");
         } catch (Exception e) {
-            Log.e(TAG, "❌ View init error: " + e.getMessage(), e);
+            Log.e(TAG, "View init error: " + e.getMessage(), e);
             return;
         }
 

@@ -25,14 +25,14 @@ public class MyApp extends Application {
         try {
             if (FirebaseApp.getApps(this).isEmpty()) {
                 FirebaseApp.initializeApp(this);
-                Log.d(TAG, "✅ Firebase initialized successfully");
+                Log.d(TAG, "Firebase initialized successfully");
             }
 
             FirebaseAuth auth = FirebaseAuth.getInstance();
             FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-            Log.d(TAG, "✅ FirebaseAuth instance: " + (auth != null));
-            Log.d(TAG, "✅ FirebaseFirestore instance: " + (db != null));
+            Log.d(TAG, "FirebaseAuth instance: " + (auth != null));
+            Log.d(TAG, "FirebaseFirestore instance: " + (db != null));
 
         } catch (Exception e) {
             Log.e(TAG, "Firebase initialization error", e);

@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.widget.ImageButton;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -47,7 +46,6 @@ public class SettingsActivity extends AppCompatActivity {
             ToastUtils.showShort(this, "Giao diện đã được lưu");
         });
 
-        // Back button to return home
         ImageButton btnBack = findViewById(R.id.btnBackSettings);
         btnBack.setOnClickListener(v -> finish());
     }

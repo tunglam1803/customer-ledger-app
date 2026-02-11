@@ -38,12 +38,9 @@ public class HomeFragment extends Fragment {
     private final List<Customer> customers = new ArrayList<>();
     private final Map<String, Long> totalDebtMap = new HashMap<>();
     private final Map<String, Long> totalPaidMap = new HashMap<>();
-
-    // Thống kê
     private TextView tvTotalDebt, tvPaid, tvRemaining;
     private long totalDebt = 0;
     private long totalPaid = 0;
-
     private FirebaseHelper firebaseHelper;
     private SwipeRefreshLayout swipeRefreshLayout;
 
@@ -168,6 +165,7 @@ public class HomeFragment extends Fragment {
         );
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {
         totalDebtMap.clear();
         totalPaidMap.clear();
@@ -239,12 +237,10 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Không tự động load lại khi quay lại màn hình, chỉ load khi khởi tạo hoặc người dùng kéo xuống refresh
     }
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
-        // Load dữ liệu lần đầu khi fragment được tạo
         loadCustomers();
     }
 }

@@ -36,7 +36,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -173,7 +172,7 @@ public class CustomersFragment extends Fragment {
                     loadDebtsAndPayments();
                 },
                 error -> {
-                    // Handle error
+                    ToastUtils.showShort(requireContext(), "Lỗi lấy danh sách khách hàng: " + error);
                 }
         );
     }

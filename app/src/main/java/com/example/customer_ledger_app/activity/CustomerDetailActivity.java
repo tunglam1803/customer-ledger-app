@@ -1,7 +1,9 @@
 package com.example.customer_ledger_app.activity;
 
 import android.os.Bundle;
+
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.fragment.CustomerDetailFragment;
 

@@ -12,12 +12,10 @@ public class Debt implements Serializable {
     private long updated_at;
     private String user_id;
     private long due_date;
-
     private String imageUrl;
 
     public Debt() {}
 
-    // Getter & Setter cho tất cả các trường trên
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
