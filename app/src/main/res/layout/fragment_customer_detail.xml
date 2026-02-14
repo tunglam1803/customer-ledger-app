@@ -363,8 +363,8 @@
             android:layout_weight="1"
             android:layout_marginRight="10dp"
             android:text="Sửa TTKH"
-            android:textColor="?attr/colorOnSurface"
-            android:background="@drawable/btn_secondary" />
+            android:textColor="?attr/colorOnPrimary"
+            android:background="@drawable/btn_primary" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnAddPayment"
