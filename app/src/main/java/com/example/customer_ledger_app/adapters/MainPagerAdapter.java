@@ -9,6 +9,7 @@ import com.example.customer_ledger_app.fragment.CustomersFragment;
 import com.example.customer_ledger_app.fragment.ExportFragment;
 import com.example.customer_ledger_app.fragment.HomeFragment;
 import com.example.customer_ledger_app.fragment.RemindersFragment;
+import com.example.customer_ledger_app.fragment.WarrantiesFragment;
 
 public class MainPagerAdapter extends FragmentStateAdapter {
 
@@ -25,6 +26,8 @@ public class MainPagerAdapter extends FragmentStateAdapter {
             case 2:
                 return new RemindersFragment();
             case 3:
+                return new WarrantiesFragment();
+            case 4:
                 return new ExportFragment();
             default:
                 return new HomeFragment();
@@ -33,6 +36,6 @@ public class MainPagerAdapter extends FragmentStateAdapter {
 
     @Override
     public int getItemCount() {
-        return 4;
+        return 5;
     }
 }

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tạo phiếu bảo hành"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnBackground"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Chọn khách hàng -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Khách hàng *"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnBackground" />
+
+        <EditText
+            android:id="@+id/etSelectCustomer"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="15dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:hint="Chọn khách hàng..."
+            android:focusable="false"
+            android:clickable="true"
+            android:cursorVisible="false"
+            android:drawableEnd="@android:drawable/arrow_down_float"
+            android:background="@drawable/edit_text_background"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface"/>
+
+        <!-- Tên sản phẩm -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tên sản phẩm *"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnBackground" />
+
+        <EditText
+            android:id="@+id/etGlobalProductName"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:inputType="text"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="15dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/edit_text_background"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface"
+            android:hint="Nhập tên sản phẩm" />
+
+        <!-- Mô tả / Ghi chú -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mô tả / Ghi chú"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnBackground" />
+
+        <EditText
+            android:id="@+id/etGlobalWarrantyDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:maxLines="4"
+            android:gravity="top"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="15dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/edit_text_background"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface"
+            android:hint="Nhập mô tả" />
+
+        <!-- Ngày bắt đầu -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ngày bắt đầu bảo hành *"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnBackground" />
+
+        <EditText
+            android:id="@+id/etGlobalWarrantyStartDate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="dd/MM/yyyy"
+            android:focusable="false"
+            android:clickable="true"
+            android:cursorVisible="false"
+            android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="15dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/edit_text_background"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
+
+        <!-- Ngày hết hạn -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ngày hết hạn bảo hành *"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnBackground" />
+
+        <EditText
+            android:id="@+id/etGlobalWarrantyEndDate"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="dd/MM/yyyy"
+            android:focusable="false"
+            android:clickable="true"
+            android:cursorVisible="false"
+            android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+            android:layout_marginTop="5dp"
+            android:layout_marginBottom="15dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/edit_text_background"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
+
+        <!-- Buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end">
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnGlobalCancelWarranty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hủy"
+                android:textColor="#fff"
+                android:background="@drawable/btn_cancel" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnGlobalSaveWarranty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Thêm"
+                android:textColor="#fff"
+                android:background="@drawable/btn_primary" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
