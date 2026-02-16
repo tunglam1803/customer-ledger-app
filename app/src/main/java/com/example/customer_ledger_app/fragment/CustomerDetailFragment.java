@@ -31,6 +31,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.pdf.PdfDocument;
 
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
@@ -76,6 +80,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class CustomerDetailFragment extends Fragment {
     private Uri selectedImageUri = null;
@@ -259,7 +264,19 @@ public class CustomerDetailFragment extends Fragment {
             }
         });
 
-        btnExport.setOnClickListener(v -> exportCustomerToExcel());
+        btnExport.setOnClickListener(v -> {
+            String[] options = {"Excel", "PDF"};
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Chọn định dạng xuất")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) {
+                            exportCustomerToExcel();
+                        } else {
+                            exportCustomerToPdf();
+                        }
+                    })
+                    .show();
+        });
         btnAddPayment.setOnClickListener(v -> setBtnAddPayment());
 
         ImageButton btnBack = view.findViewById(R.id.btnBack);
@@ -1254,7 +1271,7 @@ public class CustomerDetailFragment extends Fragment {
                         row.createCell(5).setCellValue(etUpdatedAt.getText().toString());
                         row.createCell(6).setCellValue(customer.getPhone());
                         row.createCell(7).setCellValue(formatMoney(d.getAmount()));
-                        row.createCell(8).setCellValue(d.getStatus() != null ? d.getStatus() : "");
+                        row.createCell(8).setCellValue(d.getStatus() != null ? Objects.equals(d.getStatus(), "paid") ? "Đã trả" : "Chưa trả" : "");
                         row.createCell(9).setCellValue(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "");
                         row.createCell(10).setCellValue(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "");
                     }
@@ -1332,6 +1349,178 @@ public class CustomerDetailFragment extends Fragment {
         }).start();
     }
 
+    private void exportCustomerToPdf() {
+        if (isExporting) return;
+        isExporting = true;
+        if (btnExport != null) {
+            btnExport.setEnabled(false);
+            btnExport.setText("Đang xuất...");
+            btnExport.setAlpha(0.6f);
+        }
+        final AlertDialog progressDialog = showProgressDialog();
+
+        long uiTongNo = parseMoneyString(etDebt != null ? etDebt.getText().toString() : "");
+        long uiDaThu = parseMoneyString(etPaidAmount != null ? etPaidAmount.getText().toString() : "");
+        long uiConNo = parseMoneyString(etRemainDebt != null ? etRemainDebt.getText().toString() : "");
+
+        new Thread(() -> {
+            PdfDocument document = null;
+            FileOutputStream fos = null;
+            String savedPath = null;
+            try {
+                final int pageWidth = 595;
+                final int pageHeight = 842;
+                final int margin = 40;
+
+                Paint titlePaint = new Paint();
+                titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                titlePaint.setTextSize(18f);
+
+                Paint headerPaint = new Paint();
+                headerPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                headerPaint.setTextSize(12f);
+
+                Paint regular = new Paint();
+                regular.setTextSize(12f);
+
+                document = new PdfDocument();
+
+                // --- Page 1: Customer info + Debts table ---
+                PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
+                PdfDocument.Page page = document.startPage(pageInfo);
+                Canvas canvas = page.getCanvas();
+
+                int y = margin;
+                int left = margin;
+
+                canvas.drawText("Thông tin khách hàng", left, y, titlePaint);
+                y += 28;
+
+                String custName = etCustomerName != null ? etCustomerName.getText().toString() : "";
+                String custAddr = etCustomerAddress != null ? etCustomerAddress.getText().toString() : "";
+                String custPhone = etCustomerPhone != null ? etCustomerPhone.getText().toString() : "";
+                canvas.drawText("Họ tên: " + custName, left, y, regular); y += 18;
+                canvas.drawText("Địa chỉ: " + custAddr, left, y, regular); y += 18;
+                canvas.drawText("Điện thoại: " + custPhone, left, y, regular); y += 22;
+
+                // Table columns (x positions)
+                int colSTT = left;
+                int colDesc = colSTT + 30;
+                int colAmount = colDesc + 220;
+                int colStatus = colAmount + 90;
+                int colCreated = colStatus + 60;
+                int colDue = colCreated + 70;
+
+                // Header row
+                canvas.drawText("STT", colSTT, y, headerPaint);
+                canvas.drawText("Ghi chú phiếu nợ", colDesc, y, headerPaint);
+                canvas.drawText("Số tiền", colAmount, y, headerPaint);
+                canvas.drawText("Trạng thái", colStatus, y, headerPaint);
+                canvas.drawText("Ngày tạo", colCreated, y, headerPaint);
+                canvas.drawText("Ngày đến hạn", colDue, y, headerPaint);
+                y += 20;
+
+                int rowHeight = 20;
+                for (int i = 0; i < debts.size(); i++) {
+                    Debt d = debts.get(i);
+                    if (y > pageHeight - margin - 80) {
+                        document.finishPage(page);
+                        pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
+                        page = document.startPage(pageInfo);
+                        canvas = page.getCanvas();
+                        y = margin;
+                    }
+                    canvas.drawText(String.valueOf(i + 1), colSTT, y, regular);
+                    String desc = d.getDescription() != null ? d.getDescription() : "";
+                    canvas.drawText(truncateTextToWidth(desc, regular, colAmount - colDesc - 6), colDesc, y, regular);
+                    canvas.drawText(formatMoney(d.getAmount()), colAmount, y, regular);
+                    canvas.drawText(d.getStatus() != null ? Objects.equals(d.getStatus(), "paid") ? "Đã trả" : "Chưa trả" : "", colStatus, y, regular);
+                    canvas.drawText(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "", colCreated, y, regular);
+                    canvas.drawText(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "", colDue, y, regular);
+                    y += rowHeight;
+                }
+
+                // Summary values (use UI totals)
+                y += 10;
+                canvas.drawText("TỔNG NỢ: " + formatMoney(uiTongNo), left, y, headerPaint); y += 18;
+                canvas.drawText("ĐÃ THU: " + formatMoney(uiDaThu), left, y, headerPaint); y += 18;
+                canvas.drawText("CÒN NỢ: " + formatMoney(uiConNo), left, y, headerPaint);
+                document.finishPage(page);
+
+                // --- Page(s) for Payments ---
+                pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
+                page = document.startPage(pageInfo);
+                canvas = page.getCanvas();
+                y = margin;
+                canvas.drawText("ThanhToan", left, y, titlePaint); y += 28;
+
+                // Payments header
+                canvas.drawText("STT", colSTT, y, headerPaint);
+                canvas.drawText("Số tiền", colAmount, y, headerPaint);
+                canvas.drawText("Ghi chú", colDesc, y, headerPaint);
+                canvas.drawText("Ngày thanh toán", colCreated, y, headerPaint);
+                y += 20;
+
+                long totalPayments = 0;
+                for (int i = 0; i < payments.size(); i++) {
+                    Payment p = payments.get(i);
+                    if (y > pageHeight - margin - 80) {
+                        document.finishPage(page);
+                        pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
+                        page = document.startPage(pageInfo);
+                        canvas = page.getCanvas();
+                        y = margin;
+                    }
+                    canvas.drawText(String.valueOf(i + 1), colSTT, y, regular);
+                    canvas.drawText(formatMoney(p.getAmount()), colAmount, y, regular);
+                    String note = p.getNote() != null ? p.getNote() : "";
+                    canvas.drawText(truncateTextToWidth(note, regular, colCreated - colDesc - 6), colDesc, y, regular);
+                    canvas.drawText(p.getPaidDate() > 0 ? formatDate(p.getPaidDate()) : "", colCreated, y, regular);
+                    y += rowHeight;
+                    totalPayments += p.getAmount();
+                }
+                y += 8;
+                canvas.drawText("TỔNG ĐÃ THU: " + formatMoney(totalPayments), left, y, headerPaint);
+                document.finishPage(page);
+
+                // Save PDF to Downloads
+                String fileName = "ThongTinKhachHang_" + (custName != null ? custName.replaceAll("\\s+", "_") : "customer") + ".pdf";
+                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File file = new File(downloadsDir, fileName);
+                fos = new FileOutputStream(file);
+                document.writeTo(fos);
+                savedPath = file.getAbsolutePath();
+
+                final String finalPath = savedPath;
+                requireActivity().runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    ToastUtils.showLong(requireContext(), "Đã xuất file: " + finalPath);
+                    if (btnExport != null) {
+                        btnExport.setEnabled(true);
+                        btnExport.setText("Export");
+                        btnExport.setAlpha(1f);
+                    }
+                    isExporting = false;
+                });
+            } catch (Exception e) {
+                final String msg = e.getMessage();
+                requireActivity().runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    ToastUtils.showLong(requireContext(), "Lỗi xuất PDF: " + msg);
+                    if (btnExport != null) {
+                        btnExport.setEnabled(true);
+                        btnExport.setText("Export");
+                        btnExport.setAlpha(1f);
+                    }
+                    isExporting = false;
+                });
+            } finally {
+                try { if (fos != null) fos.close(); } catch (Exception ignored) {}
+                try { if (document != null) document.close(); } catch (Exception ignored) {}
+            }
+        }).start();
+    }
+
     private long parseDate(String dateStr) {
         try {
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", getDefault());
@@ -1373,6 +1562,24 @@ public class CustomerDetailFragment extends Fragment {
 
     private String formatMoney(long amount) {
         return String.format(getDefault(), "% ,d", amount).replace(',', '.');
+    }
+
+    private String truncateTextToWidth(String text, Paint paint, int maxWidth) {
+        if (text == null) return "";
+        if (paint.measureText(text) <= maxWidth) return text;
+        String ellipsis = "...";
+        int low = 0, high = text.length() - 1, best = 0;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            String sub = text.substring(0, mid + 1) + ellipsis;
+            if (paint.measureText(sub) <= maxWidth) {
+                best = mid + 1;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return text.substring(0, best) + (best < text.length() ? ellipsis : "");
     }
 
     private void addMoneyFormatting(EditText editText) {
