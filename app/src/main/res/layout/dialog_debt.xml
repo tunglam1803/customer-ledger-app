@@ -15,7 +15,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Số tiền"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -29,8 +29,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <LinearLayout
@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Mô tả"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -62,8 +62,8 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <LinearLayout
@@ -76,7 +76,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ngày tạo"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -92,8 +92,8 @@
             android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <LinearLayout
@@ -106,7 +106,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Hạn trả"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />
@@ -122,8 +122,8 @@
             android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black_900" />
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="?attr/colorOnSurface" />
     </LinearLayout>
 
     <LinearLayout
@@ -136,7 +136,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Ảnh công nợ"
-            android:textColor="@color/black_900"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginBottom="4dp" />

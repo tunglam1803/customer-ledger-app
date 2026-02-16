@@ -13,11 +13,11 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
@@ -61,6 +61,7 @@ public class ExportFragment extends Fragment {
         return String.format(Locale.getDefault(), "%,d", amount).replace(',', '.');
     }
 
+    @SuppressLint("QueryPermissionsNeeded")
     private void exportExcel() {
         AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
@@ -135,7 +136,7 @@ public class ExportFragment extends Fragment {
                         fos.close();
                         workbook.close();
                         if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        Toast.makeText(requireContext(), "Xuất Excel thành công: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
+                        ToastUtils.showLong(requireContext(), "Xuất Excel thành công: " + file.getAbsolutePath());
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -143,26 +144,27 @@ public class ExportFragment extends Fragment {
                         if (intent.resolveActivity(requireContext().getPackageManager()) != null) {
                             startActivity(intent);
                         } else {
-                            Toast.makeText(requireContext(), "Không tìm thấy ứng dụng để mở file Excel. Hãy cài đặt ứng dụng đọc Excel như Microsoft Excel hoặc WPS Office.", Toast.LENGTH_LONG).show();
+                            ToastUtils.showLong(requireContext(), "Không tìm thấy ứng dụng để mở file Excel. Hãy cài đặt ứng dụng đọc Excel như Microsoft Excel hoặc WPS Office.");
                         }
                     } catch (Exception e) {
-                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        Toast.makeText(requireContext(), "Lỗi xuất Excel: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        if (progressDialog.isShowing()) progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), "Lỗi xuất Excel: " + e.getMessage());
                     }
                 }, err -> {
-                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                    Toast.makeText(requireContext(), "Lỗi lấy payments: " + err, Toast.LENGTH_SHORT).show();
+                    if (progressDialog.isShowing()) progressDialog.dismiss();
+                    ToastUtils.showShort(requireContext(), "Lỗi lấy payments: " + err);
                 });
             }, err -> {
-                if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                Toast.makeText(requireContext(), "Lỗi lấy debts: " + err, Toast.LENGTH_SHORT).show();
+                if (progressDialog.isShowing()) progressDialog.dismiss();
+                ToastUtils.showShort(requireContext(), "Lỗi lấy debts: " + err);
             });
         }, err -> {
-            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-            Toast.makeText(requireContext(), "Lỗi lấy customers: " + err, Toast.LENGTH_SHORT).show();
+            if (progressDialog.isShowing()) progressDialog.dismiss();
+            ToastUtils.showShort(requireContext(), "Lỗi lấy customers: " + err);
         });
     }
 
+    @SuppressLint("QueryPermissionsNeeded")
     private void exportPDF() {
         AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
@@ -172,7 +174,7 @@ public class ExportFragment extends Fragment {
                     try {
                         String[] headers = {"STT", "Tên Khách hàng", "Số điện thoại", "Ngày tạo KH", "Ngày cập nhật KH", "Ghi chú phiếu nợ", "Tổng nợ", "Ngày tạo phiếu nợ", "Tổng tiền đã trả", "Ngày trả", "Còn thiếu", "Hạn trả tiền"};
                         class RowData {
-                            String[] values;
+                            final String[] values;
                             RowData(String[] v) { values = v; }
                         }
                         List<RowData> rows = new ArrayList<>();
@@ -250,9 +252,9 @@ public class ExportFragment extends Fragment {
                         Paint paintLine = new Paint();
                         paintLine.setStrokeWidth(2);
                         Paint paintHeaderBg = new Paint();
-                        paintHeaderBg.setARGB(255, 220, 220, 220); // nền xám nhạt
+                        paintHeaderBg.setARGB(255, 220, 220, 220);
                         Paint paintZebra = new Paint();
-                        paintZebra.setARGB(255, 245, 245, 245); // nền dòng xen kẽ
+                        paintZebra.setARGB(255, 245, 245, 245);
                         int colCount = headers.length;
                         int[] colWidths = new int[]{70, 220, 200, 175, 175, 450, 160, 175, 160, 175, 160, 175};
                         int tableWidth = 0;
@@ -260,7 +262,6 @@ public class ExportFragment extends Fragment {
                         PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
                         PdfDocument.Page page = pdfDocument.startPage(pageInfo);
                         Canvas canvas = page.getCanvas();
-                        // Vẽ nền header
                         canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
                         int x = margin;
                         int headerY = margin + textSize + 20;
@@ -298,7 +299,7 @@ public class ExportFragment extends Fragment {
                             if (row.values[5] != null && !row.values[5].isEmpty()) {
                                 String value = row.values[5];
                                 int wrapWidth = colWidths[5] - 20;
-                                java.util.List<String> lines = new java.util.ArrayList<>();
+                                List<String> lines = new ArrayList<>();
                                 int start = 0;
                                 while (start < value.length()) {
                                     int end = paint.breakText(value, start, value.length(), true, wrapWidth, null);
@@ -315,7 +316,7 @@ public class ExportFragment extends Fragment {
                                 String value = row.values[i] != null ? row.values[i] : "";
                                 if (i == 5) {
                                     int wrapWidth = colWidths[i] - 20;
-                                    java.util.List<String> lines = new java.util.ArrayList<>();
+                                    List<String> lines = new ArrayList<>();
                                     int start = 0;
                                     while (start < value.length()) {
                                         int end = paint.breakText(value, start, value.length(), true, wrapWidth, null);
@@ -381,8 +382,8 @@ public class ExportFragment extends Fragment {
                         pdfDocument.writeTo(fos);
                         fos.close();
                         pdfDocument.close();
-                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        Toast.makeText(requireContext(), "Xuất PDF thành công: " + file.getAbsolutePath(), Toast.LENGTH_LONG).show();
+                        if (progressDialog.isShowing()) progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), "Xuất PDF thành công: " + file.getAbsolutePath());
                         // Mở file PDF
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
@@ -391,27 +392,26 @@ public class ExportFragment extends Fragment {
                         if (intent.resolveActivity(requireContext().getPackageManager()) != null) {
                             startActivity(intent);
                         } else {
-                            Toast.makeText(requireContext(), "Không tìm thấy ứng dụng để mở file PDF. Hãy cài đặt ứng dụng đọc PDF như Adobe Acrobat Reader.", Toast.LENGTH_LONG).show();
+                            ToastUtils.showLong(requireContext(), "Không tìm thấy ứng dụng để mở file PDF. Hãy cài đặt ứng dụng đọc PDF như Adobe Acrobat Reader.");
                         }
                     } catch (Exception e) {
-                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        Toast.makeText(requireContext(), "Lỗi xuất PDF: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        if (progressDialog.isShowing()) progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), "Lỗi xuất PDF: " + e.getMessage());
                     }
                 }, err -> {
-                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                    Toast.makeText(requireContext(), "Lỗi lấy payments: " + err, Toast.LENGTH_SHORT).show();
+                    if (progressDialog.isShowing()) progressDialog.dismiss();
+                    ToastUtils.showShort(requireContext(), "Lỗi lấy payments: " + err);
                 });
             }, err -> {
-                if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                Toast.makeText(requireContext(), "Lỗi lấy debts: " + err, Toast.LENGTH_SHORT).show();
+                if (progressDialog.isShowing()) progressDialog.dismiss();
+                ToastUtils.showShort(requireContext(), "Lỗi lấy debts: " + err);
             });
         }, err -> {
-            if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-            Toast.makeText(requireContext(), "Lỗi lấy customers: " + err, Toast.LENGTH_SHORT).show();
+            if (progressDialog.isShowing()) progressDialog.dismiss();
+            ToastUtils.showShort(requireContext(), "Lỗi lấy customers: " + err);
         });
     }
 
-    // Hiển thị ProgressDialog đơn giản
     @SuppressLint("SetTextI18n")
     private AlertDialog showProgressDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
@@ -434,7 +434,7 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportQR() {
-        Toast.makeText(requireContext(), "Tính năng sắp ra mắt", Toast.LENGTH_SHORT).show();;
+        ToastUtils.showShort(requireContext(), "Tính năng sắp ra mắt");
     }
 
     private String formatDate(Long timestamp) {

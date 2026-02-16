@@ -14,7 +14,6 @@ public class Customer implements Serializable {
 
     private String avatar;
 
-    // Constructors
     public Customer() {
     }
 
@@ -36,7 +35,6 @@ public class Customer implements Serializable {
         this.avatar = avatar;
     }
 
-    // Getters & Setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

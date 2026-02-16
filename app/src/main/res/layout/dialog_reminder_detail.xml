@@ -9,7 +9,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Số tiền"
-        android:textColor="@color/black_900"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="12sp"
         android:textStyle="bold"
         android:layout_marginBottom="4dp" />
@@ -23,15 +23,15 @@
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:background="@drawable/edit_text_background"
-        android:textColor="@color/black"
-        android:textColorHint="@color/black_900"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
         android:enabled="false" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Mô tả"
-        android:textColor="@color/black_900"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="12sp"
         android:textStyle="bold"
         android:layout_marginTop="12dp"
@@ -51,15 +51,15 @@
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:background="@drawable/edit_text_background"
-        android:textColor="@color/black"
-        android:textColorHint="@color/black_900"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
         android:enabled="false" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Ngày hạn"
-        android:textColor="@color/black_900"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="12sp"
         android:textStyle="bold"
         android:layout_marginTop="12dp"
@@ -74,8 +74,8 @@
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
         android:background="@drawable/edit_text_background"
-        android:textColor="@color/black"
-        android:textColorHint="@color/black_900"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
         android:focusable="false"
         android:clickable="true" />
 

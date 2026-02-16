@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Xuất Dữ Liệu"
-        android:textColor="@color/black"
+        android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp" />
@@ -42,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="📊 Xuất Excel"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -51,7 +51,7 @@
                     android:layout_width="80dp"
                     android:layout_height="36dp"
                     android:text="Xuất"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/btn_primary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -84,7 +84,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="📄 Xuất PDF"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -93,7 +93,7 @@
                     android:layout_width="80dp"
                     android:layout_height="36dp"
                     android:text="Xuất"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/btn_primary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -125,7 +125,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="🎯 QR Code"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -134,7 +134,7 @@
                     android:layout_width="80dp"
                     android:layout_height="36dp"
                     android:text="Tạo"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/btn_primary"
                     android:textSize="12sp" />
             </LinearLayout>

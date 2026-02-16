@@ -21,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
     private ImageButton btnLogout;
+    private ImageButton btnSettings;
     private PreferencesHelper preferencesHelper;
 
     @Override
@@ -28,11 +29,11 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        Log.d(TAG, "🚀 MainActivity started");
+        Log.d(TAG, "MainActivity started");
 
         try {
             FirebaseApp.initializeApp(this);
-            Log.d(TAG, "✅ Firebase initialized");
+            Log.d(TAG, "Firebase initialized");
         } catch (Exception e) {
             Log.e(TAG, "Firebase already initialized");
         }
@@ -41,9 +42,10 @@ public class MainActivity extends AppCompatActivity {
             viewPager = findViewById(R.id.viewPager);
             tabLayout = findViewById(R.id.tabLayout);
             btnLogout = findViewById(R.id.btnLogout);
-            Log.d(TAG, "✅ Views initialized");
+            btnSettings = findViewById(R.id.btnSettings);
+            Log.d(TAG, "Views initialized");
         } catch (Exception e) {
-            Log.e(TAG, "❌ View init error: " + e.getMessage(), e);
+            Log.e(TAG, "View init error: " + e.getMessage(), e);
             return;
         }
 
@@ -64,6 +66,11 @@ public class MainActivity extends AppCompatActivity {
                 .setPositiveButton("Đăng xuất", (dialog, which) -> logout())
                 .setNegativeButton("Hủy", null)
                 .show();
+        });
+
+        btnSettings.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, com.example.customer_ledger_app.activity.SettingsActivity.class);
+            startActivity(intent);
         });
     }
 

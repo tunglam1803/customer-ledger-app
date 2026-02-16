@@ -41,7 +41,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
     </LinearLayout>
 
@@ -70,7 +70,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
     </LinearLayout>
 
@@ -80,7 +80,7 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="🔓 Đăng Nhập"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnPrimary"
         android:background="@drawable/btn_primary"
         android:textStyle="bold"
         android:layout_marginBottom="12dp" />

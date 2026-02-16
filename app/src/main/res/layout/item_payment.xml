@@ -67,7 +67,7 @@
                             android:layout_height="wrap_content"
                             android:text="0 VNĐ"
                             android:layout_marginBottom="5dp"
-                            android:textColor="@color/black"
+                            android:textColor="?attr/colorOnBackground"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 

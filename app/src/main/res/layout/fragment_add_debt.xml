@@ -22,7 +22,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="Khách Hàng"
-                android:textColor="@color/black"
+                android:textColor="?attr/colorOnBackground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -37,8 +37,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:boxBackgroundColor="@color/white"
-                app:boxStrokeColor="@color/teal_700"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="?attr/colorPrimary"
                 app:hint="Số Tiền Nợ (VNĐ)">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -53,8 +53,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:boxBackgroundColor="@color/white"
-                app:boxStrokeColor="@color/teal_700"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="?attr/colorPrimary"
                 app:endIconMode="custom"
                 app:hint="Ngày Vay">
 
@@ -71,8 +71,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:boxBackgroundColor="@color/white"
-                app:boxStrokeColor="@color/teal_700"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="?attr/colorPrimary"
                 app:endIconMode="custom"
                 app:hint="Ngày Trả Hạn (tùy chọn)">
 
@@ -89,8 +89,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:boxBackgroundColor="@color/white"
-                app:boxStrokeColor="@color/teal_700"
+                app:boxBackgroundColor="?attr/colorSurface"
+                app:boxStrokeColor="?attr/colorPrimary"
                 app:hint="Mô Tả (tùy chọn)">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -126,9 +126,9 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/teal_700"
+            android:backgroundTint="?attr/colorPrimary"
             android:text="Lưu"
-            android:textColor="@color/white" />
+            android:textColor="?attr/colorOnPrimary" />
     </LinearLayout>
 
 </LinearLayout>

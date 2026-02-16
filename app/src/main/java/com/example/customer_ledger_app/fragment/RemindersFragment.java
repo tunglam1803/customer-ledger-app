@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.adapters.ReminderAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
@@ -28,8 +30,8 @@ import com.example.customer_ledger_app.models.Payment;
 public class RemindersFragment extends Fragment {
     private RecyclerView rvReminders;
     private ReminderAdapter reminderAdapter;
-    private List<Debt> reminders = new ArrayList<>();
-    private Map<String, String> customerNameMap = new HashMap<>();
+    private final List<Debt> reminders = new ArrayList<>();
+    private final Map<String, String> customerNameMap = new HashMap<>();
     private TextView tvOverdueCount, tvUpcomingCount;
     private FirebaseHelper firebaseHelper;
 
@@ -70,10 +72,10 @@ public class RemindersFragment extends Fragment {
                         payment.setPaidDate(paidAt);
                         firebaseHelper.addPayment(payment,
                                 () -> {
-                                    Toast.makeText(getContext(), "Thanh toán thành công", Toast.LENGTH_SHORT).show();
+                                    ToastUtils.showShort(getContext(), "Thanh toán thành công");
                                     loadReminders();
                                 },
-                                err -> Toast.makeText(getContext(), "Lỗi thanh toán: " + err, Toast.LENGTH_SHORT).show()
+                                err -> ToastUtils.showShort(getContext(), "Lỗi thanh toán: " + err)
                         );
                     }
                 });
@@ -89,6 +91,7 @@ public class RemindersFragment extends Fragment {
         rvReminders.setAdapter(reminderAdapter);
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private void loadReminders() {
         firebaseHelper.getCustomers(
             customersSnapshot -> {
@@ -125,7 +128,7 @@ public class RemindersFragment extends Fragment {
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);
-                                        if (payment != null && payment.getCustomerId() != null) {
+                                        if (payment.getCustomerId() != null) {
                                             String customerId = payment.getCustomerId();
                                             paidMap.put(customerId, paidMap.getOrDefault(customerId, 0L) + payment.getAmount());
                                         }
@@ -152,17 +155,17 @@ public class RemindersFragment extends Fragment {
                                 updateStats();
                             },
                             error -> {
-                                // Handle error
+                                ToastUtils.showShort(getContext(), "Lỗi tải danh sách phiếu nợ: " + error);
                             }
                         );
                     },
                     error -> {
-                        // Handle error
+                        ToastUtils.showShort(getContext(), "Lỗi tải danh sách khách hàng: " + error);
                     }
                 );
             },
             error -> {
-                // Handle error
+                ToastUtils.showShort(getContext(), "Lỗi tải danh sách khách hàng: " + error);
             }
         );
     }

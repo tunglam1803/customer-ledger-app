@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">Dũng Trang 193</string>
+    <string name="avatar">Ảnh đại diện</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="back">Quay lại</string>
+    <string name="settings_theme_label">Giao diện</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="qlbh">Quản Lý Bán Hàng</string>
+    <string name="logout">Đăng xuất</string>
+    <string name="setting">Setting</string>
+    <string name="addCus">Thêm khách hàng</string>
+    <string name="listCus">Danh Sách Khách Hàng</string>
+    <string name="debt">Còn Nợ</string>
+    <string name="moneyDefault">0đ</string>
+    <string name="daThu">Đã Thu</string>
+    <string name="totalDebt">Tổng Nợ</string>
+    <string name="cusDetail">Chi tiết khách hàng</string>
 </resources>

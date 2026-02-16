@@ -4,6 +4,7 @@ import static java.util.Locale.getDefault;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -23,34 +24,6 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.target.CustomTarget;
-import com.bumptech.glide.request.transition.Transition;
-import com.example.customer_ledger_app.R;
-import com.example.customer_ledger_app.adapters.DebtAdapter;
-import com.example.customer_ledger_app.helpers.FirebaseHelper;
-import com.example.customer_ledger_app.helpers.PreferencesHelper;
-import com.example.customer_ledger_app.models.Customer;
-import com.example.customer_ledger_app.models.Debt;
-import com.example.customer_ledger_app.models.Payment;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import android.app.AlertDialog;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -58,8 +31,12 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.pdf.PdfDocument;
 
+import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -69,16 +46,43 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
+import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
+import com.example.customer_ledger_app.adapters.DebtAdapter;
+import com.example.customer_ledger_app.adapters.PaymentAdapter;
+import com.example.customer_ledger_app.helpers.FirebaseHelper;
+import com.example.customer_ledger_app.helpers.PreferencesHelper;
+import com.example.customer_ledger_app.models.Customer;
+import com.example.customer_ledger_app.models.Debt;
+import com.example.customer_ledger_app.models.Payment;
+import com.google.android.material.tabs.TabLayout;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import com.example.customer_ledger_app.adapters.PaymentAdapter;
-import com.google.android.material.tabs.TabLayout;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 public class CustomerDetailFragment extends Fragment {
-    // Biến lưu trạng thái ảnh cho dialog thêm nợ
     private Uri selectedImageUri = null;
     private String uploadedImageUrl = null;
     private ActivityResultCallback activityResultCallback;
@@ -91,13 +95,9 @@ public class CustomerDetailFragment extends Fragment {
                 }
             }
     );
-
-    // Launcher cho chọn avatar khi sửa TTKH
     private ActivityResultLauncher<Intent> avatarPickerLauncher;
-
-    // Interface callback cho dialog
     private interface ActivityResultCallback {
-        void onResult(androidx.activity.result.ActivityResult result);
+        void onResult(ActivityResult result);
     }
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone, etDescription;
@@ -112,58 +112,49 @@ public class CustomerDetailFragment extends Fragment {
     private FirebaseHelper firebaseHelper;
     private String customerId, customerName;
     private TabLayout tabHistory;
-    // Prevent multiple concurrent exports
     private boolean isExporting = false;
 
-    @SuppressLint("SetTextI18n")
+    @SuppressLint({"SetTextI18n", "CutPasteId"})
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-                // Khởi tạo launcher avatarPickerLauncher đúng chuẩn Android
-                avatarPickerLauncher = registerForActivityResult(
-                        new ActivityResultContracts.StartActivityForResult(),
-                        result -> {
-                            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
-                                Uri avatarUri = result.getData().getData();
-                                imgAvatar.setImageURI(avatarUri);
-                                // Tự động upload avatar
-                                Toast.makeText(getContext(), "Đang upload avatar...", Toast.LENGTH_SHORT).show();
-                                uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
-                                    @Override
-                                    public void onSuccess(String url) {
-                                        requireActivity().runOnUiThread(() -> {
-                                            imgAvatar.setImageURI(avatarUri);
-                                            imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
-                                            Toast.makeText(getContext(), "Upload avatar thành công", Toast.LENGTH_SHORT).show();
-                                        });
-                                    }
-                                    @Override
-                                    public void onFailure(String error) {
-                                        requireActivity().runOnUiThread(() -> {
-                                            Toast.makeText(getContext(), "Upload avatar thất bại", Toast.LENGTH_SHORT).show();
-                                        });
-                                    }
+        avatarPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                        Uri avatarUri = result.getData().getData();
+                        imgAvatar.setImageURI(avatarUri);
+                        ToastUtils.showShort(getContext(), "Đang upload avatar...");
+                        uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
+                            @Override
+                            public void onSuccess(String url) {
+                                requireActivity().runOnUiThread(() -> {
+                                    imgAvatar.setImageURI(avatarUri);
+                                    imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
+                                    ToastUtils.showShort(getContext(), "Upload avatar thành công");
                                 });
                             }
-                        }
-                );
-        // Không gán lại imagePickerLauncher ở đây nữa (đã khởi tạo ở khai báo class)
+                            @Override
+                            public void onFailure(String error) {
+                                requireActivity().runOnUiThread(() -> {
+                                    ToastUtils.showShort(getContext(), "Upload avatar thất bại");
+                                });
+                            }
+                        });
+                    }
+                }
+        );
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
-
-        // ...gán các view...
 
         imgAvatar = view.findViewById(R.id.imgAvatar);
         btnEditCustomer = view.findViewById(R.id.btnEditCustomer);
 
-        // Xử lý click avatar: sửa thì chọn ảnh, không sửa thì xem full
         if (imgAvatar != null && btnEditCustomer != null) {
             imgAvatar.setOnClickListener(v -> {
                 if (btnEditCustomer.getText().toString().equals("Lưu TTKH")) {
-                    // Đang ở chế độ sửa, chọn ảnh mới
                     Intent intent = new Intent(Intent.ACTION_PICK);
                     intent.setType("image/*");
                     avatarPickerLauncher.launch(intent);
                 } else {
-                    // Không ở chế độ sửa, xem full avatar
                     Object tag = imgAvatar.getTag();
                     String url = null;
                     if (tag instanceof String) url = (String) tag;
@@ -175,7 +166,6 @@ public class CustomerDetailFragment extends Fragment {
             });
         }
 
-        // Hiển thị fragment_container khi mở chi tiết
         View containerView = requireActivity().findViewById(R.id.fragment_container);
         if (containerView != null) containerView.setVisibility(View.VISIBLE);
 
@@ -197,17 +187,15 @@ public class CustomerDetailFragment extends Fragment {
         tabHistory = view.findViewById(R.id.tabHistory);
         imgAvatar = view.findViewById(R.id.imgAvatar);
 
-        // Setup RecyclerView cho nợ
         debtAdapter = new DebtAdapter(debts, this::showDebtOptionsDialog);
         rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvDebtHistory.setAdapter(debtAdapter);
-        // Setup RecyclerView cho thanh toán
+
         paymentAdapter = new PaymentAdapter(payments, null, null, (payment, customer) -> showPaymentDetailDialog(payment));
         rvPaymentHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvPaymentHistory.setAdapter(paymentAdapter);
         rvPaymentHistory.setVisibility(View.GONE);
 
-        // Setup TabLayout
         tabHistory.addTab(tabHistory.newTab().setText("Lịch sử nợ"));
         tabHistory.addTab(tabHistory.newTab().setText("Lịch sử thanh toán"));
         tabHistory.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -226,7 +214,6 @@ public class CustomerDetailFragment extends Fragment {
         });
         btnAddDebt.setOnClickListener(v -> showAddDebtDialog());
 
-        // Get data từ Bundle
         if (getArguments() != null) {
             customerId = getArguments().getString("customerId");
             customerName = getArguments().getString("customerName");
@@ -241,15 +228,13 @@ public class CustomerDetailFragment extends Fragment {
 
         btnEditCustomer.setOnClickListener(v -> {
             if (btnEditCustomer.getText().toString().equals("Sửa TTKH")) {
-                // Chuyển sang chế độ sửa, KHÔNG cho sửa ngày tạo
                 if (etCustomerName != null) etCustomerName.setEnabled(true);
                 if (etCustomerAddress != null) etCustomerAddress.setEnabled(true);
                 if (etCustomerDesc != null) etCustomerDesc.setEnabled(true);
                 if (etCustomerPhone != null) etCustomerPhone.setEnabled(true);
-                if (etCreatedAt != null) etCreatedAt.setEnabled(false); // Không cho sửa ngày tạo
+                if (etCreatedAt != null) etCreatedAt.setEnabled(false);
                 btnEditCustomer.setText("Lưu TTKH");
             } else {
-                // Lưu dữ liệu, ngày cập nhật sẽ tự động update
                 String name = etCustomerName.getText().toString().trim();
                 String address = etCustomerAddress.getText().toString().trim();
                 String desc = etCustomerDesc.getText().toString().trim();
@@ -260,10 +245,9 @@ public class CustomerDetailFragment extends Fragment {
                 updates.put("description", desc);
                 updates.put("phone", phone);
                 updates.put("updated_at", System.currentTimeMillis() / 1000);
-                // Nếu có avatar mới (đã upload), lấy từ tag
                 Object avatarTag = imgAvatar.getTag();
                 if (avatarTag instanceof String && !((String) avatarTag).isEmpty()) {
-                    updates.put("avatar", (String) avatarTag);
+                    updates.put("avatar", avatarTag);
                 }
                 firebaseHelper.updateCustomer(customerId, updates,
                         () -> {
@@ -273,17 +257,28 @@ public class CustomerDetailFragment extends Fragment {
                             if (etCustomerPhone != null) etCustomerPhone.setEnabled(false);
                             if (etCreatedAt != null) etCreatedAt.setEnabled(false);
                             btnEditCustomer.setText("Sửa");
-                            Toast.makeText(requireContext(), "Cập nhật thành công", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(requireContext(), "Cập nhật thành công");
                         },
-                        error -> Toast.makeText(requireContext(), "Lỗi cập nhật: " + error, Toast.LENGTH_SHORT).show()
+                        error -> ToastUtils.showShort(requireContext(), "Lỗi cập nhật: " + error)
                 );
             }
         });
 
-        btnExport.setOnClickListener(v -> exportCustomerToExcel());
+        btnExport.setOnClickListener(v -> {
+            String[] options = {"Excel", "PDF"};
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Chọn định dạng xuất")
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) {
+                            exportCustomerToExcel();
+                        } else {
+                            exportCustomerToPdf();
+                        }
+                    })
+                    .show();
+        });
         btnAddPayment.setOnClickListener(v -> setBtnAddPayment());
 
-        // Xử lý nút back
         ImageButton btnBack = view.findViewById(R.id.btnBack);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> {
@@ -292,7 +287,6 @@ public class CustomerDetailFragment extends Fragment {
                 requireActivity().onBackPressed();
             });
         }
-
         return view;
     }
 
@@ -301,7 +295,6 @@ public class CustomerDetailFragment extends Fragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         View view = inflater.inflate(R.layout.fragment_payment_detail, null);
-
         EditText etPaymentAmount = view.findViewById(R.id.etPaymentAmount);
         EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
         EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
@@ -331,7 +324,6 @@ public class CustomerDetailFragment extends Fragment {
                         payments.add(payment);
                     }
                 }
-                // Sort payments by paidDate descending (newest first)
                 payments.sort((p1, p2) -> Long.compare(p2.getPaidDate(), p1.getPaidDate()));
             }
             if (paymentAdapter != null) paymentAdapter.notifyDataSetChanged();
@@ -339,7 +331,7 @@ public class CustomerDetailFragment extends Fragment {
             if (paymentAdapter != null) paymentAdapter.notifyDataSetChanged();
         });
     }
-    // Hiển thị dialog thêm nợ mới
+
     @SuppressLint("SetTextI18n")
     private void showAddDebtDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
@@ -358,7 +350,6 @@ public class CustomerDetailFragment extends Fragment {
         if (addDebtImgPreview != null) addDebtImgPreview.setVisibility(View.GONE);
         if (addDebtBtnUpload != null) addDebtBtnUpload.setEnabled(false);
 
-        // Callback cho kết quả chọn ảnh
         activityResultCallback = result -> {
             if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
                 selectedImageUri = result.getData().getData();
@@ -370,7 +361,6 @@ public class CustomerDetailFragment extends Fragment {
                     addDebtBtnUpload.setEnabled(false);
                     addDebtBtnUpload.setText("Đang upload...");
                 }
-                // Tự động upload ảnh ngay sau khi chọn
                 uploadImageToSupabase(selectedImageUri, new OnImageUploadListener() {
                     @Override
                     public void onSuccess(String url) {
@@ -380,7 +370,7 @@ public class CustomerDetailFragment extends Fragment {
                                 addDebtBtnUpload.setEnabled(false);
                                 addDebtBtnUpload.setText("Đã upload");
                             }
-                            Toast.makeText(getContext(), "Upload ảnh thành công", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload ảnh thành công");
                         });
                     }
                     @Override
@@ -390,25 +380,21 @@ public class CustomerDetailFragment extends Fragment {
                                 addDebtBtnUpload.setEnabled(true);
                                 addDebtBtnUpload.setText("Upload");
                             }
-                            Toast.makeText(getContext(), "Upload ảnh thất bại", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload ảnh thất bại");
                         });
                     }
                 });
             }
         };
 
-        // Chọn ảnh từ gallery
         if (addDebtBtnPickImage != null) {
             addDebtBtnPickImage.setOnClickListener(v -> {
-                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+                Intent intent = new Intent(Intent.ACTION_PICK);
                 intent.setType("image/*");
                 imagePickerLauncher.launch(intent);
             });
         }
 
-        // Nút upload chỉ để báo trạng thái, không còn upload thủ công nữa
-
-        // Mặc định created date là ngày hiện tại
         Calendar calendar = Calendar.getInstance();
         long defaultDateSeconds = calendar.getTimeInMillis() / 1000L;
         @SuppressLint("SimpleDateFormat") SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
@@ -439,7 +425,7 @@ public class CustomerDetailFragment extends Fragment {
                 etDueDate.setText(sdf.format(cal.getTime()));
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
         });
-        // Format số tiền khi nhập: 1.000.000
+
         etAmount.addTextChangedListener(new android.text.TextWatcher() {
             private String current = "";
             @Override
@@ -485,17 +471,16 @@ public class CustomerDetailFragment extends Fragment {
             if (uploadedImageUrl != null) {
                 debt.setImageUrl(uploadedImageUrl);
             }
-            firebaseHelper.addDebt(debt, this::loadDebts, err -> Toast.makeText(getContext(), "Lỗi thêm nợ: " + err, Toast.LENGTH_SHORT).show());
+            firebaseHelper.addDebt(debt, this::loadDebts, err -> ToastUtils.showShort(getContext(), "Lỗi thêm nợ: " + err));
         });
         builder.setNegativeButton("Hủy", null);
         builder.show();
     }
 
-    // Upload ảnh lên Supabase Storage
     private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener) {
         String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
         String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
-        String BUCKET = "uploads"; // Đổi tên bucket nếu khác
+        String BUCKET = "uploads";
         String fileName = "debt_" + (System.currentTimeMillis()/1000) + ".jpg";
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
@@ -545,8 +530,7 @@ public class CustomerDetailFragment extends Fragment {
         void onFailure(String error);
     }
 
-    // Hiển thị dialog sửa/xóa nợ
-    @SuppressLint("SimpleDateFormat")
+    @SuppressLint({"SimpleDateFormat", "SetTextI18n"})
     private void showDebtOptionsDialog(Debt debt) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         LayoutInflater inflater = LayoutInflater.from(getContext());
@@ -564,7 +548,6 @@ public class CustomerDetailFragment extends Fragment {
         AppCompatButton btnPay = dialogView.findViewById(R.id.btnPay);
         if (btnPay != null) {
             btnPay.setOnClickListener(v -> {
-                // Hiển thị dialog ghi nhận thanh toán
                 AlertDialog.Builder payBuilder = new AlertDialog.Builder(getContext());
                 LayoutInflater payInflater = LayoutInflater.from(getContext());
                 View payView = payInflater.inflate(R.layout.dialog_payment, null);
@@ -574,7 +557,6 @@ public class CustomerDetailFragment extends Fragment {
                 AppCompatButton btnSavePayment = payView.findViewById(R.id.btnSave);
                 AppCompatButton btnCancelPayment = payView.findViewById(R.id.btnCancel);
 
-                // Mặc định ngày thanh toán là hôm nay
                 Calendar cal = Calendar.getInstance();
                 SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
                 etPaymentDate.setText(sdf.format(cal.getTime()));
@@ -590,6 +572,7 @@ public class CustomerDetailFragment extends Fragment {
                 });
                 etPaymentAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
                 etPaymentNote.setText(debt.getDescription());
+                addMoneyFormatting(etPaymentAmount);
 
                 payBuilder.setView(payView);
                 AlertDialog payDialog = payBuilder.create();
@@ -609,16 +592,13 @@ public class CustomerDetailFragment extends Fragment {
                         return;
                     }
                     String note = etPaymentNote.getText().toString();
-                    // Lưu payment và gắn debtId
                     Payment payment = new Payment();
                     payment.setCustomerId(debt.getCustomer_id());
                     payment.setAmount(amount);
                     payment.setPaidDate(paidDateSeconds[0]);
                     payment.setNote(note);
                     payment.setDebtId(debt.getId());
-                    // Gọi FirebaseHelper để lưu
                     firebaseHelper.addPayment(payment, () -> {
-                        // Sau khi lưu payment, kiểm tra tổng payment cho debtId này
                         FirebaseFirestore.getInstance().collection("payments")
                             .whereEqualTo("debtId", debt.getId())
                             .get()
@@ -642,16 +622,16 @@ public class CustomerDetailFragment extends Fragment {
                                             loadDebts();
                                         });
                                 }
-                                Toast.makeText(getContext(), "Đã ghi nhận thanh toán", Toast.LENGTH_SHORT).show();
+                                ToastUtils.showShort(getContext(), "Đã ghi nhận thanh toán");
                                 loadPayments();
                                 loadDebtAndPaymentForCustomer(debt.getCustomer_id());
                                 payDialog.dismiss();
                             })
                             .addOnFailureListener(e -> {
-                                Toast.makeText(getContext(), "Lỗi kiểm tra thanh toán: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                ToastUtils.showShort(getContext(), "Lỗi kiểm tra thanh toán: " + e.getMessage());
                             });
                     }, error -> {
-                        Toast.makeText(getContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Lỗi: " + error);
                     });
                 });
                 btnCancelPayment.setOnClickListener(cancelV -> payDialog.dismiss());
@@ -674,14 +654,12 @@ public class CustomerDetailFragment extends Fragment {
             etDueDate.setText("");
         }
 
-        // Hiển thị ảnh công nợ nếu có
         if (imgPreview != null) {
             if (debt.getImageUrl() != null && !debt.getImageUrl().isEmpty()) {
                 imgPreview.setVisibility(View.VISIBLE);
                 try {
                     Glide.with(requireContext()).load(debt.getImageUrl()).into(imgPreview);
                 } catch (Exception ignored) {}
-                // Thêm sự kiện click để phóng to ảnh
                 imgPreview.setOnClickListener(v -> showFullImageDialog(debt.getImageUrl()));
             } else {
                 imgPreview.setVisibility(View.GONE);
@@ -690,13 +668,11 @@ public class CustomerDetailFragment extends Fragment {
         if (btnPickImage != null) btnPickImage.setEnabled(false);
         if (btnUpload != null) btnUpload.setEnabled(false);
 
-        // Ban đầu: chỉ xem, không cho sửa
         etDescription.setEnabled(false);
         etAmount.setEnabled(false);
         etDueDate.setEnabled(false);
         etCreatedDate.setEnabled(false);
 
-        // Nếu phiếu nợ đã thanh toán thì disable nút Sửa, chỉ cho xóa
         if (debt.getStatus() != null && debt.getStatus().equals("paid")) {
             btnSave.setEnabled(false);
             btnPay.setEnabled(false);
@@ -706,7 +682,6 @@ public class CustomerDetailFragment extends Fragment {
             btnSave.setText("Sửa");
         }
 
-        // Chọn ngày cho etDueDate (chỉ khi cho sửa)
         etDueDate.setOnClickListener(v -> {
             if (etDueDate.isEnabled()) {
                 Calendar calendar = Calendar.getInstance();
@@ -733,7 +708,6 @@ public class CustomerDetailFragment extends Fragment {
             }
         });
 
-        // Chọn lại ảnh và upload khi ấn Sửa
         final String[] newImageUrl = {null};
         final android.net.Uri[] newSelectedImageUri = {null};
         if (btnPickImage != null) {
@@ -746,7 +720,7 @@ public class CustomerDetailFragment extends Fragment {
         if (btnUpload != null) {
             btnUpload.setOnClickListener(v -> {
                 if (newSelectedImageUri[0] == null) {
-                    Toast.makeText(getContext(), "Chưa chọn ảnh", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(getContext(), "Chưa chọn ảnh");
                     return;
                 }
                 btnUpload.setEnabled(false);
@@ -756,7 +730,7 @@ public class CustomerDetailFragment extends Fragment {
                     public void onSuccess(String url) {
                         requireActivity().runOnUiThread(() -> {
                             newImageUrl[0] = url;
-                            Toast.makeText(getContext(), "Upload thành công", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload thành công");
                             btnUpload.setText("Đã upload");
                             btnUpload.setEnabled(true);
                             if (imgPreview != null) {
@@ -770,7 +744,7 @@ public class CustomerDetailFragment extends Fragment {
                     @Override
                     public void onFailure(String error) {
                         requireActivity().runOnUiThread(() -> {
-                            Toast.makeText(getContext(), "Upload thất bại", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Upload thất bại");
                             btnUpload.setEnabled(true);
                             btnUpload.setText("Upload");
                         });
@@ -779,14 +753,12 @@ public class CustomerDetailFragment extends Fragment {
             });
         }
 
-        // Callback chọn ảnh mới
         activityResultCallback = result -> {
             if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
                 newSelectedImageUri[0] = result.getData().getData();
                 if (imgPreview != null) {
                     imgPreview.setVisibility(View.VISIBLE);
                     imgPreview.setImageURI(newSelectedImageUri[0]);
-                    // Nếu chọn ảnh mới, cho phép phóng to ảnh preview mới
                     imgPreview.setOnClickListener(v -> showFullImageDialog(newSelectedImageUri[0] != null ? newSelectedImageUri[0].toString() : null));
                 }
                 if (btnUpload != null) btnUpload.setEnabled(true);
@@ -812,7 +784,6 @@ public class CustomerDetailFragment extends Fragment {
                 if (btnPickImage != null) btnPickImage.setEnabled(true);
                 if (btnUpload != null) btnUpload.setEnabled(false); // Chỉ enable khi chọn ảnh
             } else {
-                // Lưu dữ liệu
                 String desc = etDescription.getText().toString();
                 long amount = 0;
                 try {
@@ -849,90 +820,90 @@ public class CustomerDetailFragment extends Fragment {
                         .update(updates)
                         .addOnSuccessListener(aVoid -> {
                             loadDebts();
-                            Toast.makeText(getContext(), "Đã lưu phiếu nợ", Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(getContext(), "Đã lưu phiếu nợ");
                             dialog.dismiss();
                         })
-                        .addOnFailureListener(e -> Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                        .addOnFailureListener(e -> ToastUtils.showShort(getContext(), "Lỗi cập nhật: " + e.getMessage()));
             }
         });
     }
 
-    private void showEditDebtDialog(Debt debt) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle("Sửa phiếu nợ");
-        LayoutInflater inflater = LayoutInflater.from(getContext());
-        View dialogView = inflater.inflate(R.layout.dialog_debt, null);
-        final EditText etAmount = dialogView.findViewById(R.id.etAmount);
-        final EditText etDesc = dialogView.findViewById(R.id.etDesc);
-        final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
-        // Format số tiền khi nhập: 1.000.000
-        etAmount.addTextChangedListener(new TextWatcher() {
-            private String current = "";
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (!s.toString().equals(current)) {
-                    etAmount.removeTextChangedListener(this);
-                    String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
-                    if (!cleanString.isEmpty()) {
-                        long parsed = Long.parseLong(cleanString);
-                        String formatted = String.format(getDefault(), "%,d", parsed).replace(',', '.');
-                        current = formatted;
-                        etAmount.setText(formatted);
-                        etAmount.setSelection(formatted.length());
-                    } else {
-                        current = "";
-                        etAmount.setText("");
-                    }
-                    etAmount.addTextChangedListener(this);
-                }
-            }
-        });
-        etAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
-        etDesc.setText(debt.getDescription());
-        final long[] dueDateSeconds = {debt.getDue_date()};
-        if (debt.getDue_date() > 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
-        }
-        etDueDate.setOnClickListener(v -> {
-            Calendar calendar = Calendar.getInstance();
-            if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
-            new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
-                calendar.set(year, month, dayOfMonth, 0, 0, 0);
-                calendar.set(Calendar.MILLISECOND, 0);
-                long millis = calendar.getTimeInMillis();
-                dueDateSeconds[0] = millis / 1000L;
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                etDueDate.setText(sdf.format(calendar.getTime()));
-            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
-        });
-        builder.setView(dialogView);
-        builder.setPositiveButton("Lưu", (dialog, which) -> {
-            long amount = 0;
-            try {
-                String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
-                amount = Long.parseLong(amountStr);
-            } catch (Exception ignored) {}
-            String desc = etDesc.getText().toString();
-            long dueDate = dueDateSeconds[0];
-            Map<String, Object> updates = new HashMap<>();
-            updates.put("amount", amount);
-            updates.put("description", desc);
-            updates.put("due_date", dueDate);
-            updates.put("updated_at", System.currentTimeMillis()/1000);
-            FirebaseFirestore.getInstance().collection("debts")
-                    .document(debt.getId())
-                    .update(updates)
-                    .addOnSuccessListener(aVoid -> loadDebts())
-                    .addOnFailureListener(e -> Toast.makeText(getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show());
-        });
-        builder.setNegativeButton("Hủy", null);
-        builder.show();
-    }
+//    private void showEditDebtDialog(Debt debt) {
+//        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+//        builder.setTitle("Sửa phiếu nợ");
+//        LayoutInflater inflater = LayoutInflater.from(getContext());
+//        View dialogView = inflater.inflate(R.layout.dialog_debt, null);
+//        final EditText etAmount = dialogView.findViewById(R.id.etAmount);
+//        final EditText etDesc = dialogView.findViewById(R.id.etDesc);
+//        final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+//        // Format số tiền khi nhập: 1.000.000
+//        etAmount.addTextChangedListener(new TextWatcher() {
+//            private String current = "";
+//            @Override
+//            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+//            @Override
+//            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+//            @Override
+//            public void afterTextChanged(Editable s) {
+//                if (!s.toString().equals(current)) {
+//                    etAmount.removeTextChangedListener(this);
+//                    String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
+//                    if (!cleanString.isEmpty()) {
+//                        long parsed = Long.parseLong(cleanString);
+//                        String formatted = String.format(getDefault(), "%,d", parsed).replace(',', '.');
+//                        current = formatted;
+//                        etAmount.setText(formatted);
+//                        etAmount.setSelection(formatted.length());
+//                    } else {
+//                        current = "";
+//                        etAmount.setText("");
+//                    }
+//                    etAmount.addTextChangedListener(this);
+//                }
+//            }
+//        });
+//        etAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
+//        etDesc.setText(debt.getDescription());
+//        final long[] dueDateSeconds = {debt.getDue_date()};
+//        if (debt.getDue_date() > 0) {
+//            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+//            etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
+//        }
+//        etDueDate.setOnClickListener(v -> {
+//            Calendar calendar = Calendar.getInstance();
+//            if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
+//            new android.app.DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+//                calendar.set(year, month, dayOfMonth, 0, 0, 0);
+//                calendar.set(Calendar.MILLISECOND, 0);
+//                long millis = calendar.getTimeInMillis();
+//                dueDateSeconds[0] = millis / 1000L;
+//                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+//                etDueDate.setText(sdf.format(calendar.getTime()));
+//            }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+//        });
+//        builder.setView(dialogView);
+//        builder.setPositiveButton("Lưu", (dialog, which) -> {
+//            long amount = 0;
+//            try {
+//                String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
+//                amount = Long.parseLong(amountStr);
+//            } catch (Exception ignored) {}
+//            String desc = etDesc.getText().toString();
+//            long dueDate = dueDateSeconds[0];
+//            Map<String, Object> updates = new HashMap<>();
+//            updates.put("amount", amount);
+//            updates.put("description", desc);
+//            updates.put("due_date", dueDate);
+//            updates.put("updated_at", System.currentTimeMillis()/1000);
+//            FirebaseFirestore.getInstance().collection("debts")
+//                    .document(debt.getId())
+//                    .update(updates)
+//                    .addOnSuccessListener(aVoid -> loadDebts())
+//                    .addOnFailureListener(e -> ToastUtils.showShort(getContext(), "Lỗi cập nhật: " + e.getMessage()));
+//        });
+//        builder.setNegativeButton("Hủy", null);
+//        builder.show();
+//    }
 
     private void confirmDeleteDebt(Debt debt) {
         new AlertDialog.Builder(getContext())
@@ -944,18 +915,16 @@ public class CustomerDetailFragment extends Fragment {
                             .delete()
                             .addOnSuccessListener(aVoid -> {
                                 loadDebts();
-                                Toast.makeText(
+                                ToastUtils.showShort(
                                         requireContext(),
-                                        "Đã xóa phiếu nợ",
-                                        Toast.LENGTH_SHORT
-                                ).show();
+                                        "Đã xóa phiếu nợ"
+                                );
                             })
                             .addOnFailureListener(e ->
-                                    Toast.makeText(
+                                    ToastUtils.showShort(
                                             requireContext(),
-                                            "Lỗi xóa: " + e.getMessage(),
-                                            Toast.LENGTH_SHORT
-                                    ).show()
+                                            "Lỗi xóa: " + e.getMessage()
+                                    )
                             );
                 })
                 .setNegativeButton("Hủy", null)
@@ -964,7 +933,6 @@ public class CustomerDetailFragment extends Fragment {
 
     @SuppressLint("DefaultLocale")
     private void loadCustomerData() {
-        // Lấy thông tin khách hàng từ Firestore
         firebaseHelper.getCustomers(querySnapshot -> {
             if (querySnapshot != null && !querySnapshot.isEmpty()) {
                 for (DocumentSnapshot doc : querySnapshot) {
@@ -977,7 +945,6 @@ public class CustomerDetailFragment extends Fragment {
                             etCustomerDesc.setText(customer.getDescription() != null ? customer.getDescription() : "Chưa có ghi chú");
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
-                            // Hiển thị avatar nếu có
                             if (imgAvatar != null) {
                                 if (customer.getAvatar() != null && !customer.getAvatar().isEmpty()) {
                                     Glide.with(imgAvatar.getContext())
@@ -998,20 +965,17 @@ public class CustomerDetailFragment extends Fragment {
                 }
             }
         }, error -> {
-            Toast.makeText(requireContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+            ToastUtils.showShort(requireContext(), "Lỗi: " + error);
         });
     }
 
-    // Lấy tổng nợ và tổng trả cho customerId
     @SuppressLint({"DefaultLocale", "SetTextI18n"})
     private void loadDebtAndPaymentForCustomer(String customerId) {
-        // Tối ưu: chỉ lấy debts/payments của customerId, cập nhật UI sau khi cả hai đều xong
         final long[] totalDebt = {0};
         final long[] totalPaid = {0};
         final boolean[] debtsLoaded = {false};
         final boolean[] paymentsLoaded = {false};
 
-        // Lấy debts của customerId
         firebaseHelper.getDebts(customerId, debtsSnapshot -> {
             if (debtsSnapshot != null) {
                 for (DocumentSnapshot doc : debtsSnapshot) {
@@ -1022,7 +986,6 @@ public class CustomerDetailFragment extends Fragment {
                 }
             }
             debtsLoaded[0] = true;
-            // Khi cả hai đã xong thì cập nhật UI
             if (paymentsLoaded[0]) {
                 updateDebtUI(totalDebt[0], totalPaid[0]);
             }
@@ -1033,7 +996,6 @@ public class CustomerDetailFragment extends Fragment {
             }
         });
 
-        // Lấy payments của customerId
         firebaseHelper.getAllPayments(paymentsSnapshot -> {
             if (paymentsSnapshot != null) {
                 for (DocumentSnapshot doc : paymentsSnapshot) {
@@ -1055,14 +1017,15 @@ public class CustomerDetailFragment extends Fragment {
         });
     }
 
-    // Hàm cập nhật UI tổng nợ, đã trả, còn nợ
+    @SuppressLint("DefaultLocale")
     private void updateDebtUI(long totalDebt, long totalPaid) {
         long remain = totalDebt - totalPaid;
-        etDebt.setText(String.format("%,d VNĐ", totalDebt));
-        etPaidAmount.setText(String.format("%,d VNĐ", totalPaid));
-        etRemainDebt.setText(String.format("%,d VNĐ", remain));
+        etDebt.setText(String.format("%,dđ", totalDebt));
+        etPaidAmount.setText(String.format("%,dđ", totalPaid));
+        etRemainDebt.setText(String.format("%,dđ", remain));
     }
 
+    @SuppressLint("SimpleDateFormat")
     private String formatDate(Long timestamp) {
         if (timestamp == null) return "";
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
@@ -1081,7 +1044,6 @@ public class CustomerDetailFragment extends Fragment {
                             if (debt != null) debt.setId(doc.getId());
                             debts.add(debt);
                         });
-                        // Sort debts by due_date descending (newest first)
                         debts.sort((d1, d2) -> Long.compare(d2.getDue_date(), d1.getDue_date()));
                     }
                     if (debtAdapter != null) {
@@ -1090,7 +1052,7 @@ public class CustomerDetailFragment extends Fragment {
                     updateStats();
                 },
                 error -> {
-                    Toast.makeText(requireContext(), "Lỗi: " + error, Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(requireContext(), "Lỗi: " + error);
                 }
         );
     }
@@ -1108,25 +1070,24 @@ public class CustomerDetailFragment extends Fragment {
             }
         }
 
-        etDebt.setText(String.format("%,d VNĐ", totalDebt + paid));
-        etPaidAmount.setText(String.format("%,d VNĐ", paid));
-        etRemainDebt.setText(String.format("%,d VNĐ", totalDebt));
+        etDebt.setText(String.format("%,dđ", totalDebt + paid));
+        etPaidAmount.setText(String.format("%,dđ", paid));
+        etRemainDebt.setText(String.format("%,dđ", totalDebt));
     }
 
+    @SuppressLint({"DefaultLocale", "SimpleDateFormat"})
     private void setBtnAddPayment() {
         if (btnAddPayment != null) {
             btnAddPayment.setOnClickListener(v -> {
-                // Lấy số còn nợ hiện tại
                 long remainDebt = 0;
                 try {
-                    String remainStr = etRemainDebt.getText().toString().replace("VNĐ", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
+                    String remainStr = etRemainDebt.getText().toString().replace("đ", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
                     if (!remainStr.isEmpty()) remainDebt = Long.parseLong(remainStr);
                 } catch (Exception ignored) {}
                 if (remainDebt <= 0) {
-                    Toast.makeText(getContext(), "Không còn nợ để thanh toán!", Toast.LENGTH_SHORT).show();
+                    ToastUtils.showShort(getContext(), "Không còn nợ để thanh toán!");
                     return;
                 }
-                // Hiển thị dialog nhập số tiền thanh toán
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
                 builder.setTitle("Thanh toán công nợ");
                 LayoutInflater inflater = LayoutInflater.from(getContext());
@@ -1136,9 +1097,8 @@ public class CustomerDetailFragment extends Fragment {
                 EditText etPaymentNote = dialogView.findViewById(R.id.etPaymentNote);
                 AppCompatButton btnSave = dialogView.findViewById(R.id.btnSave);
                 AppCompatButton btnCancel = dialogView.findViewById(R.id.btnCancel);
-                // Mặc định số tiền là còn nợ
                 etPaymentAmount.setText(String.format("% ,d", remainDebt).replace(',', '.'));
-                // Mặc định ngày thanh toán là hôm nay
+                addMoneyFormatting(etPaymentAmount);
                 Calendar cal = Calendar.getInstance();
                 SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
                 etPaymentDate.setText(sdf.format(cal.getTime()));
@@ -1158,13 +1118,13 @@ public class CustomerDetailFragment extends Fragment {
                 btnSave.setOnClickListener(saveV -> {
                     String amountStr = etPaymentAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
                     if (amountStr.isEmpty()) {
-                        Toast.makeText(getContext(), "Vui lòng nhập số tiền!", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Vui lòng nhập số tiền!");
                         return;
                     }
                     long amount = 0;
                     try { amount = Long.parseLong(amountStr); } catch (Exception ignored) {}
                     if (amount <= 0) {
-                        Toast.makeText(getContext(), "Số tiền phải > 0!", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Số tiền phải > 0!");
                         return;
                     }
                     String note = etPaymentNote.getText().toString();
@@ -1175,27 +1135,23 @@ public class CustomerDetailFragment extends Fragment {
                             unpaidDebts.add(d);
                         }
                     }
-                    unpaidDebts.sort((a, b) -> Long.compare(a.getCreated_at(), b.getCreated_at()));
+                    unpaidDebts.sort(Comparator.comparingLong(Debt::getCreated_at));
                     long remain = amount;
                     for (Debt d : unpaidDebts) {
                         if (remain <= 0) break;
                         long debtAmount = d.getAmount();
                         if (remain >= debtAmount) {
-                            // Trả hết phiếu này
                             d.setStatus("paid");
                             remain -= debtAmount;
-                            // Cập nhật Firestore
                             Map<String, Object> updates = new HashMap<>();
                             updates.put("status", "paid");
                             FirebaseFirestore.getInstance().collection("debts")
                                 .document(d.getId())
                                 .update(updates);
                         } else {
-                            // Trả một phần phiếu này (nếu có field paidAmount thì cập nhật, nếu không thì bỏ qua)
                             remain = 0;
                         }
                     }
-                    // Nếu trả hết số còn nợ, setStatus tất cả phiếu nợ là paid
                     if (amount >= getRemainDebtValue()) {
                         for (Debt d : unpaidDebts) {
                             Map<String, Object> updates = new HashMap<>();
@@ -1217,9 +1173,9 @@ public class CustomerDetailFragment extends Fragment {
                         loadDebts();
                         loadDebtAndPaymentForCustomer(customerId);
                         dialog.dismiss();
-                        Toast.makeText(getContext(), "Đã thanh toán!", Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Đã thanh toán!");
                     }, error -> {
-                        Toast.makeText(getContext(), "Lỗi thanh toán: " + error, Toast.LENGTH_SHORT).show();
+                        ToastUtils.showShort(getContext(), "Lỗi thanh toán: " + error);
                     });
                 });
                 btnCancel.setOnClickListener(cancelV -> dialog.dismiss());
@@ -1240,7 +1196,7 @@ public class CustomerDetailFragment extends Fragment {
     private long parseMoneyString(String s) {
         try {
             if (s == null) return 0;
-            String clean = s.replace("VNĐ", "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
+            String clean = s.replace("đ", "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "").replaceAll("[^\\d]", "").trim();
             if (clean.isEmpty()) return 0;
             return Long.parseLong(clean);
         } catch (Exception e) {
@@ -1248,7 +1204,7 @@ public class CustomerDetailFragment extends Fragment {
         }
     }
 
-    // ================== XUẤT EXCEL =====================
+    @SuppressLint("SetTextI18n")
     private void exportCustomerToExcel() {
         if (isExporting) return;
         isExporting = true;
@@ -1268,7 +1224,6 @@ public class CustomerDetailFragment extends Fragment {
             FileOutputStream fos = null;
             String savedPath = null;
             try {
-                // Chuẩn bị header - mỗi phiếu nợ 1 dòng
                 String[] headers = {"STT", "Tên khách hàng", "Địa chỉ", "Ghi chú phiếu nợ", "Ngày tạo TK", "Ngày cập nhật TK", "Điện thoại", "Số tiền (phiếu nợ)", "Trạng thái", "Ngày tạo phiếu nợ", "Ngày đến hạn"};
                 Customer customer = new Customer();
                 customer.setName(etCustomerName.getText().toString());
@@ -1278,22 +1233,18 @@ public class CustomerDetailFragment extends Fragment {
                 customer.setUpdated_at(parseDate(etUpdatedAt.getText().toString()));
                 customer.setPhone(etCustomerPhone.getText().toString());
 
-                // Sử dụng giá trị từ UI để đảm bảo nhất quán với giao diện
                 long tongNo = uiTongNo;
                 long daThu = uiDaThu;
                 long conNo = uiConNo; 
 
-                // Tạo workbook và sheet
                 workbook = new XSSFWorkbook();
                 Sheet sheet = workbook.createSheet("KhachHang");
 
-                // Header
                 Row headerRow = sheet.createRow(0);
                 for (int i = 0; i < headers.length; i++) {
                     headerRow.createCell(i).setCellValue(headers[i]);
                 }
 
-                // Nếu không có phiếu nợ, vẫn tạo 1 dòng trống (khách hàng)
                 int rowNum = 1;
                 if (debts.isEmpty()) {
                     Row row = sheet.createRow(rowNum++);
@@ -1320,13 +1271,12 @@ public class CustomerDetailFragment extends Fragment {
                         row.createCell(5).setCellValue(etUpdatedAt.getText().toString());
                         row.createCell(6).setCellValue(customer.getPhone());
                         row.createCell(7).setCellValue(formatMoney(d.getAmount()));
-                        row.createCell(8).setCellValue(d.getStatus() != null ? d.getStatus() : "");
+                        row.createCell(8).setCellValue(d.getStatus() != null ? Objects.equals(d.getStatus(), "paid") ? "Đã trả" : "Chưa trả" : "");
                         row.createCell(9).setCellValue(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "");
                         row.createCell(10).setCellValue(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "");
                     }
                 }
 
-                // Dòng tổng ở cuối
                 Row summaryRow = sheet.createRow(rowNum++);
                 summaryRow.createCell(2).setCellValue("TỔNG NỢ");
                 summaryRow.createCell(5).setCellValue("ĐÃ THU");
@@ -1337,7 +1287,6 @@ public class CustomerDetailFragment extends Fragment {
                 valueRow.createCell(5).setCellValue(formatMoney(daThu));
                 valueRow.createCell(8).setCellValue(formatMoney(conNo));
 
-                // Thêm sheet chứa toàn bộ phiếu thanh toán
                 Sheet paymentsSheet = workbook.createSheet("ThanhToan");
                 String[] payHeaders = {"STT", "Tên khách hàng", "Số tiền", "Ghi chú", "Ngày thanh toán", "Thuộc phiếu nợ"};
                 Row payHeaderRow = paymentsSheet.createRow(0);
@@ -1369,12 +1318,10 @@ public class CustomerDetailFragment extends Fragment {
                 workbook.write(fos);
                 savedPath = file.getAbsolutePath();
 
-                // Thông báo thành công trên UI thread
                 final String finalPath = savedPath;
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                    Toast.makeText(requireContext(), "Đã xuất file: " + finalPath, Toast.LENGTH_LONG).show();
-                    // Restore export button state
+                    ToastUtils.showLong(requireContext(), "Đã xuất file: " + finalPath);
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
                         btnExport.setText("Export");
@@ -1386,7 +1333,7 @@ public class CustomerDetailFragment extends Fragment {
                 final String msg = e.getMessage();
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                    Toast.makeText(requireContext(), "Lỗi xuất Excel: " + msg, Toast.LENGTH_LONG).show();
+                    ToastUtils.showLong(requireContext(), "Lỗi xuất Excel: " + msg);
                     // Restore export button state on error
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
@@ -1398,6 +1345,178 @@ public class CustomerDetailFragment extends Fragment {
             } finally {
                 try { if (fos != null) fos.close(); } catch (Exception ignored) {}
                 try { if (workbook != null) workbook.close(); } catch (Exception ignored) {}
+            }
+        }).start();
+    }
+
+    private void exportCustomerToPdf() {
+        if (isExporting) return;
+        isExporting = true;
+        if (btnExport != null) {
+            btnExport.setEnabled(false);
+            btnExport.setText("Đang xuất...");
+            btnExport.setAlpha(0.6f);
+        }
+        final AlertDialog progressDialog = showProgressDialog();
+
+        long uiTongNo = parseMoneyString(etDebt != null ? etDebt.getText().toString() : "");
+        long uiDaThu = parseMoneyString(etPaidAmount != null ? etPaidAmount.getText().toString() : "");
+        long uiConNo = parseMoneyString(etRemainDebt != null ? etRemainDebt.getText().toString() : "");
+
+        new Thread(() -> {
+            PdfDocument document = null;
+            FileOutputStream fos = null;
+            String savedPath = null;
+            try {
+                final int pageWidth = 595;
+                final int pageHeight = 842;
+                final int margin = 40;
+
+                Paint titlePaint = new Paint();
+                titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                titlePaint.setTextSize(18f);
+
+                Paint headerPaint = new Paint();
+                headerPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                headerPaint.setTextSize(12f);
+
+                Paint regular = new Paint();
+                regular.setTextSize(12f);
+
+                document = new PdfDocument();
+
+                // --- Page 1: Customer info + Debts table ---
+                PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
+                PdfDocument.Page page = document.startPage(pageInfo);
+                Canvas canvas = page.getCanvas();
+
+                int y = margin;
+                int left = margin;
+
+                canvas.drawText("Thông tin khách hàng", left, y, titlePaint);
+                y += 28;
+
+                String custName = etCustomerName != null ? etCustomerName.getText().toString() : "";
+                String custAddr = etCustomerAddress != null ? etCustomerAddress.getText().toString() : "";
+                String custPhone = etCustomerPhone != null ? etCustomerPhone.getText().toString() : "";
+                canvas.drawText("Họ tên: " + custName, left, y, regular); y += 18;
+                canvas.drawText("Địa chỉ: " + custAddr, left, y, regular); y += 18;
+                canvas.drawText("Điện thoại: " + custPhone, left, y, regular); y += 22;
+
+                // Table columns (x positions)
+                int colSTT = left;
+                int colDesc = colSTT + 30;
+                int colAmount = colDesc + 220;
+                int colStatus = colAmount + 90;
+                int colCreated = colStatus + 60;
+                int colDue = colCreated + 70;
+
+                // Header row
+                canvas.drawText("STT", colSTT, y, headerPaint);
+                canvas.drawText("Ghi chú phiếu nợ", colDesc, y, headerPaint);
+                canvas.drawText("Số tiền", colAmount, y, headerPaint);
+                canvas.drawText("Trạng thái", colStatus, y, headerPaint);
+                canvas.drawText("Ngày tạo", colCreated, y, headerPaint);
+                canvas.drawText("Ngày đến hạn", colDue, y, headerPaint);
+                y += 20;
+
+                int rowHeight = 20;
+                for (int i = 0; i < debts.size(); i++) {
+                    Debt d = debts.get(i);
+                    if (y > pageHeight - margin - 80) {
+                        document.finishPage(page);
+                        pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
+                        page = document.startPage(pageInfo);
+                        canvas = page.getCanvas();
+                        y = margin;
+                    }
+                    canvas.drawText(String.valueOf(i + 1), colSTT, y, regular);
+                    String desc = d.getDescription() != null ? d.getDescription() : "";
+                    canvas.drawText(truncateTextToWidth(desc, regular, colAmount - colDesc - 6), colDesc, y, regular);
+                    canvas.drawText(formatMoney(d.getAmount()), colAmount, y, regular);
+                    canvas.drawText(d.getStatus() != null ? Objects.equals(d.getStatus(), "paid") ? "Đã trả" : "Chưa trả" : "", colStatus, y, regular);
+                    canvas.drawText(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "", colCreated, y, regular);
+                    canvas.drawText(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "", colDue, y, regular);
+                    y += rowHeight;
+                }
+
+                // Summary values (use UI totals)
+                y += 10;
+                canvas.drawText("TỔNG NỢ: " + formatMoney(uiTongNo), left, y, headerPaint); y += 18;
+                canvas.drawText("ĐÃ THU: " + formatMoney(uiDaThu), left, y, headerPaint); y += 18;
+                canvas.drawText("CÒN NỢ: " + formatMoney(uiConNo), left, y, headerPaint);
+                document.finishPage(page);
+
+                // --- Page(s) for Payments ---
+                pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
+                page = document.startPage(pageInfo);
+                canvas = page.getCanvas();
+                y = margin;
+                canvas.drawText("ThanhToan", left, y, titlePaint); y += 28;
+
+                // Payments header
+                canvas.drawText("STT", colSTT, y, headerPaint);
+                canvas.drawText("Số tiền", colAmount, y, headerPaint);
+                canvas.drawText("Ghi chú", colDesc, y, headerPaint);
+                canvas.drawText("Ngày thanh toán", colCreated, y, headerPaint);
+                y += 20;
+
+                long totalPayments = 0;
+                for (int i = 0; i < payments.size(); i++) {
+                    Payment p = payments.get(i);
+                    if (y > pageHeight - margin - 80) {
+                        document.finishPage(page);
+                        pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1).create();
+                        page = document.startPage(pageInfo);
+                        canvas = page.getCanvas();
+                        y = margin;
+                    }
+                    canvas.drawText(String.valueOf(i + 1), colSTT, y, regular);
+                    canvas.drawText(formatMoney(p.getAmount()), colAmount, y, regular);
+                    String note = p.getNote() != null ? p.getNote() : "";
+                    canvas.drawText(truncateTextToWidth(note, regular, colCreated - colDesc - 6), colDesc, y, regular);
+                    canvas.drawText(p.getPaidDate() > 0 ? formatDate(p.getPaidDate()) : "", colCreated, y, regular);
+                    y += rowHeight;
+                    totalPayments += p.getAmount();
+                }
+                y += 8;
+                canvas.drawText("TỔNG ĐÃ THU: " + formatMoney(totalPayments), left, y, headerPaint);
+                document.finishPage(page);
+
+                // Save PDF to Downloads
+                String fileName = "ThongTinKhachHang_" + (custName != null ? custName.replaceAll("\\s+", "_") : "customer") + ".pdf";
+                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File file = new File(downloadsDir, fileName);
+                fos = new FileOutputStream(file);
+                document.writeTo(fos);
+                savedPath = file.getAbsolutePath();
+
+                final String finalPath = savedPath;
+                requireActivity().runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    ToastUtils.showLong(requireContext(), "Đã xuất file: " + finalPath);
+                    if (btnExport != null) {
+                        btnExport.setEnabled(true);
+                        btnExport.setText("Export");
+                        btnExport.setAlpha(1f);
+                    }
+                    isExporting = false;
+                });
+            } catch (Exception e) {
+                final String msg = e.getMessage();
+                requireActivity().runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
+                    ToastUtils.showLong(requireContext(), "Lỗi xuất PDF: " + msg);
+                    if (btnExport != null) {
+                        btnExport.setEnabled(true);
+                        btnExport.setText("Export");
+                        btnExport.setAlpha(1f);
+                    }
+                    isExporting = false;
+                });
+            } finally {
+                try { if (fos != null) fos.close(); } catch (Exception ignored) {}
+                try { if (document != null) document.close(); } catch (Exception ignored) {}
             }
         }).start();
     }
@@ -1425,7 +1544,7 @@ public class CustomerDetailFragment extends Fragment {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
-        pbParams.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        pbParams.gravity = Gravity.CENTER_HORIZONTAL;
         pbParams.bottomMargin = pad;
         progressBar.setLayoutParams(pbParams);
         TextView textView = new TextView(requireContext());
@@ -1443,6 +1562,54 @@ public class CustomerDetailFragment extends Fragment {
 
     private String formatMoney(long amount) {
         return String.format(getDefault(), "% ,d", amount).replace(',', '.');
+    }
+
+    private String truncateTextToWidth(String text, Paint paint, int maxWidth) {
+        if (text == null) return "";
+        if (paint.measureText(text) <= maxWidth) return text;
+        String ellipsis = "...";
+        int low = 0, high = text.length() - 1, best = 0;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            String sub = text.substring(0, mid + 1) + ellipsis;
+            if (paint.measureText(sub) <= maxWidth) {
+                best = mid + 1;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return text.substring(0, best) + (best < text.length() ? ellipsis : "");
+    }
+
+    private void addMoneyFormatting(EditText editText) {
+        editText.addTextChangedListener(new TextWatcher() {
+            private String current = "";
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                if (!s.toString().equals(current)) {
+                    editText.removeTextChangedListener(this);
+                    String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
+                    if (!cleanString.isEmpty()) {
+                        try {
+                            long parsed = Long.parseLong(cleanString);
+                            String formatted = String.format(getDefault(), "%,d", parsed).replace(',', '.');
+                            current = formatted;
+                            editText.setText(formatted);
+                            editText.setSelection(formatted.length());
+                        } catch (NumberFormatException e) {
+                            current = "";
+                            editText.setText("");
+                        }
+                    } else {
+                        current = "";
+                        editText.setText("");
+                    }
+                    editText.addTextChangedListener(this);
+                }
+            }
+        });
     }
 
     private void showFullImageDialog(String imageUrl) {
@@ -1499,7 +1666,6 @@ public class CustomerDetailFragment extends Fragment {
                     public void onLoadCleared(@Nullable Drawable placeholder) {}
                 });
 
-        // ===== DOWNLOAD =====
         btnDownload.setOnClickListener(v -> {
             if (loadedBitmap[0] == null) return;
 
@@ -1522,12 +1688,12 @@ public class CustomerDetailFragment extends Fragment {
                     loadedBitmap[0].compress(Bitmap.CompressFormat.JPEG, 95, out);
                 }
 
-                Toast.makeText(getContext(),
-                        "Đã lưu ảnh vào Thư viện", Toast.LENGTH_SHORT).show();
+                ToastUtils.showShort(getContext(),
+                        "Đã lưu ảnh vào Thư viện");
 
             } catch (Exception e) {
-                Toast.makeText(getContext(),
-                        "Lưu ảnh thất bại", Toast.LENGTH_SHORT).show();
+                ToastUtils.showShort(getContext(),
+                        "Lưu ảnh thất bại");
             }
         });
     }

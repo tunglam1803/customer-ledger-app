@@ -4,6 +4,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
@@ -27,6 +29,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
         this.listener = listener;
     }
 
+    @NonNull
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         return new ViewHolder(
@@ -38,11 +41,10 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = debts.get(position);
-        // Tiêu đề: "Phiếu nợ" + mô tả (nếu có). Nếu quá dài thì rút gọn với '...'
         String desc = debt.getDescription();
         String shortDesc = "";
         if (desc != null && !desc.isEmpty()) {
-            int max = 40; // giới hạn ký tự
+            int max = 40;
             shortDesc = desc.length() > max ? desc.substring(0, max).trim() + "..." : desc;
         }
         String title = "Phiếu nợ" + (!shortDesc.isEmpty() ? ": " + shortDesc : "");
@@ -61,7 +63,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     }
 
     private String formatCurrency(long amount) {
-        return String.format(Locale.getDefault(), "%,d VNĐ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
     private String formatDate(long timestamp) {

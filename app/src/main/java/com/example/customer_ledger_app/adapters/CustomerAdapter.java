@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.adapters;
 
+import android.annotation.SuppressLint;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,8 +17,6 @@ import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.models.Customer;
 
 import java.util.List;
-
-
 import java.util.Map;
 
 public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHolder> {
@@ -87,8 +86,9 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         return customers.size();
     }
 
+    @SuppressLint("DefaultLocale")
     private String formatCurrency(long amount) {
-        return String.format("%,d VNĐ", amount);
+        return String.format("%,dđ", amount);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

@@ -2,9 +2,32 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Primary colors -->
+    <color name="colorPrimary">#00796B</color>
+    <color name="colorPrimaryVariant">#005B4F</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
+
+    <!-- Background / Surface -->
+    <color name="colorBackground">#FFFFFF</color>
+    <color name="colorOnBackground">#000000</color>
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorOnSurface">#000000</color>
+    <color name="colorOnET">#FFFFFF</color>
+
+    <!-- Accent / action -->
     <color name="teal_700">#00796B</color>
     <color name="teal_200">#03DAC5</color>
-    <color name="purple_500">#6200EE</color>
+
+    <!-- Error -->
+    <color name="colorError">#B00020</color>
+    <color name="colorOnError">#FFFFFF</color>
+
+    <!-- Helpers -->
     <color name="black_900">#999999</color>
     <color name="holo_green_dark">#388E3C</color>
+    <!-- Warning / status colors -->
+    <color name="warning">#f9a825</color>
+    <!-- Surface variant used for outlines and subtle strokes -->
+    <color name="colorSurfaceVariant">#DDDDDD</color>
 </resources>

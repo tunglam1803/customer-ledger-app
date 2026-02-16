@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.activity.CustomerDetailActivity;
 import com.example.customer_ledger_app.adapters.CustomerAdapter;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
@@ -35,7 +36,6 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -134,10 +134,10 @@ public class CustomersFragment extends Fragment {
                         .setPositiveButton("Xóa", (dialog, which) -> {
                             firebaseHelper.deleteCustomer(customer.id,
                                     () -> {
-                                        Toast.makeText(requireContext(), "Đã xóa khách hàng", Toast.LENGTH_SHORT).show();
+                                        ToastUtils.showShort(requireContext(), "Đã xóa khách hàng");
                                         loadCustomers();
                                     },
-                                    error -> Toast.makeText(requireContext(), "Lỗi xóa: " + error, Toast.LENGTH_SHORT).show()
+                                    error -> ToastUtils.showShort(requireContext(), "Lỗi xóa: " + error)
                             );
                         })
                         .setNegativeButton("Hủy", null)
@@ -172,7 +172,7 @@ public class CustomersFragment extends Fragment {
                     loadDebtsAndPayments();
                 },
                 error -> {
-                    // Handle error
+                    ToastUtils.showShort(requireContext(), "Lỗi lấy danh sách khách hàng: " + error);
                 }
         );
     }

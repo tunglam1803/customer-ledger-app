@@ -14,7 +14,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Mô Tả Phiếu Nợ"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textSize="18sp"
             android:textStyle="bold"
             android:layout_marginBottom="16dp" />
@@ -28,7 +28,7 @@
             android:padding="5dp"
             android:layout_gravity="end"
             android:text="Thanh toán"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
 
     </LinearLayout>
@@ -63,7 +63,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
 
     </LinearLayout>
@@ -93,7 +93,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
     </LinearLayout>
 
@@ -121,7 +121,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200"
             android:focusable="false"
             android:clickable="true" />
@@ -152,7 +152,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200"
             android:focusable="false"
             android:clickable="true" />
@@ -210,7 +210,7 @@
             android:layout_weight="1"
             android:layout_marginRight="15dp"
             android:text="Xóa"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnSurface"
             android:background="@drawable/btn_cancel" />
 
         <androidx.appcompat.widget.AppCompatButton
@@ -220,7 +220,7 @@
             android:layout_weight="1"
             android:layout_marginLeft="15dp"
             android:text="Sửa"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
 

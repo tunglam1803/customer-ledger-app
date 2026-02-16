@@ -9,7 +9,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Thêm Khách Hàng Mới"
-        android:textColor="@color/black"
+        android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp" />
@@ -39,7 +39,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
     </LinearLayout>
 
@@ -68,7 +68,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
     </LinearLayout>
 
@@ -97,7 +97,7 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:background="@drawable/edit_text_background"
-            android:textColor="@color/black"
+            android:textColor="?attr/colorOnBackground"
             android:textColorHint="@color/teal_200" />
     </LinearLayout>
 
@@ -123,7 +123,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:text="✅ Thêm"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
 

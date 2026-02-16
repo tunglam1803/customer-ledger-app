@@ -11,14 +11,15 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
+import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.fragment.RemindersFragment;
 import com.example.customer_ledger_app.models.Debt;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -31,9 +32,9 @@ import java.util.Locale;
 import java.util.Map;
 
 public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHolder> {
-    private List<Debt> reminders;
-    private Map<String, String> customerNameMap;
-    private OnReminderActionListener listener;
+    private final List<Debt> reminders;
+    private final Map<String, String> customerNameMap;
+    private final OnReminderActionListener listener;
 
     public interface OnReminderActionListener {
         void onPayNow(Debt debt);
@@ -46,6 +47,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         this.listener = listener;
     }
 
+    @NonNull
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         return new ViewHolder(
@@ -66,7 +68,6 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDue_date()));
 
-        // Phân loại trạng thái nợ: overdue/upcoming, hiển thị chữ rõ ràng
         long nowSeconds = System.currentTimeMillis() / 1000L;
         long daysRemaining = (debt.getDue_date() - nowSeconds) / 86400;
         if (debt.getDue_date() < nowSeconds) {
@@ -116,8 +117,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                         .document(debt.getId())
                         .update("due_date", newDueDate, "updated_at", System.currentTimeMillis()/1000)
                         .addOnSuccessListener(aVoid -> {
-                            Toast.makeText(holder.itemView.getContext(), "Đã cập nhật ngày hạn", Toast.LENGTH_SHORT).show();
-                            // Gọi cập nhật lại danh sách reminders nếu context là RemindersFragment
+                            ToastUtils.showShort(holder.itemView.getContext(), "Đã cập nhật ngày hạn");
                             Activity activity = (Activity) holder.itemView.getContext();
                             if (activity instanceof FragmentActivity) {
                                 FragmentManager fm = ((FragmentActivity) activity).getSupportFragmentManager();
@@ -130,7 +130,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                             }
                         })
                         .addOnFailureListener(e -> {
-                            Toast.makeText(holder.itemView.getContext(), "Lỗi cập nhật: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            ToastUtils.showShort(holder.itemView.getContext(), "Lỗi cập nhật: " + e.getMessage());
                         });
             });
             builder.setNegativeButton("Đóng", null);
@@ -144,7 +144,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
     }
 
     private String formatCurrency(long amount) {
-        return String.format(Locale.getDefault(), "%,d VNĐ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
     private String formatDate(long timestamp) {
