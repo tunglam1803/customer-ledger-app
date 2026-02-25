@@ -12,6 +12,7 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.example.customer_ledger_app.activity.LoginActivity;
 import com.example.customer_ledger_app.adapters.MainPagerAdapter;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
+import com.example.customer_ledger_app.helpers.WarrantyNotificationHelper;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.firebase.FirebaseApp;
@@ -59,17 +60,22 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setupViewPager();
+
+        // Kiểm tra và gửi thông báo bảo hành sắp/đã hết hạn
+        WarrantyNotificationHelper.checkAndNotifyExpiringWarranties(this, preferencesHelper.getUserId());
+
         btnLogout.setOnClickListener(v -> {
             new AlertDialog.Builder(this)
-                .setTitle("Đăng xuất")
-                .setMessage("Bạn có chắc chắn muốn đăng xuất?")
-                .setPositiveButton("Đăng xuất", (dialog, which) -> logout())
-                .setNegativeButton("Hủy", null)
-                .show();
+                    .setTitle("Đăng xuất")
+                    .setMessage("Bạn có chắc chắn muốn đăng xuất?")
+                    .setPositiveButton("Đăng xuất", (dialog, which) -> logout())
+                    .setNegativeButton("Hủy", null)
+                    .show();
         });
 
         btnSettings.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, com.example.customer_ledger_app.activity.SettingsActivity.class);
+            Intent intent = new Intent(MainActivity.this,
+                    com.example.customer_ledger_app.activity.SettingsActivity.class);
             startActivity(intent);
         });
     }
@@ -96,24 +102,25 @@ public class MainActivity extends AppCompatActivity {
         }).attach();
     }
 
-//    private void setupListeners() {
-//        fab.setOnClickListener(v -> {
-//            AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
-//            dialog.setOnCustomerAddedListener(() -> {
-//                Toast.makeText(MainActivity.this, "Đang tải lại dữ liệu...", Toast.LENGTH_SHORT).show();
-//                // Refresh các fragment
-//                refreshAllFragments();
-//            });
-//            dialog.show(getSupportFragmentManager(), "AddCustomer");
-//        });
-//
-//        btnLogout.setOnClickListener(v -> {
-//            preferencesHelper.logout();
-//            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-//            startActivity(intent);
-//            finish();
-//        });
-//    }
+    // private void setupListeners() {
+    // fab.setOnClickListener(v -> {
+    // AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
+    // dialog.setOnCustomerAddedListener(() -> {
+    // Toast.makeText(MainActivity.this, "Đang tải lại dữ liệu...",
+    // Toast.LENGTH_SHORT).show();
+    // // Refresh các fragment
+    // refreshAllFragments();
+    // });
+    // dialog.show(getSupportFragmentManager(), "AddCustomer");
+    // });
+    //
+    // btnLogout.setOnClickListener(v -> {
+    // preferencesHelper.logout();
+    // Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+    // startActivity(intent);
+    // finish();
+    // });
+    // }
 
     private void logout() {
         preferencesHelper.logout();
@@ -122,12 +129,12 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-//    @SuppressLint("NotifyDataSetChanged")
-//    private void refreshAllFragments() {
-//        // Force reload ViewPager
-//        MainPagerAdapter adapter = (MainPagerAdapter) viewPager.getAdapter();
-//        if (adapter != null) {
-//            adapter.notifyDataSetChanged();
-//        }
-//    }
+    // @SuppressLint("NotifyDataSetChanged")
+    // private void refreshAllFragments() {
+    // // Force reload ViewPager
+    // MainPagerAdapter adapter = (MainPagerAdapter) viewPager.getAdapter();
+    // if (adapter != null) {
+    // adapter.notifyDataSetChanged();
+    // }
+    // }
 }
