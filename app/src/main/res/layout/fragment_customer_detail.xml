@@ -335,6 +335,14 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/edit_text_primary"
                 android:visibility="gone"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvWarrantyHistory"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/edit_text_primary"
+                android:visibility="gone"/>
         </LinearLayout>
     </ScrollView>
 
@@ -374,6 +382,17 @@
             android:text="Thanh toán"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary"/>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAddWarranty"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginLeft="10dp"
+            android:text="Thêm BH"
+            android:textColor="?attr/colorOnPrimary"
+            android:background="@drawable/btn_primary"
+            android:visibility="gone"/>
     </LinearLayout>
 
 </LinearLayout>

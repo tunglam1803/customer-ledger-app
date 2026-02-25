@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Chi tiết bảo hành"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnBackground"
+        android:layout_marginBottom="4dp" />
+
+    <!-- Status badge -->
+    <TextView
+        android:id="@+id/tvDetailStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
+        android:text="Còn hạn"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_status_badge" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tên sản phẩm"
+        android:textSize="13sp"
+        android:textColor="?attr/colorOnBackground" />
+
+    <EditText
+        android:id="@+id/etDetailProductName"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:inputType="text"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="15dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/edit_text_background"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
+        android:enabled="false" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Mô tả / Ghi chú"
+        android:textSize="13sp"
+        android:textColor="?attr/colorOnBackground" />
+
+    <EditText
+        android:id="@+id/etDetailDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textMultiLine"
+        android:minLines="2"
+        android:maxLines="4"
+        android:gravity="top"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="15dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/edit_text_background"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
+        android:enabled="false" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ngày bắt đầu"
+        android:textSize="13sp"
+        android:textColor="?attr/colorOnBackground" />
+
+    <EditText
+        android:id="@+id/etDetailStartDate"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:focusable="false"
+        android:clickable="true"
+        android:cursorVisible="false"
+        android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="15dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/edit_text_background"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
+        android:enabled="false" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ngày hết hạn"
+        android:textSize="13sp"
+        android:textColor="?attr/colorOnBackground" />
+
+    <EditText
+        android:id="@+id/etDetailEndDate"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="15dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/edit_text_background"
+        android:textColor="?attr/colorOnBackground"
+        android:textColorHint="?attr/colorOnSurface"
+        android:clickable="true"
+        android:cursorVisible="false"
+        android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+        android:enabled="false"
+        android:focusable="false" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnDeleteWarranty"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Xóa"
+            android:textColor="#fff"
+            android:background="@drawable/btn_cancel" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnEditWarranty"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="Sửa"
+            android:textColor="#fff"
+            android:background="@drawable/btn_primary" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnCloseWarranty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="Đóng"
+            android:textColor="#fff"
+            android:background="@drawable/btn_secondary" />
+    </LinearLayout>
+</LinearLayout>

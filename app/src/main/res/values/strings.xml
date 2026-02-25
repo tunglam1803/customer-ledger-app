@@ -17,4 +17,5 @@
     <string name="daThu">Đã Thu</string>
     <string name="totalDebt">Tổng Nợ</string>
     <string name="cusDetail">Chi tiết khách hàng</string>
+    <string name="date">dd/MM/yyyy</string>
 </resources>
