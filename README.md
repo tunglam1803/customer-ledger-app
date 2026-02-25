@@ -5,8 +5,9 @@
 **Ứng dụng Android quản lý sổ nợ & bảo hành khách hàng**
 
 ![Android](https://img.shields.io/badge/Android-API%2026%2B-brightgreen?logo=android)
-![Java](https://img.shields.io/badge/Java-11-orange?logo=java)
+![Java](https://img.shields.io/badge/Java-17-orange?logo=java)
 ![Firebase](https://img.shields.io/badge/Firebase-Firestore-yellow?logo=firebase)
+![Supabase](https://img.shields.io/badge/Supabase-Storage-blue?logo=supabase)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
 </div>
