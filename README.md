@@ -1,33 +1,117 @@
-# Customer Ledger App
+<div align="center">
 
-## Giới thiệu
-Customer Ledger App là ứng dụng quản lý sổ cái khách hàng, giúp bạn theo dõi các khoản thu chi, công nợ và lịch sử giao dịch của khách hàng một cách dễ dàng và hiệu quả. Ứng dụng phù hợp cho cá nhân, hộ kinh doanh nhỏ hoặc các doanh nghiệp vừa và nhỏ.
+# 📒 Customer Ledger App
 
-## Tính năng chính
-- Quản lý danh sách khách hàng
-- Ghi nhận các khoản thu, chi, công nợ
-- Xem lịch sử giao dịch của từng khách hàng
-- Tìm kiếm, lọc và sắp xếp khách hàng
-- Báo cáo tổng hợp công nợ
-- Giao diện thân thiện, dễ sử dụng
+**Ứng dụng Android quản lý sổ nợ & bảo hành khách hàng**
 
-## Cài đặt
-1. Clone repository về máy:
-	```bash
-	git clone https://github.com/tenbanhang/customer-ledger-app.git
-	```
-2. Mở dự án bằng Android Studio.
-3. Đồng bộ Gradle và build project.
-4. Kết nối thiết bị hoặc sử dụng trình giả lập để chạy ứng dụng.
+![Android](https://img.shields.io/badge/Android-API%2026%2B-brightgreen?logo=android)
+![Java](https://img.shields.io/badge/Java-11-orange?logo=java)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore-yellow?logo=firebase)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
-## Hướng dẫn sử dụng
-1. Thêm khách hàng mới vào hệ thống.
-2. Ghi nhận các khoản thu/chi hoặc công nợ cho từng khách hàng.
-3. Xem báo cáo tổng hợp và lịch sử giao dịch.
-4. Sử dụng chức năng tìm kiếm để tra cứu nhanh thông tin khách hàng.
+</div>
 
-## Đóng góp
-Mọi đóng góp, báo lỗi hoặc đề xuất tính năng mới đều được hoan nghênh! Vui lòng tạo issue hoặc gửi pull request.
+---
 
-## License
-MIT License.
+## 📖 Giới thiệu
+
+**Customer Ledger App** là ứng dụng Android giúp cá nhân, hộ kinh doanh và doanh nghiệp nhỏ quản lý công nợ khách hàng một cách đơn giản và hiệu quả.
+
+Dữ liệu được đồng bộ hóa theo thời gian thực lên **Firebase Firestore**, cho phép truy cập ở bất kỳ đâu và bất kỳ lúc nào.
+
+---
+
+## ✨ Tính năng
+
+| Tính năng | Mô tả |
+|-----------|-------|
+| 👥 **Quản lý khách hàng** | Thêm, sửa, xóa khách hàng; tìm kiếm theo tên/số điện thoại; avatar |
+| 💸 **Quản lý khoản nợ** | Ghi nhận nợ, đính kèm ảnh minh chứng, theo dõi hạn thanh toán |
+| 💳 **Quản lý thanh toán** | Ghi nhận thanh toán, tự động cập nhật trạng thái nợ (FIFO) |
+| 🛡️ **Bảo hành sản phẩm** | Ghi nhận bảo hành, badge trạng thái: Còn hạn / Sắp hết / Hết hạn |
+| 🔔 **Nhắc nhở** | Danh sách nợ sắp/đã quá hạn; notification bảo hành sắp hết hạn |
+| 📊 **Thống kê** | Tổng nợ, đã thu, còn lại theo từng khách hàng và toàn bộ hệ thống |
+| 📤 **Xuất dữ liệu** | Xuất Excel (`.xlsx`) và PDF cho từng khách hàng |
+
+---
+
+## 🏗️ Kiến trúc
+
+```
+app/src/main/java/
+├── activity/         # LoginActivity, CustomerDetailActivity, SettingsActivity
+├── adapters/         # CustomerAdapter, DebtAdapter, PaymentAdapter, WarrantyAdapter, ...
+├── fragment/         # HomeFragment, CustomersFragment, CustomerDetailFragment, RemindersFragment, ...
+├── helpers/          # FirebaseHelper, PreferencesHelper, WarrantyNotificationHelper
+├── models/           # Customer, Debt, Payment, Warranty
+├── formatter/        # CurrencyTextWatcher
+└── MainActivity.java # TabLayout: Home / Khách Hàng / Nhắc Nhở / Xuất file
+```
+
+**Firebase Firestore collections:** `customers` · `debts` · `payments` · `warranties`
+
+---
+
+## 🛠️ Công nghệ sử dụng
+
+- **Android SDK** — minSdk 26, targetSdk 36
+- **Java 11**
+- **Firebase Authentication** — đăng nhập email/password
+- **Firebase Firestore** — đồng bộ dữ liệu thời gian thực
+- **Supabase Storage** — lưu trữ ảnh (avatar, ảnh nợ)
+- **OkHttp3** — HTTP client
+- **Glide** — load và cache ảnh
+- **Apache POI** — xuất file Excel
+- **Material Design 3** — RecyclerView, ViewPager2, TabLayout, CardView
+
+---
+
+## 🚀 Cài đặt & Chạy
+
+### Yêu cầu
+- Android Studio Hedgehog trở lên
+- JDK 11+
+- Thiết bị/emulator Android API 26+
+
+### Các bước
+
+```bash
+# 1. Clone repository
+git clone https://github.com/tunglam1803/customer-ledger-app.git
+
+# 2. Mở dự án bằng Android Studio
+# 3. Sync Project with Gradle Files
+# 4. Run app (Shift + F10)
+```
+
+> **Lưu ý:** Dự án cần kết nối Firebase. Đảm bảo file `google-services.json` đã được đặt vào thư mục `app/`.
+
+---
+
+## 📱 Hướng dẫn sử dụng
+
+1. **Đăng nhập** bằng email/password.
+2. **Thêm khách hàng** từ tab *Khách Hàng* → nút ➕.
+3. **Vào chi tiết khách hàng** để quản lý:
+   - Tab **"Lịch sử nợ"** — thêm/sửa/xóa/thanh toán khoản nợ.
+   - Tab **"Lịch sử thanh toán"** — xem lịch sử các lần trả.
+   - Tab **"Bảo hành"** → nhấn **"Thêm BH"** để ghi nhận bảo hành sản phẩm.
+4. **Nhắc nhở** — tab *Nhắc Nhở* hiển thị nợ sắp/đã quá hạn.
+5. **Xuất file** — tab *Xuất file* hoặc nút Export trong chi tiết khách hàng.
+
+---
+
+## 🤝 Đóng góp
+
+Mọi đóng góp, báo lỗi hoặc đề xuất tính năng đều được hoan nghênh!
+
+1. Fork repository.
+2. Tạo branch mới: `git checkout -b feature/ten-tinh-nang`.
+3. Commit thay đổi: `git commit -m "feat: mô tả thay đổi"`.
+4. Push và tạo Pull Request.
+
+---
+
+## 📄 License
+
+Dự án phát hành theo giấy phép [MIT](LICENSE).
