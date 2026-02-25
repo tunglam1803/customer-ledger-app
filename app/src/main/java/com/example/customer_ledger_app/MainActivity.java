@@ -96,6 +96,9 @@ public class MainActivity extends AppCompatActivity {
                     tab.setText("🔔 Nhắc Nhở");
                     break;
                 case 3:
+                    tab.setText("🛡️ Bảo Hành");
+                    break;
+                case 4:
                     tab.setText("📤 Xuất file");
                     break;
             }
