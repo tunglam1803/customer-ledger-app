@@ -56,7 +56,7 @@ app/src/main/java/
 ## 🛠️ Công nghệ sử dụng
 
 - **Android SDK** — minSdk 26, targetSdk 36
-- **Java 11**
+- **Java 17**
 - **Firebase Authentication** — đăng nhập email/password
 - **Firebase Firestore** — đồng bộ dữ liệu thời gian thực
 - **Supabase Storage** — lưu trữ ảnh (avatar, ảnh nợ)
@@ -71,7 +71,7 @@ app/src/main/java/
 
 ### Yêu cầu
 - Android Studio Hedgehog trở lên
-- JDK 11+
+- JDK 17
 - Thiết bị/emulator Android API 26+
 
 ### Các bước
