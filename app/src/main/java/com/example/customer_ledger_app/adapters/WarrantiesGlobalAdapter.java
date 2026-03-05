@@ -25,15 +25,21 @@ import java.util.Map;
  */
 public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlobalAdapter.ViewHolder> {
 
+    public interface OnItemClickListener {
+        void onItemClick(Warranty warranty);
+    }
+
     private final List<Warranty> allWarranties = new ArrayList<>();
     private List<Warranty> filteredList = new ArrayList<>();
     private Map<String, String> customerNameMap; // customerId -> name
     private Map<String, String> customerPhoneMap; // customerId -> phone
+    private final OnItemClickListener listener;
 
     public WarrantiesGlobalAdapter(Map<String, String> customerNameMap,
-            Map<String, String> customerPhoneMap) {
+            Map<String, String> customerPhoneMap, OnItemClickListener listener) {
         this.customerNameMap = customerNameMap;
         this.customerPhoneMap = customerPhoneMap;
+        this.listener = listener;
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -111,6 +117,11 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
             holder.tvStatus.setText("Còn hạn");
             holder.tvStatus.setBackgroundColor(Color.parseColor("#4CAF50"));
         }
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null)
+                listener.onItemClick(w);
+        });
     }
 
     @Override

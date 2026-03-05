@@ -314,6 +314,7 @@ public class FirebaseHelper {
         map.put("status", warranty.getEnd_date() > System.currentTimeMillis() / 1000L ? "active" : "expired");
         map.put("created_at", System.currentTimeMillis() / 1000L);
         map.put("updated_at", System.currentTimeMillis() / 1000L);
+        map.put("imageUrl", warranty.getImageUrl());
         db.collection("warranties")
                 .add(map)
                 .addOnSuccessListener(docRef -> {

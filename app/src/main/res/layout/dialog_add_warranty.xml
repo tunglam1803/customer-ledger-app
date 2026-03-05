@@ -107,6 +107,33 @@
         android:textColor="?attr/colorOnBackground"
         android:textColorHint="?attr/colorOnSurface" />
 
+        <!-- Hình ảnh đính kèm -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hình ảnh đính kèm"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnBackground" />
+
+        <ImageView
+            android:id="@+id/imgWarrantyPreview"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            android:background="#E0E0E0" />
+
+        <Button
+            android:id="@+id/btnPickWarrantyImage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Chọn ảnh tải lên"
+            android:layout_marginBottom="15dp"
+            android:backgroundTint="?attr/colorPrimary"
+            android:textColor="#fff" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

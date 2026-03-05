@@ -147,7 +147,7 @@ public class CustomerDetailFragment extends Fragment {
                                     ToastUtils.showShort(getContext(), "Upload avatar thất bại");
                                 });
                             }
-                        });
+                        }, true);
                     }
                 });
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
@@ -428,7 +428,7 @@ public class CustomerDetailFragment extends Fragment {
                             ToastUtils.showShort(getContext(), "Upload ảnh thất bại");
                         });
                     }
-                });
+                }, true);
             }
         };
 
@@ -531,11 +531,16 @@ public class CustomerDetailFragment extends Fragment {
         builder.show();
     }
 
-    private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener) {
+    private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener, Boolean isDebt) {
         String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
         String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
         String BUCKET = "uploads";
-        String fileName = "debt_" + (System.currentTimeMillis() / 1000) + ".jpg";
+        String fileName;
+        if (isDebt) {
+            fileName = "debt_" + (System.currentTimeMillis() / 1000) + ".jpg";
+        } else {
+            fileName = "warranty_" + (System.currentTimeMillis() / 1000) + ".jpg";
+        }
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
         try {
@@ -816,7 +821,7 @@ public class CustomerDetailFragment extends Fragment {
                             btnUpload.setText("Upload");
                         });
                     }
-                });
+                }, true);
             });
         }
 
@@ -1877,8 +1882,13 @@ public class CustomerDetailFragment extends Fragment {
         EditText etDesc = dialogView.findViewById(R.id.etWarrantyDescription);
         EditText etStartDate = dialogView.findViewById(R.id.etWarrantyStartDate);
         EditText etEndDate = dialogView.findViewById(R.id.etWarrantyEndDate);
+        ImageView imgPreview = dialogView.findViewById(R.id.imgWarrantyPreview);
+        Button btnPickImage = dialogView.findViewById(R.id.btnPickWarrantyImage);
         Button btnSave = dialogView.findViewById(R.id.btnSaveWarranty);
         Button btnCancel = dialogView.findViewById(R.id.btnCancelWarranty);
+
+        final String[] uploadedImageUrl = { null };
+        final Uri[] selectedImageUri = { null };
 
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         Calendar cal = Calendar.getInstance();
@@ -1910,6 +1920,51 @@ public class CustomerDetailFragment extends Fragment {
             }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
         });
 
+        btnPickImage.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+            intent.setType("image/*");
+            imagePickerLauncher.launch(intent);
+        });
+
+        activityResultCallback = result -> {
+            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+                    && result.getData().getData() != null) {
+                selectedImageUri[0] = result.getData().getData();
+                if (imgPreview != null) {
+                    imgPreview.setVisibility(View.VISIBLE);
+                    imgPreview.setImageURI(selectedImageUri[0]);
+                }
+                btnPickImage.setText("Đang upload ảnh...");
+                btnPickImage.setEnabled(false);
+                btnSave.setEnabled(false);
+
+                uploadImageToSupabase(selectedImageUri[0], new OnImageUploadListener() {
+                    @Override
+                    public void onSuccess(String url) {
+                        requireActivity().runOnUiThread(() -> {
+                            uploadedImageUrl[0] = url;
+                            ToastUtils.showShort(getContext(), "Upload thành công!");
+                            btnPickImage.setText("Đổi ảnh khác");
+                            btnPickImage.setEnabled(true);
+                            btnSave.setEnabled(true);
+                        });
+                    }
+
+                    @Override
+                    public void onFailure(String error) {
+                        requireActivity().runOnUiThread(() -> {
+                            ToastUtils.showShort(getContext(), "Upload thất bại: " + error);
+                            btnPickImage.setText("Chọn lại ảnh tải lên");
+                            btnPickImage.setEnabled(true);
+                            btnSave.setEnabled(true);
+                            imgPreview.setVisibility(View.GONE);
+                            selectedImageUri[0] = null;
+                        });
+                    }
+                }, false);
+            }
+        };
+
         builder.setView(dialogView);
         AlertDialog dialog = builder.create();
 
@@ -1926,6 +1981,13 @@ public class CustomerDetailFragment extends Fragment {
             warranty.setDescription(etDesc.getText().toString().trim());
             warranty.setStart_date(startSeconds[0]);
             warranty.setEnd_date(endSeconds[0]);
+            if (uploadedImageUrl[0] != null) {
+                warranty.setImageUrl(uploadedImageUrl[0]);
+            }
+
+            btnSave.setEnabled(false);
+            btnSave.setText("Đang lưu...");
+
             firebaseHelper.addWarranty(warranty,
                     () -> {
                         ToastUtils.showShort(getContext(), "Đã thêm bảo hành");
@@ -1948,9 +2010,14 @@ public class CustomerDetailFragment extends Fragment {
         EditText etStartDate = dialogView.findViewById(R.id.etDetailStartDate);
         EditText etEndDate = dialogView.findViewById(R.id.etDetailEndDate);
         TextView tvStatus = dialogView.findViewById(R.id.tvDetailStatus);
+        ImageView imgPreview = dialogView.findViewById(R.id.imgDetailWarrantyPreview);
+        Button btnPickImage = dialogView.findViewById(R.id.btnDetailPickWarrantyImage);
         Button btnDelete = dialogView.findViewById(R.id.btnDeleteWarranty);
         Button btnEdit = dialogView.findViewById(R.id.btnEditWarranty);
         Button btnClose = dialogView.findViewById(R.id.btnCloseWarranty);
+
+        final String[] uploadedImageUrl = { warranty.getImageUrl() };
+        final Uri[] selectedImageUri = { null };
 
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         etProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
@@ -1981,6 +2048,18 @@ public class CustomerDetailFragment extends Fragment {
         etDesc.setEnabled(false);
         etStartDate.setEnabled(false);
         etEndDate.setEnabled(false);
+        btnPickImage.setVisibility(View.GONE);
+
+        if (warranty.getImageUrl() != null && !warranty.getImageUrl().isEmpty()) {
+            imgPreview.setVisibility(View.VISIBLE);
+            try {
+                Glide.with(requireContext()).load(warranty.getImageUrl()).into(imgPreview);
+            } catch (Exception ignored) {
+            }
+            imgPreview.setOnClickListener(v -> showFullImageDialog(warranty.getImageUrl()));
+        } else {
+            imgPreview.setVisibility(View.GONE);
+        }
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
 
@@ -1990,7 +2069,61 @@ public class CustomerDetailFragment extends Fragment {
                 etDesc.setEnabled(true);
                 etStartDate.setEnabled(true);
                 etEndDate.setEnabled(true);
+                btnPickImage.setVisibility(View.VISIBLE);
                 btnEdit.setText("Lưu");
+
+                btnPickImage.setOnClickListener(pv -> {
+                    android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+                    intent.setType("image/*");
+                    imagePickerLauncher.launch(intent);
+                });
+
+                activityResultCallback = result -> {
+                    if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+                            && result.getData().getData() != null) {
+                        selectedImageUri[0] = result.getData().getData();
+                        if (imgPreview != null) {
+                            imgPreview.setVisibility(View.VISIBLE);
+                            imgPreview.setImageURI(selectedImageUri[0]);
+                            imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
+                        }
+                        btnPickImage.setText("Đang upload ảnh...");
+                        btnPickImage.setEnabled(false);
+                        btnEdit.setEnabled(false);
+
+                        uploadImageToSupabase(selectedImageUri[0], new OnImageUploadListener() {
+                            @Override
+                            public void onSuccess(String url) {
+                                requireActivity().runOnUiThread(() -> {
+                                    uploadedImageUrl[0] = url;
+                                    ToastUtils.showShort(getContext(), "Upload thành công!");
+                                    btnPickImage.setText("Đổi ảnh khác");
+                                    btnPickImage.setEnabled(true);
+                                    btnEdit.setEnabled(true);
+                                });
+                            }
+
+                            @Override
+                            public void onFailure(String error) {
+                                requireActivity().runOnUiThread(() -> {
+                                    ToastUtils.showShort(getContext(), "Upload thất bại: " + error);
+                                    btnPickImage.setText("Chọn lại ảnh tải lên");
+                                    btnPickImage.setEnabled(true);
+                                    btnEdit.setEnabled(true);
+
+                                    if (warranty.getImageUrl() != null && !warranty.getImageUrl().isEmpty()) {
+                                        Glide.with(requireContext()).load(warranty.getImageUrl()).into(imgPreview);
+                                        uploadedImageUrl[0] = warranty.getImageUrl();
+                                    } else {
+                                        imgPreview.setVisibility(View.GONE);
+                                        uploadedImageUrl[0] = null;
+                                    }
+                                    selectedImageUri[0] = null;
+                                });
+                            }
+                        }, false);
+                    }
+                };
 
                 etStartDate.setOnClickListener(sv -> {
                     Calendar c = Calendar.getInstance();
@@ -2021,20 +2154,41 @@ public class CustomerDetailFragment extends Fragment {
                     etProductName.setError("Vui lòng nhập tên sản phẩm");
                     return;
                 }
-                Map<String, Object> updates = new HashMap<>();
+                // Update the existing warranty object
+                warranty.setProduct_name(productName);
+                warranty.setDescription(etDesc.getText().toString().trim());
+                warranty.setStart_date(startSeconds[0]);
+                warranty.setEnd_date(endSeconds[0]);
+                warranty.setImageUrl(uploadedImageUrl[0]); // Assign the potentially new image URL
+
+                java.util.Map<String, Object> updates = new java.util.HashMap<>();
                 updates.put("product_name", productName);
                 updates.put("description", etDesc.getText().toString().trim());
                 updates.put("start_date", startSeconds[0]);
                 updates.put("end_date", endSeconds[0]);
-                long nowSec = System.currentTimeMillis() / 1000L;
-                updates.put("status", endSeconds[0] > nowSec ? "active" : "expired");
+                updates.put("imageUrl", uploadedImageUrl[0]);
+                updates.put("status", endSeconds[0] > (System.currentTimeMillis() / 1000L) ? "active" : "expired");
+
+                btnEdit.setEnabled(false);
+                btnEdit.setText("Đang lưu...");
+
                 firebaseHelper.updateWarranty(warranty.getId(), updates,
                         () -> {
                             ToastUtils.showShort(getContext(), "Đã cập nhật bảo hành");
+                            btnEdit.setEnabled(true);
+                            btnEdit.setText("Sửa");
+                            etProductName.setEnabled(false);
+                            etDesc.setEnabled(false);
+                            etStartDate.setEnabled(false);
+                            etEndDate.setEnabled(false);
+                            btnPickImage.setVisibility(View.GONE);
                             loadWarranties();
-                            dialog.dismiss();
                         },
-                        error -> ToastUtils.showShort(getContext(), "Lỗi: " + error));
+                        error -> {
+                            ToastUtils.showShort(getContext(), "Lỗi: " + error);
+                            btnEdit.setEnabled(true);
+                            btnEdit.setText("Sửa");
+                        });
             }
         });
 
