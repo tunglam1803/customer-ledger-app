@@ -147,7 +147,7 @@ public class CustomerDetailFragment extends Fragment {
                                     ToastUtils.showShort(getContext(), "Upload avatar thất bại");
                                 });
                             }
-                        });
+                        }, true);
                     }
                 });
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
@@ -428,7 +428,7 @@ public class CustomerDetailFragment extends Fragment {
                             ToastUtils.showShort(getContext(), "Upload ảnh thất bại");
                         });
                     }
-                });
+                }, true);
             }
         };
 
@@ -531,11 +531,16 @@ public class CustomerDetailFragment extends Fragment {
         builder.show();
     }
 
-    private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener) {
+    private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener, Boolean isDebt) {
         String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
         String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
         String BUCKET = "uploads";
-        String fileName = "debt_" + (System.currentTimeMillis() / 1000) + ".jpg";
+        String fileName;
+        if (isDebt) {
+            fileName = "debt_" + (System.currentTimeMillis() / 1000) + ".jpg";
+        } else {
+            fileName = "warranty_" + (System.currentTimeMillis() / 1000) + ".jpg";
+        }
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
         try {
@@ -816,7 +821,7 @@ public class CustomerDetailFragment extends Fragment {
                             btnUpload.setText("Upload");
                         });
                     }
-                });
+                }, true);
             });
         }
 
@@ -1956,7 +1961,7 @@ public class CustomerDetailFragment extends Fragment {
                             selectedImageUri[0] = null;
                         });
                     }
-                });
+                }, false);
             }
         };
 
@@ -2116,7 +2121,7 @@ public class CustomerDetailFragment extends Fragment {
                                     selectedImageUri[0] = null;
                                 });
                             }
-                        });
+                        }, false);
                     }
                 };
 
