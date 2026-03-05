@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -34,6 +35,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -47,6 +49,14 @@ public class WarrantiesFragment extends Fragment {
     private TextView tvEmpty, tvActiveCount, tvExpiringSoonCount, tvExpiredCount;
     private EditText etSearch;
     private FloatingActionButton fabAddWarranty;
+    private ImageButton btnSortWarranty;
+
+    private int sortMode = 0;
+    private static final String[] SORT_OPTIONS = {
+            "Mới nhất",
+            "Cũ nhất",
+            "Sắp hết hạn"
+    };
 
     private FirebaseHelper firebaseHelper;
     private final Map<String, String> customerNameMap = new HashMap<>();
@@ -69,6 +79,7 @@ public class WarrantiesFragment extends Fragment {
         tvExpiredCount = view.findViewById(R.id.tvExpiredCount);
         etSearch = view.findViewById(R.id.etWarrantySearch);
         fabAddWarranty = view.findViewById(R.id.fabAddWarranty);
+        btnSortWarranty = view.findViewById(R.id.btnSortWarranty);
 
         PreferencesHelper prefs = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(prefs.getUserId());
@@ -99,6 +110,18 @@ public class WarrantiesFragment extends Fragment {
             } else {
                 showCreateWarrantyDialog();
             }
+        });
+
+        btnSortWarranty.setOnClickListener(v -> {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Sắp xếp theo")
+                    .setSingleChoiceItems(SORT_OPTIONS, sortMode, (dialog, which) -> {
+                        sortMode = which;
+                        dialog.dismiss();
+                        applySort();
+                    })
+                    .setNegativeButton("Hủy", null)
+                    .show();
         });
 
         loadAllWarranties();
@@ -148,20 +171,43 @@ public class WarrantiesFragment extends Fragment {
                                 }
                             }
                         }
-                        long now = System.currentTimeMillis() / 1000L;
-                        list.sort((a, b) -> {
-                            int statusA = getStatusOrder(a.getEnd_date(), now);
-                            int statusB = getStatusOrder(b.getEnd_date(), now);
-                            if (statusA != statusB)
-                                return Integer.compare(statusA, statusB);
-                            return Long.compare(a.getEnd_date(), b.getEnd_date());
-                        });
-                        adapter.setData(list);
-                        updateStats();
-                        updateEmptyState();
+                        applySort(list);
                     });
         }, error -> {
         });
+    }
+
+    private List<Warranty> cachedList = new ArrayList<>();
+
+    private void applySort(List<Warranty> list) {
+        cachedList = list;
+        applySort();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void applySort() {
+        List<Warranty> list = cachedList;
+        switch (sortMode) {
+            case 0:
+                list.sort((a, b) -> Long.compare(b.getCreated_at(), a.getCreated_at()));
+                break;
+            case 1:
+                list.sort(Comparator.comparingLong(Warranty::getCreated_at));
+                break;
+            case 2:
+                long now = System.currentTimeMillis() / 1000L;
+                list.sort((a, b) -> {
+                    int statusA = getStatusOrder(a.getEnd_date(), now);
+                    int statusB = getStatusOrder(b.getEnd_date(), now);
+                    if (statusA != statusB)
+                        return Integer.compare(statusA, statusB);
+                    return Long.compare(a.getEnd_date(), b.getEnd_date());
+                });
+                break;
+        }
+        adapter.setData(list);
+        updateStats();
+        updateEmptyState();
     }
 
     /** 0 = sắp hết hạn (ưu tiên cao), 1 = còn hạn, 2 = hết hạn */
