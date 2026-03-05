@@ -13,6 +13,7 @@ public class Warranty implements Serializable {
     private String status; // "active" | "expired"
     private long created_at;
     private long updated_at;
+    private String imageUrl;
 
     public Warranty() {
     }
@@ -95,5 +96,13 @@ public class Warranty implements Serializable {
 
     public void setUpdated_at(long updated_at) {
         this.updated_at = updated_at;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }
