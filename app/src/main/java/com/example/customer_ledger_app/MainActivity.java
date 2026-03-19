@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.customer_ledger_app.activity.LoginActivity;
+import com.example.customer_ledger_app.activity.SettingsActivity;
 import com.example.customer_ledger_app.adapters.MainPagerAdapter;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.helpers.WarrantyNotificationHelper;
@@ -75,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnSettings.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this,
-                    com.example.customer_ledger_app.activity.SettingsActivity.class);
+                    SettingsActivity.class);
             startActivity(intent);
         });
     }

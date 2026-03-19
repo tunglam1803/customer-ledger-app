@@ -56,7 +56,7 @@ app/src/main/java/
 ## 🛠️ Công nghệ sử dụng
 
 - **Android SDK** — minSdk 26, targetSdk 36
-- **Java 11**
+- **Java 17**
 - **Firebase Authentication** — đăng nhập email/password
 - **Firebase Firestore** — đồng bộ dữ liệu thời gian thực
 - **Supabase Storage** — lưu trữ ảnh (avatar, ảnh nợ)
@@ -71,7 +71,7 @@ app/src/main/java/
 
 ### Yêu cầu
 - Android Studio Hedgehog trở lên
-- JDK 11+
+- JDK 17
 - Thiết bị/emulator Android API 26+
 
 ### Các bước
@@ -102,14 +102,19 @@ git clone https://github.com/tunglam1803/customer-ledger-app.git
 
 ---
 
-## 🤝 Đóng góp
+[//]: # (## 🤝 Đóng góp)
 
-Mọi đóng góp, báo lỗi hoặc đề xuất tính năng đều được hoan nghênh!
+[//]: # ()
+[//]: # (Mọi đóng góp, báo lỗi hoặc đề xuất tính năng đều được hoan nghênh!)
 
-1. Fork repository.
-2. Tạo branch mới: `git checkout -b feature/ten-tinh-nang`.
-3. Commit thay đổi: `git commit -m "feat: mô tả thay đổi"`.
-4. Push và tạo Pull Request.
+[//]: # ()
+[//]: # (1. Fork repository.)
+
+[//]: # (2. Tạo branch mới: `git checkout -b feature/ten-tinh-nang`.)
+
+[//]: # (3. Commit thay đổi: `git commit -m "feat: mô tả thay đổi"`.)
+
+[//]: # (4. Push và tạo Pull Request.)
 
 ---
 
