@@ -43,6 +43,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatButton;
 import androidx.fragment.app.Fragment;
+
+import com.example.customer_ledger_app.BuildConfig;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -532,8 +534,8 @@ public class CustomerDetailFragment extends Fragment {
     }
 
     private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener, Boolean isDebt) {
-        String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
-        String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
+        String SUPABASE_URL = BuildConfig.SUPABASE_URL;
+        String SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY;
         String BUCKET = "uploads";
         String fileName;
         if (isDebt) {

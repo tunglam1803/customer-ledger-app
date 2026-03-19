@@ -39,6 +39,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.CustomTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.example.customer_ledger_app.BuildConfig;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.adapters.WarrantiesGlobalAdapter;
@@ -257,8 +258,8 @@ public class WarrantiesFragment extends Fragment {
     }
 
     private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener) {
-        String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
-        String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
+        String SUPABASE_URL = BuildConfig.SUPABASE_URL;
+        String SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY;
         String BUCKET = "uploads";
         String fileName = "warranty_" + (System.currentTimeMillis() / 1000) + ".jpg";
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
