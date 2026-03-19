@@ -4,6 +4,13 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+// Load secrets from secrets.properties (not committed to git)
+def secretsFile = rootProject.file("secrets.properties")
+def secrets = new Properties()
+if (secretsFile.exists()) {
+    secrets.load(new FileInputStream(secretsFile))
+}
+
 android {
     namespace 'com.example.customer_ledger_app'
     compileSdk 36
@@ -16,6 +23,14 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Inject secrets into BuildConfig
+        buildConfigField "String", "SUPABASE_URL", "\"${secrets.getProperty('SUPABASE_URL', '')}\""
+        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${secrets.getProperty('SUPABASE_ANON_KEY', '')}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

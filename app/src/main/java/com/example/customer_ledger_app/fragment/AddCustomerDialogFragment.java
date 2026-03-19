@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.example.customer_ledger_app.BuildConfig;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
@@ -39,8 +40,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
     private String uploadedAvatarUrl = null;
     private ActivityResultLauncher<Intent> imagePickerLauncher;
 
-    private final String SUPABASE_URL = "https://boqgcmjxpvdbmhfywwho.supabase.co";
-    private final String SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJvcWdjbWp4cHZkYm1oZnl3d2hvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY5ODk4MjEsImV4cCI6MjA4MjU2NTgyMX0.f4AJM5hAzHNWXQPkPRhDGVf7Ka_FMwUUqrEjgQ_okZk";
+    private final String SUPABASE_URL = BuildConfig.SUPABASE_URL;
+    private final String SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY;
     private final String BUCKET = "uploads";
     private final String fileName = "customer_avatar_" + (System.currentTimeMillis()/1000) + ".jpg";
     private final String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
