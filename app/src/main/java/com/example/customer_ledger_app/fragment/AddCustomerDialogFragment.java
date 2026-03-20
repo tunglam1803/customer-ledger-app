@@ -78,23 +78,23 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         selectedAvatarUri = result.getData().getData();
                         imgAvatar.setImageURI(selectedAvatarUri);
                         btnPickAvatar.setEnabled(false);
-                        btnPickAvatar.setText(getString(R.string.auto_j_dang_upload));
+                        btnPickAvatar.setText(getString(R.string.uploading));
                         uploadImageToSupabase(selectedAvatarUri, new OnImageUploadListener() {
                             @Override
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     uploadedAvatarUrl = url;
                                     btnPickAvatar.setEnabled(true);
-                                    btnPickAvatar.setText(getString(R.string.auto_j_chon_anh_dai_dien));
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_avatar_thanh_cong));
+                                    btnPickAvatar.setText(getString(R.string.choose_avatar_j));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
                                 });
                             }
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
                                     btnPickAvatar.setEnabled(true);
-                                    btnPickAvatar.setText(getString(R.string.auto_j_chon_anh_dai_dien));
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_avatar_that_bai));
+                                    btnPickAvatar.setText(getString(R.string.choose_avatar_j));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_failed));
                                 });
                             }
                         });
@@ -140,29 +140,29 @@ public class AddCustomerDialogFragment extends DialogFragment {
         String description = etDescription.getText().toString().trim();
 
         if (name.isEmpty()) {
-            etName.setError(getString(R.string.auto_j_vui_long_nhap_ten));
+            etName.setError(getString(R.string.please_enter_name));
             return;
         }
         if (phone.isEmpty()) {
-            etPhone.setError(getString(R.string.auto_j_vui_long_nhap_so_dien_thoai));
+            etPhone.setError(getString(R.string.please_enter_phone));
             return;
         }
         if (!phone.matches("^\\d{10}$")) {
-            etPhone.setError(getString(R.string.auto_j_so_dien_thoai_phai_du_10_so));
+            etPhone.setError(getString(R.string.phone_must_be_10_digits));
             etPhone.requestFocus();
             return;
         }
         if (address.isEmpty()) {
-            etAddress.setError(getString(R.string.auto_j_vui_long_nhap_dia_chi));
+            etAddress.setError(getString(R.string.please_enter_address));
             return;
         }
         if (description.isEmpty()) {
-            etDescription.setError(getString(R.string.auto_j_vui_long_nhap_mo_ta));
+            etDescription.setError(getString(R.string.please_enter_description));
             return;
         }
 
         btnAdd.setEnabled(false);
-        btnAdd.setText(getString(R.string.auto_j_dang_kiem_tra));
+        btnAdd.setText(getString(R.string.checking));
         // Kiểm tra trùng số điện thoại
         firebaseHelper.getCustomers(querySnapshot -> {
             boolean existed = false;
@@ -176,29 +176,29 @@ public class AddCustomerDialogFragment extends DialogFragment {
                 }
             }
             if (existed) {
-                ToastUtils.showLong(getContext(), getString(R.string.auto_j_so_dien_thoai_khach_hang_da_du));
+                ToastUtils.showLong(getContext(), getString(R.string.phone_already_saved));
                 btnAdd.setEnabled(true);
-                btnAdd.setText(getString(R.string.auto_j_them));
+                btnAdd.setText(getString(R.string.add_action_j));
             } else {
-                btnAdd.setText(getString(R.string.auto_j_dang_luu));
+                btnAdd.setText(getString(R.string.saving));
                 firebaseHelper.addCustomer(
                         name, phone, address, description, uploadedAvatarUrl,
                         (customerId) -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_them_thanh_cong));
+                            ToastUtils.showShort(getContext(), getString(R.string.add_success));
                             if (listener != null) listener.onCustomerAdded();
                             dismiss();
                         },
                         error -> {
                             ToastUtils.showShort(getContext(), "❌ " + error);
                             btnAdd.setEnabled(true);
-                            btnAdd.setText(getString(R.string.auto_j_them));
+                            btnAdd.setText(getString(R.string.add_action_j));
                         }
                 );
             }
         }, error -> {
             ToastUtils.showShort(getContext(), "❌ " + error);
             btnAdd.setEnabled(true);
-            btnAdd.setText(getString(R.string.auto_j_them));
+            btnAdd.setText(getString(R.string.add_action_j));
         });
     }
 

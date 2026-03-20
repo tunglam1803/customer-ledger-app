@@ -30,7 +30,7 @@
                     android:id="@+id/tvCustomerName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_ten_khach_hang_3"
+                    android:text="@string/customer_name_caps"
                     android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -62,7 +62,7 @@
                     android:id="@+id/tvStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_qua_han"
+                    android:text="@string/status_overdue_red"
                     android:textColor="?attr/colorOnError"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -86,7 +86,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_so_tien_no"
+                    android:text="@string/debt_amount_caps"
                     android:textColor="@color/teal_700"
                     android:textSize="11sp" />
 
@@ -95,7 +95,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="@string/auto_1_000_000_vnd"
+                    android:text="@string/one_million_vnd"
                     android:textColor="?attr/colorError"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -110,7 +110,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_ngay_han"
+                    android:text="@string/due_date_label"
                     android:textColor="@color/teal_700"
                     android:textSize="11sp" />
 
@@ -134,7 +134,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_con_lai"
+                    android:text="@string/remaining_caps"
                     android:textColor="@color/teal_700"
                     android:textSize="11sp" />
 
@@ -143,7 +143,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="@string/auto_2_ngay"
+                    android:text="@string/two_days"
                     android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -165,7 +165,7 @@
                 android:layout_weight="1"
                 android:layout_marginRight="15dp"
                 android:background="@drawable/btn_primary"
-                android:text="@string/auto_thanh_toan_2"
+                android:text="@string/pay_action_card"
                 android:textColor="?attr/colorOnPrimary"
                 android:textSize="12sp" />
 
@@ -176,7 +176,7 @@
                 android:layout_weight="1"
                 android:layout_marginLeft="15dp"
                 android:background="@drawable/btn_secondary"
-                android:text="@string/auto_xem_chi_tiet"
+                android:text="@string/view_details"
                 android:textColor="?attr/colorOnSurface"
                 android:textSize="12sp" />
         </LinearLayout>

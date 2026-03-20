@@ -69,9 +69,9 @@ public class ExportFragment extends Fragment {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
                         Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet(getString(R.string.auto_j_danh_sach_khach_hang));
+                        Sheet sheet = workbook.createSheet(getString(R.string.customer_list_j));
                         Row header = sheet.createRow(0);
-                        String[] headers = {"STT", getString(R.string.auto_j_ten_khach_hang_1), getString(R.string.auto_j_so_dien_thoai), getString(R.string.auto_j_ngay_tao_kh), getString(R.string.auto_j_ngay_cap_nhat_kh), getString(R.string.auto_j_ghi_chu_phieu_no), getString(R.string.auto_j_tong_no_2), getString(R.string.auto_j_ngay_tao_phieu_no), getString(R.string.auto_j_tong_tien_da_tra), getString(R.string.auto_j_ngay_tra), getString(R.string.auto_j_con_thieu), getString(R.string.auto_j_han_tra_tien)};
+                        String[] headers = {"STT", getString(R.string.customer_name_label_j), getString(R.string.phone_label_j), getString(R.string.customer_created_date), getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note), getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date), getString(R.string.total_paid_amount), getString(R.string.pay_date_label), getString(R.string.remaining_missing), getString(R.string.pay_deadline_j)};
                         for (int i = 0; i < headers.length; i++) header.createCell(i).setCellValue(headers[i]);
                         int rowIdx = 1;
                         int stt = 1;
@@ -135,7 +135,7 @@ public class ExportFragment extends Fragment {
                         fos.close();
                         workbook.close();
                         if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_xuat_excel_thanh_cong) + file.getAbsolutePath());
+                        ToastUtils.showLong(requireContext(), getString(R.string.export_excel_success) + file.getAbsolutePath());
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -143,23 +143,23 @@ public class ExportFragment extends Fragment {
                         try {
                             startActivity(intent);
                         } catch (android.content.ActivityNotFoundException e) {
-                            ToastUtils.showLong(requireContext(), getString(R.string.auto_j_khong_tim_thay_ung_dung_de_mo));
+                            ToastUtils.showLong(requireContext(), getString(R.string.no_app_for_excel));
                         }
                     } catch (Exception e) {
                         if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_loi_xuat_excel) + e.getMessage());
+                        ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + e.getMessage());
                     }
                 }, err -> {
                     if (progressDialog.isShowing()) progressDialog.dismiss();
-                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_payments) + err);
+                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_payments_error) + err);
                 });
             }, err -> {
                 if (progressDialog.isShowing()) progressDialog.dismiss();
-                ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_debts) + err);
+                ToastUtils.showShort(requireContext(), getString(R.string.fetch_debts_error) + err);
             });
         }, err -> {
             if (progressDialog.isShowing()) progressDialog.dismiss();
-            ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_customers) + err);
+            ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error_j) + err);
         });
     }
 
@@ -170,7 +170,7 @@ public class ExportFragment extends Fragment {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
-                        String[] headers = {"STT", getString(R.string.auto_j_ten_khach_hang_1), getString(R.string.auto_j_so_dien_thoai), getString(R.string.auto_j_ngay_tao_kh), getString(R.string.auto_j_ngay_cap_nhat_kh), getString(R.string.auto_j_ghi_chu_phieu_no), getString(R.string.auto_j_tong_no_2), getString(R.string.auto_j_ngay_tao_phieu_no), getString(R.string.auto_j_tong_tien_da_tra), getString(R.string.auto_j_ngay_tra), getString(R.string.auto_j_con_thieu), getString(R.string.auto_j_han_tra_tien)};
+                        String[] headers = {"STT", getString(R.string.customer_name_label_j), getString(R.string.phone_label_j), getString(R.string.customer_created_date), getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note), getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date), getString(R.string.total_paid_amount), getString(R.string.pay_date_label), getString(R.string.remaining_missing), getString(R.string.pay_deadline_j)};
                         class RowData {
                             final String[] values;
                             RowData(String[] v) { values = v; }
@@ -381,7 +381,7 @@ public class ExportFragment extends Fragment {
                         fos.close();
                         pdfDocument.close();
                         if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_xuat_pdf_thanh_cong) + file.getAbsolutePath());
+                        ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_success) + file.getAbsolutePath());
                         // Mở file PDF
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
@@ -390,23 +390,23 @@ public class ExportFragment extends Fragment {
                         try {
                             startActivity(intent);
                         } catch (android.content.ActivityNotFoundException e) {
-                            ToastUtils.showLong(requireContext(), getString(R.string.auto_j_khong_tim_thay_ung_dung_de_mo_1));
+                            ToastUtils.showLong(requireContext(), getString(R.string.no_app_for_pdf));
                         }
                     } catch (Exception e) {
                         if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_loi_xuat_pdf) + e.getMessage());
+                        ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + e.getMessage());
                     }
                 }, err -> {
                     if (progressDialog.isShowing()) progressDialog.dismiss();
-                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_payments) + err);
+                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_payments_error) + err);
                 });
             }, err -> {
                 if (progressDialog.isShowing()) progressDialog.dismiss();
-                ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_debts) + err);
+                ToastUtils.showShort(requireContext(), getString(R.string.fetch_debts_error) + err);
             });
         }, err -> {
             if (progressDialog.isShowing()) progressDialog.dismiss();
-            ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_customers) + err);
+            ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error_j) + err);
         });
     }
 
@@ -419,7 +419,7 @@ public class ExportFragment extends Fragment {
         layout.setPadding(pad, pad, pad, pad);
         ProgressBar progressBar = new ProgressBar(requireContext());
         TextView textView = new TextView(requireContext());
-        textView.setText(getString(R.string.auto_j_dang_xuat_file_vui_long_cho));
+        textView.setText(getString(R.string.exporting_file_please_wait));
         textView.setTextSize(16);
         textView.setPadding(pad, 0, 0, 0);
         layout.addView(progressBar);
@@ -431,7 +431,7 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportQR() {
-        ToastUtils.showShort(requireContext(), getString(R.string.auto_j_tinh_nang_sap_ra_mat));
+        ToastUtils.showShort(requireContext(), getString(R.string.feature_coming_soon));
     }
 
     private String formatDate(Long timestamp) {

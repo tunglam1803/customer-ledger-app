@@ -38,7 +38,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_con_han"
+                    android:text="@string/status_valid"
                     android:textSize="12sp"
                     android:textColor="?attr/colorOnSurface"/>
             </LinearLayout>
@@ -68,7 +68,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_sap_het_han"
+                    android:text="@string/status_expiring_soon_label"
                     android:textSize="12sp"
                     android:textColor="?attr/colorOnSurface"/>
             </LinearLayout>
@@ -98,7 +98,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_het_han"
+                    android:text="@string/status_expired_label"
                     android:textSize="12sp"
                     android:textColor="?attr/colorOnSurface"/>
             </LinearLayout>
@@ -119,7 +119,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:hint="@string/auto_tim_theo_ten_kh_san_pham_sdt"
+            android:hint="@string/search_hint"
             android:drawableStart="@android:drawable/ic_menu_search"
             android:drawablePadding="8dp"
             android:paddingStart="12dp"
@@ -148,7 +148,7 @@
         android:id="@+id/tvWarrantyEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/auto_chua_co_phieu_bao_hanh_nao"
+        android:text="@string/no_warranties_yet"
         android:textSize="15sp"
         android:textColor="?attr/colorOnSurface"
         android:gravity="center"

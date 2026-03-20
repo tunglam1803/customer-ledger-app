@@ -103,7 +103,7 @@ public class HomeFragment extends Fragment {
                                         },
                                         error -> {
                                             if (getContext() != null) {
-                                                ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_xoa) + error);
+                                                ToastUtils.showShort(getContext(), getString(R.string.delete_error_prefix) + error);
                                             }
                                         }
                                 );
@@ -154,14 +154,14 @@ public class HomeFragment extends Fragment {
                         }
                     } else {
                         if (getContext() != null) {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_tai) + customers.size() + getString(R.string.auto_j_khach_hang_2));
+                            ToastUtils.showShort(getContext(), getString(R.string.load_prefix) + customers.size() + getString(R.string.customers_suffix));
                         }
                     }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 },
                 error -> {
                     if (getContext() != null) {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error);
+                        ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error);
                     }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
                 }

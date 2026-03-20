@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_tao_phieu_bao_hanh"
+            android:text="@string/create_warranty_receipt"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="?attr/colorOnBackground"
@@ -23,7 +23,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_khach_hang"
+            android:text="@string/customer_req"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -35,7 +35,7 @@
             android:layout_marginBottom="15dp"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:hint="@string/auto_chon_khach_hang"
+            android:hint="@string/choose_customer_ellipsis"
             android:focusable="false"
             android:clickable="true"
             android:cursorVisible="false"
@@ -48,7 +48,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_ten_san_pham"
+            android:text="@string/product_name_req"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -64,13 +64,13 @@
             android:background="@drawable/edit_text_background"
             android:textColor="?attr/colorOnBackground"
             android:textColorHint="?attr/colorOnSurface"
-            android:hint="@string/auto_nhap_ten_san_pham" />
+            android:hint="@string/enter_product_name_hint" />
 
         <!-- Mô tả / Ghi chú -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_mo_ta_ghi_chu"
+            android:text="@string/description_note"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -89,13 +89,13 @@
             android:background="@drawable/edit_text_background"
             android:textColor="?attr/colorOnBackground"
             android:textColorHint="?attr/colorOnSurface"
-            android:hint="@string/auto_nhap_mo_ta" />
+            android:hint="@string/enter_description" />
 
         <!-- Ngày bắt đầu -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_ngay_bat_dau_bao_hanh"
+            android:text="@string/warranty_start_date_req"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -103,7 +103,7 @@
             android:id="@+id/etGlobalWarrantyStartDate"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_dd_mm_yyyy"
+            android:hint="@string/date_format"
             android:focusable="false"
             android:clickable="true"
             android:cursorVisible="false"
@@ -120,7 +120,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_ngay_het_han_bao_hanh"
+            android:text="@string/warranty_end_date_req"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -128,7 +128,7 @@
             android:id="@+id/etGlobalWarrantyEndDate"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_dd_mm_yyyy"
+            android:hint="@string/date_format"
             android:focusable="false"
             android:clickable="true"
             android:cursorVisible="false"
@@ -145,7 +145,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_hinh_anh_dinh_kem"
+            android:text="@string/attached_image"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -163,7 +163,7 @@
             android:id="@+id/btnGlobalPickWarrantyImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_chon_anh_tai_len"
+            android:text="@string/choose_upload_image"
             android:layout_marginBottom="15dp"
             android:backgroundTint="?attr/colorPrimary"
             android:textColor="#fff" />
@@ -179,7 +179,7 @@
                 android:id="@+id/btnGlobalCancelWarranty"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/auto_huy"
+                android:text="@string/cancel_action"
                 android:textColor="#fff"
                 android:background="@drawable/btn_cancel" />
 
@@ -188,7 +188,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="@string/auto_them"
+                android:text="@string/add_action"
                 android:textColor="#fff"
                 android:background="@drawable/btn_primary" />
         </LinearLayout>

@@ -51,7 +51,7 @@ public class PaymentDialogFragment extends DialogFragment {
         View view1 = getLayoutInflater().inflate(R.layout.dialog_payment, null);
         EditText etAmount = view1.findViewById(R.id.etPaymentAmount);
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
-        etAmount.setHint(getString(R.string.auto_j_nhap_so_tien_thanh_toan));
+        etAmount.setHint(getString(R.string.enter_payment_amount_j));
         if (debt != null) {
             etAmount.setText(String.format(java.util.Locale.getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
         } else {

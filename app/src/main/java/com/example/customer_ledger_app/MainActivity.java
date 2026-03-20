@@ -68,10 +68,10 @@ public class MainActivity extends AppCompatActivity {
 
         btnLogout.setOnClickListener(v -> {
             new AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.auto_j_dang_xuat))
-                    .setMessage(getString(R.string.auto_j_ban_co_chac_chan_muon_dang_xua))
-                    .setPositiveButton(getString(R.string.auto_j_dang_xuat), (dialog, which) -> logout())
-                    .setNegativeButton(getString(R.string.auto_j_huy), null)
+                    .setTitle(getString(R.string.log_out_action))
+                    .setMessage(getString(R.string.confirm_logout))
+                    .setPositiveButton(getString(R.string.log_out_action), (dialog, which) -> logout())
+                    .setNegativeButton(getString(R.string.cancel_action_j), null)
                     .show();
         });
 
@@ -89,19 +89,19 @@ public class MainActivity extends AppCompatActivity {
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             switch (position) {
                 case 0:
-                    tab.setText(getString(R.string.auto_j_trang_chu));
+                    tab.setText(getString(R.string.tab_home));
                     break;
                 case 1:
-                    tab.setText(getString(R.string.auto_j_khach_hang));
+                    tab.setText(getString(R.string.tab_customers));
                     break;
                 case 2:
-                    tab.setText(getString(R.string.auto_j_nhac_nho));
+                    tab.setText(getString(R.string.tab_reminders));
                     break;
                 case 3:
-                    tab.setText(getString(R.string.auto_j_bao_hanh));
+                    tab.setText(getString(R.string.tab_warranties));
                     break;
                 case 4:
-                    tab.setText(getString(R.string.auto_j_xuat_file));
+                    tab.setText(getString(R.string.tab_export));
                     break;
             }
         }).attach();
@@ -111,7 +111,7 @@ public class MainActivity extends AppCompatActivity {
     // fab.setOnClickListener(v -> {
     // AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
     // dialog.setOnCustomerAddedListener(() -> {
-    // Toast.makeText(MainActivity.this, getString(R.string.auto_j_dang_tai_lai_du_lieu),
+    // Toast.makeText(MainActivity.this, getString(R.string.reloading_data),
     // Toast.LENGTH_SHORT).show();
     // // Refresh các fragment
     // refreshAllFragments();

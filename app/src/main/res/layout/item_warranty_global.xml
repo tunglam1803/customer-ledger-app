@@ -35,7 +35,7 @@
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="?attr/colorOnBackground"
-                    android:text="@string/auto_ten_khach_hang_1"/>
+                    android:text="@string/customer_name_label"/>
 
                 <TextView
                     android:id="@+id/tvWarrantyCustomerPhone"
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="@string/auto_con_han"
+                android:text="@string/status_valid"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -78,7 +78,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/auto_str_1"
+                android:text="@string/emoji_shield"
                 android:textSize="14sp"/>
 
             <TextView
@@ -89,7 +89,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnBackground"
-                android:text="@string/auto_ten_san_pham_1"/>
+                android:text="@string/product_name_label"/>
         </LinearLayout>
 
         <!-- Row 3: Ngày hết hạn -->
@@ -103,7 +103,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/auto_str_2"
+                android:text="@string/emoji_calendar"
                 android:textSize="13sp"/>
 
             <TextView
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="13sp"
                 android:textColor="?attr/colorOnSurface"
-                android:text="@string/auto_01_01_2025_01_01_2026_1"/>
+                android:text="@string/date_range_sample_2"/>
         </LinearLayout>
 
         <!-- Row 4: Ghi chú -->

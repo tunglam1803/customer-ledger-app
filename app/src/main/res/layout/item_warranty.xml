@@ -29,7 +29,7 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnBackground"
-                android:text="@string/auto_ten_san_pham_1" />
+                android:text="@string/product_name_label" />
 
             <TextView
                 android:id="@+id/tvWarrantyStatus"
@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="@string/auto_con_han"
+                android:text="@string/status_valid"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -75,7 +75,7 @@
                 android:layout_marginStart="4dp"
                 android:textColor="?attr/colorOnBackground"
                 android:textSize="13sp"
-                android:text="@string/auto_01_01_2025_01_01_2026" />
+                android:text="@string/date_range_sample" />
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

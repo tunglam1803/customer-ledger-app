@@ -23,7 +23,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/auto_thong_tin_phieu_no"
+                android:text="@string/debt_receipt_info"
                 android:textColor="@color/teal_700"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -44,7 +44,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/auto_tong_no_1"
+                        android:text="@string/total_debt_caps"
                         android:textColor="@color/teal_700"
                         android:textSize="11sp" />
 
@@ -53,7 +53,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/auto_0_vnd"
+                        android:text="@string/zero_vnd"
                         android:textColor="?attr/colorOnBackground"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -68,7 +68,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/auto_da_tra"
+                        android:text="@string/total_paid_caps"
                         android:textColor="@color/teal_700"
                         android:textSize="11sp" />
 
@@ -77,7 +77,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/auto_0_vnd"
+                        android:text="@string/zero_vnd"
                         android:textColor="?attr/colorOnBackground"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -92,7 +92,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/auto_con_no_2"
+                        android:text="@string/remaining_debt_caps"
                         android:textColor="@color/teal_700"
                         android:textSize="11sp" />
 
@@ -101,7 +101,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="@string/auto_0_vnd"
+                        android:text="@string/zero_vnd"
                         android:textColor="?attr/colorError"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -179,7 +179,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/auto_huy"
+            android:text="@string/cancel_action"
             android:textColor="@color/teal_700" />
 
         <Button
@@ -188,7 +188,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:backgroundTint="?attr/colorPrimary"
-            android:text="@string/auto_thanh_toan_1"
+            android:text="@string/pay_action_caps"
             android:textColor="?attr/colorOnPrimary" />
     </LinearLayout>
 

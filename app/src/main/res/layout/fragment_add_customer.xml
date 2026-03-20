@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/auto_them_khach_hang_moi"
+        android:text="@string/add_new_customer"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_ten_khach_hang"
+            android:text="@string/customer_name_req"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
             android:id="@+id/etName"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_nhap_ten_khach_hang"
+            android:hint="@string/enter_customer_name"
             android:inputType="text"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_so_dien_thoai"
+            android:text="@string/phone_number_req"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -63,7 +63,7 @@
             android:id="@+id/etPhone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_nhap_so_dien_thoai"
+            android:hint="@string/enter_phone_number"
             android:inputType="phone"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -82,7 +82,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_email_1"
+            android:text="@string/email_req"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -92,7 +92,7 @@
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_nhap_email"
+            android:hint="@string/enter_email"
             android:inputType="textEmailAddress"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -113,7 +113,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/auto_huy"
+            android:text="@string/cancel_action"
             android:textColor="@color/teal_700"
             android:background="@drawable/btn_cancel" />
 
@@ -122,7 +122,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/auto_them_1"
+            android:text="@string/add_action_checked"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>

@@ -37,7 +37,7 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
-            android:text="@string/auto_tat_ca"
+            android:text="@string/all"
             android:textSize="12sp" />
 
         <Button
@@ -46,7 +46,7 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
-            android:text="@string/auto_con_no"
+            android:text="@string/filter_owing"
             android:textSize="12sp" />
 
         <Button
@@ -55,7 +55,7 @@
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
-            android:text="@string/auto_da_tt"
+            android:text="@string/filter_paid"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -87,14 +87,14 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_str"
+            android:text="@string/emoji_confused"
             android:textSize="48sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="@string/auto_khong_co_khach_hang"
+            android:text="@string/no_customers_found"
             android:textColor="@color/teal_700"
             android:textSize="16sp" />
     </LinearLayout>
