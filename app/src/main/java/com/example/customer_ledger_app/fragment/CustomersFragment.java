@@ -129,18 +129,18 @@ public class CustomersFragment extends Fragment {
             },
             customer -> {
                 new AlertDialog.Builder(requireContext())
-                        .setTitle("Xóa khách hàng")
-                        .setMessage("Bạn có chắc chắn muốn xóa khách hàng này?")
-                        .setPositiveButton("Xóa", (dialog, which) -> {
+                        .setTitle(getString(R.string.auto_j_xoa_khach_hang))
+                        .setMessage(getString(R.string.auto_j_ban_co_chac_chan_muon_xoa_khac))
+                        .setPositiveButton(getString(R.string.auto_j_xoa), (dialog, which) -> {
                             firebaseHelper.deleteCustomer(customer.id,
                                     () -> {
-                                        ToastUtils.showShort(requireContext(), "Đã xóa khách hàng");
+                                        ToastUtils.showShort(requireContext(), getString(R.string.customer_deleted));
                                         loadCustomers();
                                     },
-                                    error -> ToastUtils.showShort(requireContext(), "Lỗi xóa: " + error)
+                                    error -> ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_xoa) + error)
                             );
                         })
-                        .setNegativeButton("Hủy", null)
+                        .setNegativeButton(getString(R.string.auto_j_huy), null)
                         .show();
             }
         );
@@ -172,11 +172,10 @@ public class CustomersFragment extends Fragment {
                     loadDebtsAndPayments();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), "Lỗi lấy danh sách khách hàng: " + error);
+                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_danh_sach_khach_hang) + error);
                 }
         );
     }
-    @SuppressLint("DefaultLocale")
     private void showPaymentDetailDialog(Payment payment, Customer customer) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -188,7 +187,7 @@ public class CustomersFragment extends Fragment {
         EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
         EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
 
-        String customerName = "Không rõ";
+        String customerName = getString(R.string.auto_j_khong_ro);
         String customerPhone = "";
         String customerId = payment.getCustomerId();
         if (customerId != null && customerMap.containsKey(customerId)) {
@@ -200,7 +199,7 @@ public class CustomersFragment extends Fragment {
         }
         etCustomerName.setText(customerName);
         etPhone.setText(customerPhone);
-        etPaymentAmount.setText(String.format("%,d", payment.getAmount()));
+        etPaymentAmount.setText(String.format(Locale.getDefault(), "%,d", payment.getAmount()));
         etPaymentDate.setText(formatDate(payment.getPaidDate()));
         etPaymentNote.setText(payment.getNote() != null ? payment.getNote() : "");
 
@@ -221,7 +220,6 @@ public class CustomersFragment extends Fragment {
         Date date = new Date(timestamp * 1000);
         return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(date);
     }
-    @SuppressLint("NotifyDataSetChanged")
     private void loadDebtsAndPayments() {
         totalDebtMap.clear();
         totalPaidMap.clear();
@@ -257,29 +255,29 @@ public class CustomersFragment extends Fragment {
                                     );
                                 }
                                 filterAndDisplayCustomers();
-                                paymentAdapter.notifyDataSetChanged();
+                                paymentAdapter.updateData(new ArrayList<>(payments));
                             },
                             error -> {
                                 payments.clear();
                                 filterAndDisplayCustomers();
-                                paymentAdapter.notifyDataSetChanged();
+                                paymentAdapter.updateData(new ArrayList<>(payments));
                             }
                     );
                 },
                 error -> {
                     payments.clear();
                     filterAndDisplayCustomers();
-                    paymentAdapter.notifyDataSetChanged();
+                    paymentAdapter.updateData(new ArrayList<>(payments));
                 }
         );
     }
-    @SuppressLint("NotifyDataSetChanged")
+
     private void filterAndDisplayCustomers() {
-        String keyword = etSearch.getText() != null ? etSearch.getText().toString().trim().toLowerCase() : "";
+        String keyword = etSearch.getText() != null ? etSearch.getText().toString().trim().toLowerCase(java.util.Locale.getDefault()) : "";
         if (currentFilter.equals("paid")) {
             rvCustomers.setVisibility(View.GONE);
             rvPayments.setVisibility(View.VISIBLE);
-            paymentAdapter.notifyDataSetChanged();
+            paymentAdapter.updateData(new ArrayList<>(payments));
         } else {
             rvCustomers.setVisibility(View.VISIBLE);
             rvPayments.setVisibility(View.GONE);
@@ -294,13 +292,13 @@ public class CustomersFragment extends Fragment {
                 boolean matchFilter = currentFilter.equals("all")
                         || (currentFilter.equals("owing") && owing)
                         || (currentFilter.equals("paid") && paid);
-                boolean matchSearch = customer.getName().toLowerCase().contains(keyword)
-                        || (customer.getPhone() != null && customer.getPhone().toLowerCase().contains(keyword));
+                boolean matchSearch = customer.getName().toLowerCase(java.util.Locale.getDefault()).contains(keyword)
+                        || (customer.getPhone() != null && customer.getPhone().toLowerCase(java.util.Locale.getDefault()).contains(keyword));
                 if (matchFilter && matchSearch) {
                     customers.add(customer);
                 }
             }
-            customerAdapter.notifyDataSetChanged();
+            customerAdapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
         }
     }
 

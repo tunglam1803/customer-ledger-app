@@ -1,6 +1,6 @@
 package com.example.customer_ledger_app.helpers;
 
-import android.annotation.SuppressLint;
+
 import android.util.Log;
 
 import com.example.customer_ledger_app.models.Payment;
@@ -17,8 +17,7 @@ import java.util.Map;
 
 public class FirebaseHelper {
     private static final String TAG = "FirebaseHelper";
-    @SuppressLint("StaticFieldLeak")
-    private static FirebaseFirestore db = FirebaseFirestore.getInstance();
+    private FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final String userId;
 
     public FirebaseHelper(String userId) {

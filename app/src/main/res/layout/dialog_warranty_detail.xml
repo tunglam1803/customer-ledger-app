@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Chi tiết bảo hành"
+        android:text="@string/auto_chi_tiet_bao_hanh"
         android:textSize="18sp"
         android:textStyle="bold"
         android:textColor="?attr/colorOnBackground"
@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="12dp"
         android:paddingVertical="4dp"
-        android:text="Còn hạn"
+        android:text="@string/auto_con_han"
         android:textColor="#FFFFFF"
         android:textSize="12sp"
         android:textStyle="bold"
@@ -32,7 +32,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Tên sản phẩm"
+        android:text="@string/auto_ten_san_pham_1"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -53,7 +53,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Mô tả / Ghi chú"
+        android:text="@string/auto_mo_ta_ghi_chu"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -77,7 +77,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ngày bắt đầu"
+        android:text="@string/auto_ngay_bat_dau"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -101,7 +101,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ngày hết hạn"
+        android:text="@string/auto_ngay_het_han"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -126,7 +126,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Hình ảnh đính kèm"
+            android:text="@string/auto_hinh_anh_dinh_kem"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -144,7 +144,7 @@
             android:id="@+id/btnDetailPickWarrantyImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Chọn ảnh tải lên"
+            android:text="@string/auto_chon_anh_tai_len"
             android:layout_marginBottom="15dp"
             android:backgroundTint="?attr/colorPrimary"
             android:textColor="#fff" />
@@ -160,7 +160,7 @@
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Xóa"
+            android:text="@string/auto_xoa"
             android:textColor="#fff"
             android:background="@drawable/btn_cancel" />
 
@@ -170,7 +170,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="Sửa"
+            android:text="@string/auto_sua"
             android:textColor="#fff"
             android:background="@drawable/btn_primary" />
 
@@ -179,7 +179,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="Đóng"
+            android:text="@string/auto_dong"
             android:textColor="#fff"
             android:background="@drawable/btn_secondary" />
     </LinearLayout>

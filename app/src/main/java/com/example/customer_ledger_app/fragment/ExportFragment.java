@@ -1,6 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
-import android.annotation.SuppressLint;
+
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
@@ -61,7 +61,6 @@ public class ExportFragment extends Fragment {
         return String.format(Locale.getDefault(), "%,d", amount).replace(',', '.');
     }
 
-    @SuppressLint("QueryPermissionsNeeded")
     private void exportExcel() {
         AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
@@ -70,9 +69,9 @@ public class ExportFragment extends Fragment {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
                         Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet("Danh sách khách hàng");
+                        Sheet sheet = workbook.createSheet(getString(R.string.auto_j_danh_sach_khach_hang));
                         Row header = sheet.createRow(0);
-                        String[] headers = {"STT", "Tên Khách hàng", "Số điện thoại", "Ngày tạo KH", "Ngày cập nhật KH", "Ghi chú phiếu nợ", "Tổng nợ", "Ngày tạo phiếu nợ", "Tổng tiền đã trả", "Ngày trả", "Còn thiếu", "Hạn trả tiền"};
+                        String[] headers = {"STT", getString(R.string.auto_j_ten_khach_hang_1), getString(R.string.auto_j_so_dien_thoai), getString(R.string.auto_j_ngay_tao_kh), getString(R.string.auto_j_ngay_cap_nhat_kh), getString(R.string.auto_j_ghi_chu_phieu_no), getString(R.string.auto_j_tong_no_2), getString(R.string.auto_j_ngay_tao_phieu_no), getString(R.string.auto_j_tong_tien_da_tra), getString(R.string.auto_j_ngay_tra), getString(R.string.auto_j_con_thieu), getString(R.string.auto_j_han_tra_tien)};
                         for (int i = 0; i < headers.length; i++) header.createCell(i).setCellValue(headers[i]);
                         int rowIdx = 1;
                         int stt = 1;
@@ -136,35 +135,34 @@ public class ExportFragment extends Fragment {
                         fos.close();
                         workbook.close();
                         if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), "Xuất Excel thành công: " + file.getAbsolutePath());
+                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_xuat_excel_thanh_cong) + file.getAbsolutePath());
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        if (intent.resolveActivity(requireContext().getPackageManager()) != null) {
+                        try {
                             startActivity(intent);
-                        } else {
-                            ToastUtils.showLong(requireContext(), "Không tìm thấy ứng dụng để mở file Excel. Hãy cài đặt ứng dụng đọc Excel như Microsoft Excel hoặc WPS Office.");
+                        } catch (android.content.ActivityNotFoundException e) {
+                            ToastUtils.showLong(requireContext(), getString(R.string.auto_j_khong_tim_thay_ung_dung_de_mo));
                         }
                     } catch (Exception e) {
                         if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), "Lỗi xuất Excel: " + e.getMessage());
+                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_loi_xuat_excel) + e.getMessage());
                     }
                 }, err -> {
                     if (progressDialog.isShowing()) progressDialog.dismiss();
-                    ToastUtils.showShort(requireContext(), "Lỗi lấy payments: " + err);
+                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_payments) + err);
                 });
             }, err -> {
                 if (progressDialog.isShowing()) progressDialog.dismiss();
-                ToastUtils.showShort(requireContext(), "Lỗi lấy debts: " + err);
+                ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_debts) + err);
             });
         }, err -> {
             if (progressDialog.isShowing()) progressDialog.dismiss();
-            ToastUtils.showShort(requireContext(), "Lỗi lấy customers: " + err);
+            ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_customers) + err);
         });
     }
 
-    @SuppressLint("QueryPermissionsNeeded")
     private void exportPDF() {
         AlertDialog progressDialog = showProgressDialog();
         FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
@@ -172,7 +170,7 @@ public class ExportFragment extends Fragment {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
-                        String[] headers = {"STT", "Tên Khách hàng", "Số điện thoại", "Ngày tạo KH", "Ngày cập nhật KH", "Ghi chú phiếu nợ", "Tổng nợ", "Ngày tạo phiếu nợ", "Tổng tiền đã trả", "Ngày trả", "Còn thiếu", "Hạn trả tiền"};
+                        String[] headers = {"STT", getString(R.string.auto_j_ten_khach_hang_1), getString(R.string.auto_j_so_dien_thoai), getString(R.string.auto_j_ngay_tao_kh), getString(R.string.auto_j_ngay_cap_nhat_kh), getString(R.string.auto_j_ghi_chu_phieu_no), getString(R.string.auto_j_tong_no_2), getString(R.string.auto_j_ngay_tao_phieu_no), getString(R.string.auto_j_tong_tien_da_tra), getString(R.string.auto_j_ngay_tra), getString(R.string.auto_j_con_thieu), getString(R.string.auto_j_han_tra_tien)};
                         class RowData {
                             final String[] values;
                             RowData(String[] v) { values = v; }
@@ -383,36 +381,35 @@ public class ExportFragment extends Fragment {
                         fos.close();
                         pdfDocument.close();
                         if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), "Xuất PDF thành công: " + file.getAbsolutePath());
+                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_xuat_pdf_thanh_cong) + file.getAbsolutePath());
                         // Mở file PDF
                         Intent intent = new Intent(Intent.ACTION_VIEW);
                         Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/pdf");
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        if (intent.resolveActivity(requireContext().getPackageManager()) != null) {
+                        try {
                             startActivity(intent);
-                        } else {
-                            ToastUtils.showLong(requireContext(), "Không tìm thấy ứng dụng để mở file PDF. Hãy cài đặt ứng dụng đọc PDF như Adobe Acrobat Reader.");
+                        } catch (android.content.ActivityNotFoundException e) {
+                            ToastUtils.showLong(requireContext(), getString(R.string.auto_j_khong_tim_thay_ung_dung_de_mo_1));
                         }
                     } catch (Exception e) {
                         if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), "Lỗi xuất PDF: " + e.getMessage());
+                        ToastUtils.showLong(requireContext(), getString(R.string.auto_j_loi_xuat_pdf) + e.getMessage());
                     }
                 }, err -> {
                     if (progressDialog.isShowing()) progressDialog.dismiss();
-                    ToastUtils.showShort(requireContext(), "Lỗi lấy payments: " + err);
+                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_payments) + err);
                 });
             }, err -> {
                 if (progressDialog.isShowing()) progressDialog.dismiss();
-                ToastUtils.showShort(requireContext(), "Lỗi lấy debts: " + err);
+                ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_debts) + err);
             });
         }, err -> {
             if (progressDialog.isShowing()) progressDialog.dismiss();
-            ToastUtils.showShort(requireContext(), "Lỗi lấy customers: " + err);
+            ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_customers) + err);
         });
     }
 
-    @SuppressLint("SetTextI18n")
     private AlertDialog showProgressDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setCancelable(false);
@@ -422,7 +419,7 @@ public class ExportFragment extends Fragment {
         layout.setPadding(pad, pad, pad, pad);
         ProgressBar progressBar = new ProgressBar(requireContext());
         TextView textView = new TextView(requireContext());
-        textView.setText("Đang xuất file, vui lòng chờ...");
+        textView.setText(getString(R.string.auto_j_dang_xuat_file_vui_long_cho));
         textView.setTextSize(16);
         textView.setPadding(pad, 0, 0, 0);
         layout.addView(progressBar);
@@ -434,7 +431,7 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportQR() {
-        ToastUtils.showShort(requireContext(), "Tính năng sắp ra mắt");
+        ToastUtils.showShort(requireContext(), getString(R.string.auto_j_tinh_nang_sap_ra_mat));
     }
 
     private String formatDate(Long timestamp) {

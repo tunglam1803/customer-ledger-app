@@ -23,7 +23,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Thông Tin Phiếu Nợ"
+                android:text="@string/auto_thong_tin_phieu_no"
                 android:textColor="@color/teal_700"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -44,7 +44,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tổng Nợ"
+                        android:text="@string/auto_tong_no_1"
                         android:textColor="@color/teal_700"
                         android:textSize="11sp" />
 
@@ -53,7 +53,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="0 VNĐ"
+                        android:text="@string/auto_0_vnd"
                         android:textColor="?attr/colorOnBackground"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -68,7 +68,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã Trả"
+                        android:text="@string/auto_da_tra"
                         android:textColor="@color/teal_700"
                         android:textSize="11sp" />
 
@@ -77,7 +77,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="0 VNĐ"
+                        android:text="@string/auto_0_vnd"
                         android:textColor="?attr/colorOnBackground"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -92,7 +92,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Còn Nợ"
+                        android:text="@string/auto_con_no_2"
                         android:textColor="@color/teal_700"
                         android:textSize="11sp" />
 
@@ -101,7 +101,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="0 VNĐ"
+                        android:text="@string/auto_0_vnd"
                         android:textColor="?attr/colorError"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -179,7 +179,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Hủy"
+            android:text="@string/auto_huy"
             android:textColor="@color/teal_700" />
 
         <Button
@@ -188,7 +188,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:backgroundTint="?attr/colorPrimary"
-            android:text="Thanh Toán"
+            android:text="@string/auto_thanh_toan_1"
             android:textColor="?attr/colorOnPrimary" />
     </LinearLayout>
 

@@ -34,7 +34,7 @@ public class WarrantyNotificationHelper {
                     CHANNEL_ID,
                     CHANNEL_NAME,
                     NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setDescription("Thông báo khi bảo hành sắp hết hạn hoặc đã hết hạn");
+            channel.setDescription(context.getString(R.string.auto_j_thong_bao_khi_bao_hanh_sap_het));
             NotificationManager manager = context.getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
@@ -73,7 +73,7 @@ public class WarrantyNotificationHelper {
 
                         String productName = warranty.getProduct_name() != null
                                 ? warranty.getProduct_name()
-                                : "Sản phẩm không tên";
+                                : context.getString(R.string.auto_j_san_pham_khong_ten);
                         String endDateStr = sdf.format(new Date(endDate * 1000L));
 
                         String title = null;
@@ -81,13 +81,13 @@ public class WarrantyNotificationHelper {
 
                         if (diff < 0) {
                             // Đã hết hạn
-                            title = "⚠ Bảo hành đã hết hạn";
-                            message = productName + " đã hết hạn bảo hành vào " + endDateStr;
+                            title = context.getString(R.string.auto_j_bao_hanh_da_het_han);
+                            message = productName + context.getString(R.string.auto_j_da_het_han_bao_hanh_vao) + endDateStr;
                         } else if (diff <= EXPIRY_THRESHOLD_SECONDS) {
                             // Sắp hết hạn
                             long daysLeft = diff / 86400;
-                            title = "🔔 Bảo hành sắp hết hạn";
-                            message = productName + " còn " + daysLeft + " ngày bảo hành (hết hạn: " + endDateStr + ")";
+                            title = context.getString(R.string.auto_j_bao_hanh_sap_het_han);
+                            message = productName + context.getString(R.string.auto_j_con_1) + daysLeft + context.getString(R.string.auto_j_ngay_bao_hanh_het_han) + endDateStr + ")";
                         }
 
                         if (title != null) {

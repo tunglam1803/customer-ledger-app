@@ -29,7 +29,7 @@
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnBackground"
-                android:text="Tên sản phẩm" />
+                android:text="@string/auto_ten_san_pham_1" />
 
             <TextView
                 android:id="@+id/tvWarrantyStatus"
@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="Còn hạn"
+                android:text="@string/auto_con_han"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -75,7 +75,7 @@
                 android:layout_marginStart="4dp"
                 android:textColor="?attr/colorOnBackground"
                 android:textSize="13sp"
-                android:text="01/01/2025  →  01/01/2026" />
+                android:text="@string/auto_01_01_2025_01_01_2026" />
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

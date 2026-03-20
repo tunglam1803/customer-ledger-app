@@ -1,6 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
-import android.annotation.SuppressLint;
+
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.ContentResolver;
@@ -74,11 +74,7 @@ public class WarrantiesFragment extends Fragment {
     private ImageButton btnSortWarranty;
 
     private int sortMode = 0;
-    private static final String[] SORT_OPTIONS = {
-            "Mới nhất",
-            "Cũ nhất",
-            "Sắp hết hạn"
-    };
+    private String[] SORT_OPTIONS;
 
     private FirebaseHelper firebaseHelper;
     private final Map<String, String> customerNameMap = new HashMap<>();
@@ -106,6 +102,11 @@ public class WarrantiesFragment extends Fragment {
                 });
 
         View view = inflater.inflate(R.layout.fragment_warranties, container, false);
+        SORT_OPTIONS = new String[]{
+                getString(R.string.auto_j_moi_nhat),
+                getString(R.string.auto_j_cu_nhat),
+                getString(R.string.auto_j_sap_het_han_1)
+        };
 
         rvAllWarranties = view.findViewById(R.id.rvAllWarranties);
         tvEmpty = view.findViewById(R.id.tvWarrantyEmpty);
@@ -143,7 +144,7 @@ public class WarrantiesFragment extends Fragment {
 
         fabAddWarranty.setOnClickListener(v -> {
             if (customerList.isEmpty()) {
-                ToastUtils.showShort(getContext(), "Đang tải danh sách khách hàng...");
+                ToastUtils.showShort(getContext(), getString(R.string.loading_customers));
             } else {
                 showCreateWarrantyDialog();
             }
@@ -151,13 +152,13 @@ public class WarrantiesFragment extends Fragment {
 
         btnSortWarranty.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
-                    .setTitle("Sắp xếp theo")
+                    .setTitle(getString(R.string.auto_j_sap_xep_theo))
                     .setSingleChoiceItems(SORT_OPTIONS, sortMode, (dialog, which) -> {
                         sortMode = which;
                         dialog.dismiss();
                         applySort();
                     })
-                    .setNegativeButton("Hủy", null)
+                    .setNegativeButton(getString(R.string.cancel), null)
                     .show();
         });
 
@@ -171,7 +172,6 @@ public class WarrantiesFragment extends Fragment {
         loadAllWarranties();
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private void loadAllWarranties() {
         firebaseHelper.getCustomers(customersSnapshot -> {
             customerNameMap.clear();
@@ -221,7 +221,6 @@ public class WarrantiesFragment extends Fragment {
         applySort();
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private void applySort() {
         List<Warranty> list = cachedList;
         switch (sortMode) {
@@ -312,7 +311,6 @@ public class WarrantiesFragment extends Fragment {
         void onFailure(String error);
     }
 
-    @SuppressLint("SimpleDateFormat")
     private void showCreateWarrantyDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -335,20 +333,20 @@ public class WarrantiesFragment extends Fragment {
         List<String> customerDisplayNames = new ArrayList<>();
         for (Customer c : customerList) {
             String phone = c.getPhone() != null && !c.getPhone().isEmpty() ? " (" + c.getPhone() + ")" : "";
-            customerDisplayNames.add((c.getName() != null ? c.getName() : "Không tên") + phone);
+            customerDisplayNames.add((c.getName() != null ? c.getName() : getString(R.string.auto_j_khong_ten)) + phone);
         }
         final int[] selectedIndex = { -1 };
 
         etSelectCustomer.setOnClickListener(v -> {
             String[] items = customerDisplayNames.toArray(new String[0]);
             new AlertDialog.Builder(requireContext())
-                    .setTitle("Chọn khách hàng")
+                    .setTitle(getString(R.string.auto_j_chon_khach_hang))
                     .setSingleChoiceItems(items, selectedIndex[0], (d, which) -> {
                         selectedIndex[0] = which;
                         etSelectCustomer.setText(items[which]);
                         d.dismiss();
                     })
-                    .setNegativeButton("Hủy", null)
+                    .setNegativeButton(getString(R.string.cancel), null)
                     .show();
         });
 
@@ -396,7 +394,7 @@ public class WarrantiesFragment extends Fragment {
                     imgPreview.setVisibility(View.VISIBLE);
                     imgPreview.setImageURI(selectedImageUri[0]);
                 }
-                btnPickImage.setText("Đang upload ảnh...");
+                btnPickImage.setText(getString(R.string.auto_j_dang_upload_anh));
                 btnPickImage.setEnabled(false);
                 btnSave.setEnabled(false);
 
@@ -405,8 +403,8 @@ public class WarrantiesFragment extends Fragment {
                     public void onSuccess(String url) {
                         requireActivity().runOnUiThread(() -> {
                             uploadedImageUrl[0] = url;
-                            ToastUtils.showShort(getContext(), "Upload thành công!");
-                            btnPickImage.setText("Đổi ảnh khác");
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_success));
+                            btnPickImage.setText(getString(R.string.auto_j_doi_anh_khac));
                             btnPickImage.setEnabled(true);
                             btnSave.setEnabled(true);
                         });
@@ -415,8 +413,8 @@ public class WarrantiesFragment extends Fragment {
                     @Override
                     public void onFailure(String error) {
                         requireActivity().runOnUiThread(() -> {
-                            ToastUtils.showShort(getContext(), "Upload thất bại: " + error);
-                            btnPickImage.setText("Chọn lại ảnh tải lên");
+                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai_1) + error);
+                            btnPickImage.setText(getString(R.string.auto_j_chon_lai_anh_tai_len));
                             btnPickImage.setEnabled(true);
                             btnSave.setEnabled(true); // Allow saving without image if it fails
                             imgPreview.setVisibility(View.GONE);
@@ -434,14 +432,14 @@ public class WarrantiesFragment extends Fragment {
 
         btnSave.setOnClickListener(v -> {
             if (selectedIndex[0] < 0 || selectedIndex[0] >= customerIds.size()) {
-                ToastUtils.showShort(getContext(), "Vui lòng chọn khách hàng");
+                ToastUtils.showShort(getContext(), getString(R.string.please_select_customer));
                 return;
             }
             String selectedCustomerId = customerIds.get(selectedIndex[0]);
 
             String productName = etProductName.getText().toString().trim();
             if (productName.isEmpty()) {
-                etProductName.setError("Vui lòng nhập tên sản phẩm");
+                etProductName.setError(getString(R.string.enter_product_name));
                 return;
             }
 
@@ -456,21 +454,20 @@ public class WarrantiesFragment extends Fragment {
             }
 
             btnSave.setEnabled(false);
-            btnSave.setText("Đang lưu...");
+            btnSave.setText(getString(R.string.auto_j_dang_luu_1));
 
             firebaseHelper.addWarranty(warranty,
                     () -> {
-                        ToastUtils.showShort(getContext(), "Đã tạo phiếu bảo hành");
+                        ToastUtils.showShort(getContext(), getString(R.string.warranty_created));
                         loadAllWarranties();
                         dialog.dismiss();
                     },
-                    error -> ToastUtils.showShort(getContext(), "Lỗi: " + error));
+                    error -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error));
         });
 
         dialog.show();
     }
 
-    @SuppressLint("SimpleDateFormat")
     private void showEditWarrantyDialog(Warranty warranty) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -490,7 +487,7 @@ public class WarrantiesFragment extends Fragment {
         final String[] uploadedImageUrl = { warranty.getImageUrl() };
         final Uri[] selectedImageUri = { null };
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
         etProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
         etDesc.setText(warranty.getDescription() != null ? warranty.getDescription() : "");
         etStartDate.setText(
@@ -501,13 +498,13 @@ public class WarrantiesFragment extends Fragment {
         long now = System.currentTimeMillis() / 1000L;
         long diff = warranty.getEnd_date() - now;
         if (diff < 0) {
-            tvStatus.setText("Hết hạn");
+            tvStatus.setText(getString(R.string.auto_j_het_han));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#F44336"));
         } else if (diff <= 7 * 24 * 3600) {
-            tvStatus.setText("Sắp hết hạn (" + (diff / 86400) + " ngày)");
+            tvStatus.setText(getString(R.string.auto_j_sap_het_han) + (diff / 86400) + getString(R.string.auto_j_ngay));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#FF9800"));
         } else {
-            tvStatus.setText("Còn hạn");
+            tvStatus.setText(getString(R.string.auto_j_con_han));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#4CAF50"));
         }
 
@@ -543,7 +540,7 @@ public class WarrantiesFragment extends Fragment {
                 etStartDate.setEnabled(true);
                 etEndDate.setEnabled(true);
                 btnPickImage.setVisibility(View.VISIBLE);
-                btnEdit.setText("Lưu");
+                btnEdit.setText(getString(R.string.save));
 
                 btnPickImage.setOnClickListener(pv -> {
                     Intent intent = new Intent(Intent.ACTION_PICK);
@@ -560,7 +557,7 @@ public class WarrantiesFragment extends Fragment {
                             imgPreview.setImageURI(selectedImageUri[0]);
                             imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
                         }
-                        btnPickImage.setText("Đang upload ảnh...");
+                        btnPickImage.setText(getString(R.string.auto_j_dang_upload_anh));
                         btnPickImage.setEnabled(false);
                         btnEdit.setEnabled(false);
 
@@ -569,8 +566,8 @@ public class WarrantiesFragment extends Fragment {
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     uploadedImageUrl[0] = url;
-                                    ToastUtils.showShort(getContext(), "Upload thành công!");
-                                    btnPickImage.setText("Đổi ảnh khác");
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_success));
+                                    btnPickImage.setText(getString(R.string.auto_j_doi_anh_khac));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
                                 });
@@ -579,8 +576,8 @@ public class WarrantiesFragment extends Fragment {
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
-                                    ToastUtils.showShort(getContext(), "Upload thất bại: " + error);
-                                    btnPickImage.setText("Chọn lại ảnh tải lên");
+                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai_1) + error);
+                                    btnPickImage.setText(getString(R.string.auto_j_chon_lai_anh_tai_len));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
 
@@ -624,7 +621,7 @@ public class WarrantiesFragment extends Fragment {
             } else {
                 String productName = etProductName.getText().toString().trim();
                 if (productName.isEmpty()) {
-                    etProductName.setError("Vui lòng nhập tên sản phẩm");
+                    etProductName.setError(getString(R.string.enter_product_name));
                     return;
                 }
                 warranty.setProduct_name(productName);
@@ -642,13 +639,13 @@ public class WarrantiesFragment extends Fragment {
                 updates.put("status", endSeconds[0] > (System.currentTimeMillis() / 1000L) ? "active" : "expired");
 
                 btnEdit.setEnabled(false);
-                btnEdit.setText("Đang lưu...");
+                btnEdit.setText(getString(R.string.auto_j_dang_luu_1));
 
                 firebaseHelper.updateWarranty(warranty.getId(), updates,
                         () -> {
-                            ToastUtils.showShort(getContext(), "Đã cập nhật bảo hành");
+                            ToastUtils.showShort(getContext(), getString(R.string.warranty_updated));
                             btnEdit.setEnabled(true);
-                            btnEdit.setText("Sửa");
+                            btnEdit.setText(getString(R.string.edit));
                             etProductName.setEnabled(false);
                             etDesc.setEnabled(false);
                             etStartDate.setEnabled(false);
@@ -657,27 +654,27 @@ public class WarrantiesFragment extends Fragment {
                             loadAllWarranties();
                         },
                         error -> {
-                            ToastUtils.showShort(getContext(), "Lỗi: " + error);
+                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error);
                             btnEdit.setEnabled(true);
-                            btnEdit.setText("Sửa");
+                            btnEdit.setText(getString(R.string.edit));
                         });
             }
         });
 
         btnDelete.setOnClickListener(v -> {
             new android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Xóa bảo hành")
-                    .setMessage("Bạn có chắc chắn muốn xóa bảo hành này?")
-                    .setPositiveButton("Xóa", (d, which) -> {
+                    .setTitle(getString(R.string.auto_j_xoa_bao_hanh))
+                    .setMessage(getString(R.string.del_confirm_warranty))
+                    .setPositiveButton(getString(R.string.delete), (d, which) -> {
                         firebaseHelper.deleteWarranty(warranty.getId(),
                                 () -> {
-                                    ToastUtils.showShort(getContext(), "Đã xóa bảo hành");
+                                    ToastUtils.showShort(getContext(), getString(R.string.warranty_deleted));
                                     loadAllWarranties();
                                     dialog.dismiss();
                                 },
-                                error -> ToastUtils.showShort(getContext(), "Lỗi: " + error));
+                                error -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error));
                     })
-                    .setNegativeButton("Hủy", null)
+                    .setNegativeButton(getString(R.string.cancel), null)
                     .show();
         });
 
@@ -763,15 +760,14 @@ public class WarrantiesFragment extends Fragment {
                 }
 
                 ToastUtils.showShort(getContext(),
-                        "Đã lưu ảnh vào Thư viện");
+                        getString(R.string.auto_j_da_luu_anh_vao_thu_vien));
             } catch (Exception e) {
                 ToastUtils.showShort(getContext(),
-                        "Lưu ảnh thất bại");
+                        getString(R.string.auto_j_luu_anh_that_bai));
             }
         });
     }
 
-    @SuppressLint("SetTextI18n")
     private void updateStats() {
         tvActiveCount.setText(String.valueOf(adapter.countActive()));
         tvExpiringSoonCount.setText(String.valueOf(adapter.countExpiringSoon()));

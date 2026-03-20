@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app;
 
+import com.example.customer_ledger_app.R;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -67,10 +68,10 @@ public class MainActivity extends AppCompatActivity {
 
         btnLogout.setOnClickListener(v -> {
             new AlertDialog.Builder(this)
-                    .setTitle("Đăng xuất")
-                    .setMessage("Bạn có chắc chắn muốn đăng xuất?")
-                    .setPositiveButton("Đăng xuất", (dialog, which) -> logout())
-                    .setNegativeButton("Hủy", null)
+                    .setTitle(getString(R.string.auto_j_dang_xuat))
+                    .setMessage(getString(R.string.auto_j_ban_co_chac_chan_muon_dang_xua))
+                    .setPositiveButton(getString(R.string.auto_j_dang_xuat), (dialog, which) -> logout())
+                    .setNegativeButton(getString(R.string.auto_j_huy), null)
                     .show();
         });
 
@@ -88,19 +89,19 @@ public class MainActivity extends AppCompatActivity {
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             switch (position) {
                 case 0:
-                    tab.setText("🏠 Trang Chủ");
+                    tab.setText(getString(R.string.auto_j_trang_chu));
                     break;
                 case 1:
-                    tab.setText("👥 Khách Hàng");
+                    tab.setText(getString(R.string.auto_j_khach_hang));
                     break;
                 case 2:
-                    tab.setText("🔔 Nhắc Nhở");
+                    tab.setText(getString(R.string.auto_j_nhac_nho));
                     break;
                 case 3:
-                    tab.setText("🛡️ Bảo Hành");
+                    tab.setText(getString(R.string.auto_j_bao_hanh));
                     break;
                 case 4:
-                    tab.setText("📤 Xuất file");
+                    tab.setText(getString(R.string.auto_j_xuat_file));
                     break;
             }
         }).attach();
@@ -110,7 +111,7 @@ public class MainActivity extends AppCompatActivity {
     // fab.setOnClickListener(v -> {
     // AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
     // dialog.setOnCustomerAddedListener(() -> {
-    // Toast.makeText(MainActivity.this, "Đang tải lại dữ liệu...",
+    // Toast.makeText(MainActivity.this, getString(R.string.auto_j_dang_tai_lai_du_lieu),
     // Toast.LENGTH_SHORT).show();
     // // Refresh các fragment
     // refreshAllFragments();
@@ -133,12 +134,4 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-    // @SuppressLint("NotifyDataSetChanged")
-    // private void refreshAllFragments() {
-    // // Force reload ViewPager
-    // MainPagerAdapter adapter = (MainPagerAdapter) viewPager.getAdapter();
-    // if (adapter != null) {
-    // adapter.notifyDataSetChanged();
-    // }
-    // }
 }

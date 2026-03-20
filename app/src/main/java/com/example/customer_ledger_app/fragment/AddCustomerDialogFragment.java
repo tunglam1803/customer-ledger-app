@@ -1,6 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
-import android.annotation.SuppressLint;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
@@ -54,7 +54,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
         this.listener = listener;
     }
 
-    @SuppressLint("SetTextI18n")
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -79,23 +78,23 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         selectedAvatarUri = result.getData().getData();
                         imgAvatar.setImageURI(selectedAvatarUri);
                         btnPickAvatar.setEnabled(false);
-                        btnPickAvatar.setText("Đang upload...");
+                        btnPickAvatar.setText(getString(R.string.auto_j_dang_upload));
                         uploadImageToSupabase(selectedAvatarUri, new OnImageUploadListener() {
                             @Override
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     uploadedAvatarUrl = url;
                                     btnPickAvatar.setEnabled(true);
-                                    btnPickAvatar.setText("Chọn ảnh đại diện");
-                                    ToastUtils.showShort(getContext(), "Upload avatar thành công");
+                                    btnPickAvatar.setText(getString(R.string.auto_j_chon_anh_dai_dien));
+                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_avatar_thanh_cong));
                                 });
                             }
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
                                     btnPickAvatar.setEnabled(true);
-                                    btnPickAvatar.setText("Chọn ảnh đại diện");
-                                    ToastUtils.showShort(getContext(), "Upload avatar thất bại");
+                                    btnPickAvatar.setText(getString(R.string.auto_j_chon_anh_dai_dien));
+                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_avatar_that_bai));
                                 });
                             }
                         });
@@ -134,7 +133,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
         return dialog;
     }
 
-    @SuppressLint("SetTextI18n")
     private void saveCustomer() {
         String name = etName.getText().toString().trim();
         String phone = etPhone.getText().toString().trim();
@@ -142,29 +140,29 @@ public class AddCustomerDialogFragment extends DialogFragment {
         String description = etDescription.getText().toString().trim();
 
         if (name.isEmpty()) {
-            etName.setError("Vui lòng nhập tên");
+            etName.setError(getString(R.string.auto_j_vui_long_nhap_ten));
             return;
         }
         if (phone.isEmpty()) {
-            etPhone.setError("Vui lòng nhập số điện thoại");
+            etPhone.setError(getString(R.string.auto_j_vui_long_nhap_so_dien_thoai));
             return;
         }
         if (!phone.matches("^\\d{10}$")) {
-            etPhone.setError("Số điện thoại phải đủ 10 số");
+            etPhone.setError(getString(R.string.auto_j_so_dien_thoai_phai_du_10_so));
             etPhone.requestFocus();
             return;
         }
         if (address.isEmpty()) {
-            etAddress.setError("Vui lòng nhập địa chỉ");
+            etAddress.setError(getString(R.string.auto_j_vui_long_nhap_dia_chi));
             return;
         }
         if (description.isEmpty()) {
-            etDescription.setError("Vui lòng nhập mô tả");
+            etDescription.setError(getString(R.string.auto_j_vui_long_nhap_mo_ta));
             return;
         }
 
         btnAdd.setEnabled(false);
-        btnAdd.setText("Đang kiểm tra...");
+        btnAdd.setText(getString(R.string.auto_j_dang_kiem_tra));
         // Kiểm tra trùng số điện thoại
         firebaseHelper.getCustomers(querySnapshot -> {
             boolean existed = false;
@@ -178,29 +176,29 @@ public class AddCustomerDialogFragment extends DialogFragment {
                 }
             }
             if (existed) {
-                ToastUtils.showLong(getContext(), "Số điện thoại khách hàng đã được lưu trước đó!");
+                ToastUtils.showLong(getContext(), getString(R.string.auto_j_so_dien_thoai_khach_hang_da_du));
                 btnAdd.setEnabled(true);
-                btnAdd.setText("Thêm");
+                btnAdd.setText(getString(R.string.auto_j_them));
             } else {
-                btnAdd.setText("⏳ Đang lưu...");
+                btnAdd.setText(getString(R.string.auto_j_dang_luu));
                 firebaseHelper.addCustomer(
                         name, phone, address, description, uploadedAvatarUrl,
                         (customerId) -> {
-                            ToastUtils.showShort(getContext(), "Thêm thành công");
+                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_them_thanh_cong));
                             if (listener != null) listener.onCustomerAdded();
                             dismiss();
                         },
                         error -> {
                             ToastUtils.showShort(getContext(), "❌ " + error);
                             btnAdd.setEnabled(true);
-                            btnAdd.setText("Thêm");
+                            btnAdd.setText(getString(R.string.auto_j_them));
                         }
                 );
             }
         }, error -> {
             ToastUtils.showShort(getContext(), "❌ " + error);
             btnAdd.setEnabled(true);
-            btnAdd.setText("Thêm");
+            btnAdd.setText(getString(R.string.auto_j_them));
         });
     }
 

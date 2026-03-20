@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Thêm Khách Hàng Mới"
+        android:text="@string/auto_them_khach_hang_moi"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tên Khách Hàng *"
+            android:text="@string/auto_ten_khach_hang"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
             android:id="@+id/etName"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập tên khách hàng"
+            android:hint="@string/auto_nhap_ten_khach_hang"
             android:inputType="text"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Số Điện Thoại *"
+            android:text="@string/auto_so_dien_thoai"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -63,7 +63,7 @@
             android:id="@+id/etPhone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập số điện thoại"
+            android:hint="@string/auto_nhap_so_dien_thoai"
             android:inputType="phone"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -82,7 +82,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Email *"
+            android:text="@string/auto_email_1"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -92,7 +92,7 @@
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập email"
+            android:hint="@string/auto_nhap_email"
             android:inputType="textEmailAddress"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -113,7 +113,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Hủy"
+            android:text="@string/auto_huy"
             android:textColor="@color/teal_700"
             android:background="@drawable/btn_cancel" />
 
@@ -122,7 +122,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="✅ Thêm"
+            android:text="@string/auto_them_1"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>

@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Xuất Dữ Liệu"
+        android:text="@string/auto_xuat_du_lieu"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -41,7 +41,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="📊 Xuất Excel"
+                    android:text="@string/auto_xuat_excel"
                     android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -50,7 +50,7 @@
                     android:id="@+id/btnExportExcel"
                     android:layout_width="80dp"
                     android:layout_height="36dp"
-                    android:text="Xuất"
+                    android:text="@string/auto_xuat"
                     android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/btn_primary"
                     android:textSize="12sp" />
@@ -83,7 +83,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="📄 Xuất PDF"
+                    android:text="@string/auto_xuat_pdf"
                     android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -92,7 +92,7 @@
                     android:id="@+id/btnExportPDF"
                     android:layout_width="80dp"
                     android:layout_height="36dp"
-                    android:text="Xuất"
+                    android:text="@string/auto_xuat"
                     android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/btn_primary"
                     android:textSize="12sp" />
@@ -124,7 +124,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="🎯 QR Code"
+                    android:text="@string/auto_qr_code"
                     android:textColor="?attr/colorOnBackground"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -133,7 +133,7 @@
                     android:id="@+id/btnExportQR"
                     android:layout_width="80dp"
                     android:layout_height="36dp"
-                    android:text="Tạo"
+                    android:text="@string/auto_tao"
                     android:textColor="?attr/colorOnPrimary"
                     android:background="@drawable/btn_primary"
                     android:textSize="12sp" />

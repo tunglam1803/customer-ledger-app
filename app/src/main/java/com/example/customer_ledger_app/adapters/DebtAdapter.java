@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
@@ -25,8 +26,30 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     }
 
     public DebtAdapter(List<Debt> debts, OnDebtClickListener listener) {
-        this.debts = debts;
+        this.debts = new java.util.ArrayList<>(debts != null ? debts : new java.util.ArrayList<>());
         this.listener = listener;
+    }
+
+    public void updateData(List<Debt> newDebts) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() { return debts.size(); }
+            @Override
+            public int getNewListSize() { return newDebts.size(); }
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return debts.get(oldItemPosition).getId() != null && debts.get(oldItemPosition).getId().equals(newDebts.get(newItemPosition).getId());
+            }
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                Debt oldD = debts.get(oldItemPosition);
+                Debt newD = newDebts.get(newItemPosition);
+                return oldD.getAmount() == newD.getAmount() && oldD.getCreated_at() == newD.getCreated_at() && (oldD.getStatus() != null ? oldD.getStatus().equals(newD.getStatus()) : newD.getStatus() == null);
+            }
+        });
+        this.debts.clear();
+        this.debts.addAll(newDebts);
+        diffResult.dispatchUpdatesTo(this);
     }
 
     @NonNull
@@ -47,12 +70,13 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
             int max = 40;
             shortDesc = desc.length() > max ? desc.substring(0, max).trim() + "..." : desc;
         }
-        String title = "Phiếu nợ" + (!shortDesc.isEmpty() ? ": " + shortDesc : "");
+        android.content.Context context = holder.itemView.getContext();
+        String title = context.getString(R.string.debt_receipt) + (!shortDesc.isEmpty() ? ": " + shortDesc : "");
         holder.tvDescription.setText(title);
 
         holder.tvAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvCreatedDate.setText(formatDate(debt.getCreated_at()));
-        holder.tvStatus.setText(debt.getStatus() != null && debt.getStatus().equals("paid") ? "✅ Đã thanh toán" : "⏳ Chưa thanh toán");
+        holder.tvStatus.setText(debt.getStatus() != null && debt.getStatus().equals("paid") ? context.getString(R.string.status_paid) : context.getString(R.string.status_unpaid));
 
         holder.itemView.setOnClickListener(v -> listener.onDebtClick(debt));
     }

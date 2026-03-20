@@ -94,7 +94,7 @@
                             android:id="@+id/tvCustomerName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tên Khách Hàng: "
+                            android:text="@string/auto_ten_khach_hang_2"
                             android:textColor="@color/teal_700"
                             android:textSize="14sp" />
 
@@ -119,7 +119,7 @@
                             android:id="@+id/tvCustomerAddressLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Địa chỉ: "
+                            android:text="@string/auto_dia_chi_1"
                             android:textColor="@color/teal_700"
                             android:textSize="14sp" />
                         <EditText
@@ -142,7 +142,7 @@
                             android:id="@+id/tvCustomerDescLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ghi chú: "
+                            android:text="@string/auto_ghi_chu_1"
                             android:textColor="@color/teal_700"
                             android:textSize="14sp" />
                         <EditText
@@ -165,7 +165,7 @@
                             android:id="@+id/tvCreatedAtLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Ngày tạo: "
+                            android:text="@string/auto_ngay_tao_1"
                             android:textColor="@color/teal_700"
                             android:textSize="14sp" />
                         <EditText
@@ -184,7 +184,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginLeft="20dp"
-                            android:text="Cập nhật: "
+                            android:text="@string/auto_cap_nhat"
                             android:textColor="@color/teal_700"
                             android:textSize="14sp" />
                         <EditText
@@ -208,7 +208,7 @@
                             android:id="@+id/tvCustomerPhoneLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Điện thoại: "
+                            android:text="@string/auto_dien_thoai"
                             android:textColor="@color/teal_700"
                             android:textSize="14sp" />
                         <EditText
@@ -241,7 +241,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Tổng Nợ: "
+                                android:text="@string/auto_tong_no"
                                 android:textColor="@color/teal_700"
                                 android:textSize="12sp" />
 
@@ -249,7 +249,7 @@
                                 android:id="@+id/etDebt"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0 VNĐ"
+                                android:text="@string/auto_0_vnd"
                                 android:textColor="?attr/colorOnBackground"
                                 android:background="@drawable/edit_text_primary"
                                 android:textSize="14sp"
@@ -267,7 +267,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Đã Thu: "
+                                android:text="@string/auto_da_thu"
                                 android:textColor="@color/teal_700"
                                 android:textSize="12sp" />
 
@@ -275,7 +275,7 @@
                                 android:id="@+id/etPaidAmount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0 VNĐ"
+                                android:text="@string/auto_0_vnd"
                                 android:textColor="?attr/colorOnBackground"
                                 android:background="@drawable/edit_text_primary"
                                 android:textSize="14sp"
@@ -293,7 +293,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Còn Nợ: "
+                                android:text="@string/auto_con_no_1"
                                 android:textColor="@color/teal_700"
                                 android:textSize="12sp" />
 
@@ -301,7 +301,7 @@
                                 android:id="@+id/etRemainDebt"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0 VNĐ"
+                                android:text="@string/auto_0_vnd"
                                 android:background="@drawable/edit_text_primary"
                                 android:textColor="?attr/colorOnBackground"
                                 android:enabled="false"
@@ -360,7 +360,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginRight="10dp"
-            android:text="Thêm nợ"
+            android:text="@string/auto_them_no"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
 
@@ -370,7 +370,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginRight="10dp"
-            android:text="Sửa TTKH"
+            android:text="@string/auto_sua_ttkh"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
 
@@ -379,7 +379,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Thanh toán"
+            android:text="@string/auto_thanh_toan"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary"/>
 
@@ -389,7 +389,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginLeft="10dp"
-            android:text="Thêm BH"
+            android:text="@string/auto_them_bh"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary"
             android:visibility="gone"/>

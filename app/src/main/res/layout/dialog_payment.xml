@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Ghi Nhận Thanh Toán"
+        android:text="@string/auto_ghi_nhan_thanh_toan"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Số Tiền Thanh Toán (VNĐ) *"
+            android:text="@string/auto_so_tien_thanh_toan_vnd"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
             android:id="@+id/etPaymentAmount"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập số tiền thanh toán"
+            android:hint="@string/auto_nhap_so_tien_thanh_toan"
             android:inputType="number"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ngày Thanh Toán *"
+            android:text="@string/auto_ngay_thanh_toan"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -63,7 +63,7 @@
             android:id="@+id/etPaymentDate"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Chọn ngày"
+            android:hint="@string/auto_chon_ngay"
             android:inputType="date"
             android:focusable="false"
             android:clickable="true"
@@ -84,7 +84,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ghi Chú"
+            android:text="@string/auto_ghi_chu"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -94,7 +94,7 @@
             android:id="@+id/etPaymentNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Ghi chú (tùy chọn)"
+            android:hint="@string/auto_ghi_chu_tuy_chon"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:maxLines="6"
@@ -121,7 +121,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginRight="10dp"
-            android:text="Hủy"
+            android:text="@string/auto_huy"
             android:textColor="?attr/colorOnSurface"
             android:background="@drawable/btn_cancel" />
 
@@ -131,7 +131,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginLeft="10dp"
-            android:text="💳 Lưu"
+            android:text="@string/auto_luu"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
