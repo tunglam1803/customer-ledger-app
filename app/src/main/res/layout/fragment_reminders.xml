@@ -29,7 +29,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🔴 Quá Hạn"
+                    android:text="@string/auto_qua_han"
                     android:textSize="12sp" />
 
                 <TextView
@@ -59,7 +59,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="🟡 Sắp Đến"
+                    android:text="@string/auto_sap_den"
                     android:textSize="12sp" />
 
                 <TextView

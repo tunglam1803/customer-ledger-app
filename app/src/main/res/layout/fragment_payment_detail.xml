@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Chi Tiết Thanh Toán"
+        android:text="@string/auto_chi_tiet_thanh_toan"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Số Tiền Thanh Toán (VNĐ)"
+            android:text="@string/auto_so_tien_thanh_toan_vnd_1"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -52,7 +52,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ngày Thanh Toán"
+            android:text="@string/auto_ngay_thanh_toan_1"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -80,7 +80,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ghi Chú"
+            android:text="@string/auto_ghi_chu"
             android:textColor="@color/teal_700"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -115,7 +115,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="Hủy"
+            android:text="@string/auto_huy"
             android:textColor="?attr/colorOnSurface"
             android:background="@drawable/btn_cancel" />
     </LinearLayout>

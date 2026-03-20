@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.adapters;
 
-import android.annotation.SuppressLint;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -17,6 +17,7 @@ import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.models.Customer;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHolder> {
@@ -34,11 +35,49 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
     }
 
     public CustomerAdapter(List<Customer> customers, Map<String, Long> totalDebtMap, Map<String, Long> totalPaidMap, OnCustomerClickListener listener, OnCustomerDeleteListener deleteListener) {
-        this.customers = customers;
-        this.totalDebtMap = totalDebtMap;
-        this.totalPaidMap = totalPaidMap;
+        this.customers = new java.util.ArrayList<>(customers != null ? customers : new java.util.ArrayList<>());
+        this.totalDebtMap = totalDebtMap != null ? new java.util.HashMap<>(totalDebtMap) : new java.util.HashMap<>();
+        this.totalPaidMap = totalPaidMap != null ? new java.util.HashMap<>(totalPaidMap) : new java.util.HashMap<>();
         this.listener = listener;
         this.deleteListener = deleteListener;
+    }
+
+    public void updateData(List<Customer> newCustomers, Map<String, Long> newTotalDebtMap, Map<String, Long> newTotalPaidMap) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() { return customers.size(); }
+            @Override
+            public int getNewListSize() { return newCustomers.size(); }
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                String oldId = customers.get(oldItemPosition).getId();
+                String newId = newCustomers.get(newItemPosition).getId();
+                return oldId != null && oldId.equals(newId);
+            }
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                Customer oldC = customers.get(oldItemPosition);
+                Customer newC = newCustomers.get(newItemPosition);
+                
+                String oname = oldC.getName() != null ? oldC.getName() : "";
+                String nname = newC.getName() != null ? newC.getName() : "";
+                String ophone = oldC.getPhone() != null ? oldC.getPhone() : "";
+                String nphone = newC.getPhone() != null ? newC.getPhone() : "";
+                
+                long odebt = totalDebtMap != null && totalDebtMap.containsKey(oldC.getId()) ? totalDebtMap.get(oldC.getId()) : 0L;
+                long ndebt = newTotalDebtMap != null && newTotalDebtMap.containsKey(newC.getId()) ? newTotalDebtMap.get(newC.getId()) : 0L;
+                long opaid = totalPaidMap != null && totalPaidMap.containsKey(oldC.getId()) ? totalPaidMap.get(oldC.getId()) : 0L;
+                long npaid = newTotalPaidMap != null && newTotalPaidMap.containsKey(newC.getId()) ? newTotalPaidMap.get(newC.getId()) : 0L;
+                
+                return oname.equals(nname) && ophone.equals(nphone) && odebt == ndebt && opaid == npaid;
+        
+            }
+        });
+        this.customers.clear();
+        this.customers.addAll(newCustomers);
+        if (this.totalDebtMap != null) { this.totalDebtMap.clear(); if (newTotalDebtMap != null) this.totalDebtMap.putAll(newTotalDebtMap); }
+        if (this.totalPaidMap != null) { this.totalPaidMap.clear(); if (newTotalPaidMap != null) this.totalPaidMap.putAll(newTotalPaidMap); }
+        diffResult.dispatchUpdatesTo(this);
     }
 
     @NonNull
@@ -73,7 +112,6 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         long totalDebt = totalDebtMap != null && totalDebtMap.containsKey(customerId) ? totalDebtMap.get(customerId) : 0;
         long totalPaid = totalPaidMap != null && totalPaidMap.containsKey(customerId) ? totalPaidMap.get(customerId) : 0;
         long remaining = totalDebt - totalPaid;
-        Log.d("CustomerAdapter", "customerId=" + customerId + ", totalDebt=" + totalDebt + ", totalPaid=" + totalPaid + ", remaining=" + remaining);
         holder.tvRemaining.setText(formatCurrency(remaining));
         holder.itemView.setOnClickListener(v -> listener.onCustomerClick(customer));
         holder.btnDeleteCustomer.setOnClickListener(v -> {
@@ -86,9 +124,8 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
         return customers.size();
     }
 
-    @SuppressLint("DefaultLocale")
     private String formatCurrency(long amount) {
-        return String.format("%,dđ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

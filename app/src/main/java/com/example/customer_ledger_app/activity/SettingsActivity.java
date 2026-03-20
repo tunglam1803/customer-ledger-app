@@ -43,7 +43,7 @@ public class SettingsActivity extends AppCompatActivity {
 
             preferencesHelper.setThemeMode(mode);
             AppCompatDelegate.setDefaultNightMode(mode);
-            ToastUtils.showShort(this, "Giao diện đã được lưu");
+            ToastUtils.showShort(this, getString(R.string.auto_j_giao_dien_da_duoc_luu));
         });
 
         ImageButton btnBack = findViewById(R.id.btnBackSettings);

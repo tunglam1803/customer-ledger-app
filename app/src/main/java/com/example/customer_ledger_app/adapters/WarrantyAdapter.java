@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.adapters;
 
-import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
@@ -28,8 +28,31 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
     private final OnItemClickListener listener;
 
     public WarrantyAdapter(List<Warranty> warranties, OnItemClickListener listener) {
-        this.warranties = warranties;
+        this.warranties = new java.util.ArrayList<>(warranties != null ? warranties : new java.util.ArrayList<>());
         this.listener = listener;
+    }
+
+    public void updateData(List<Warranty> newWarranties) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() { return warranties.size(); }
+            @Override
+            public int getNewListSize() { return newWarranties.size(); }
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return warranties.get(oldItemPosition).getId() != null && warranties.get(oldItemPosition).getId().equals(newWarranties.get(newItemPosition).getId());
+            }
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                Warranty oldW = warranties.get(oldItemPosition);
+                Warranty newW = newWarranties.get(newItemPosition);
+                return oldW.getStart_date() == newW.getStart_date() && oldW.getEnd_date() == newW.getEnd_date() && 
+                       (oldW.getStatus() != null ? oldW.getStatus().equals(newW.getStatus()) : newW.getStatus() == null);
+            }
+        });
+        this.warranties.clear();
+        this.warranties.addAll(newWarranties);
+        diffResult.dispatchUpdatesTo(this);
     }
 
     @NonNull
@@ -40,18 +63,18 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
         return new ViewHolder(view);
     }
 
-    @SuppressLint("SetTextI18n")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Warranty warranty = warranties.get(position);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        android.content.Context context = holder.itemView.getContext();
 
         holder.tvProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
         holder.tvDescription.setText(warranty.getDescription() != null ? warranty.getDescription() : "");
 
-        String startDate = warranty.getStart_date() > 0 ? sdf.format(new Date(warranty.getStart_date() * 1000L)) : "—";
-        String endDate = warranty.getEnd_date() > 0 ? sdf.format(new Date(warranty.getEnd_date() * 1000L)) : "—";
-        holder.tvDateRange.setText(startDate + "  →  " + endDate);
+        String startDate = warranty.getStart_date() > 0 ? sdf.format(new Date(warranty.getStart_date() * 1000L)) : context.getString(R.string.dash);
+        String endDate = warranty.getEnd_date() > 0 ? sdf.format(new Date(warranty.getEnd_date() * 1000L)) : context.getString(R.string.dash);
+        holder.tvDateRange.setText(String.format(Locale.getDefault(), "%s  →  %s", startDate, endDate));
 
         // Tự tính trạng thái theo ngày hiện tại
         long now = System.currentTimeMillis() / 1000L;
@@ -60,13 +83,13 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
                 && (warranty.getEnd_date() - now) <= 7 * 24 * 3600; // trong vòng 7 ngày
 
         if (isExpired) {
-            holder.tvStatus.setText("Hết hạn");
+            holder.tvStatus.setText(context.getString(R.string.status_expired));
             holder.tvStatus.setBackgroundColor(Color.parseColor("#F44336"));
         } else if (expiringSoon) {
-            holder.tvStatus.setText("Sắp hết hạn");
+            holder.tvStatus.setText(context.getString(R.string.status_expiring_soon));
             holder.tvStatus.setBackgroundColor(Color.parseColor("#FF9800"));
         } else {
-            holder.tvStatus.setText("Còn hạn");
+            holder.tvStatus.setText(context.getString(R.string.status_active));
             holder.tvStatus.setBackgroundColor(Color.parseColor("#4CAF50"));
         }
 

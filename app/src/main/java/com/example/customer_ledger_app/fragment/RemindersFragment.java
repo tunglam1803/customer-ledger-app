@@ -72,10 +72,10 @@ public class RemindersFragment extends Fragment {
                         payment.setPaidDate(paidAt);
                         firebaseHelper.addPayment(payment,
                                 () -> {
-                                    ToastUtils.showShort(getContext(), "Thanh toán thành công");
+                                    ToastUtils.showShort(getContext(), getString(R.string.payment_success));
                                     loadReminders();
                                 },
-                                err -> ToastUtils.showShort(getContext(), "Lỗi thanh toán: " + err)
+                                err -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_thanh_toan) + err)
                         );
                     }
                 });
@@ -91,7 +91,6 @@ public class RemindersFragment extends Fragment {
         rvReminders.setAdapter(reminderAdapter);
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private void loadReminders() {
         firebaseHelper.getCustomers(
             customersSnapshot -> {
@@ -145,27 +144,27 @@ public class RemindersFragment extends Fragment {
                                         debt.setAmount(remain);
                                         debt.setStatus("unpaid");
                                         debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
-                                        debt.setDescription("Còn " + debtCountMap.getOrDefault(customerId, 0) + " phiếu nợ");
+                                        debt.setDescription(getString(R.string.auto_j_con) + debtCountMap.getOrDefault(customerId, 0) + getString(R.string.auto_j_phieu_no));
                                         // Gán id của debt gần nhất để sửa ngày hạn không bị null
                                         debt.setId(latestDebtIdMap.get(customerId));
                                         reminders.add(debt);
                                     }
                                 }
-                                reminderAdapter.notifyDataSetChanged();
+                                reminderAdapter.updateData(new ArrayList<>(reminders), customerNameMap);
                                 updateStats();
                             },
                             error -> {
-                                ToastUtils.showShort(getContext(), "Lỗi tải danh sách phiếu nợ: " + error);
+                                ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_tai_danh_sach_phieu_no) + error);
                             }
                         );
                     },
                     error -> {
-                        ToastUtils.showShort(getContext(), "Lỗi tải danh sách khách hàng: " + error);
+                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_tai_danh_sach_khach_hang) + error);
                     }
                 );
             },
             error -> {
-                ToastUtils.showShort(getContext(), "Lỗi tải danh sách khách hàng: " + error);
+                ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_tai_danh_sach_khach_hang) + error);
             }
         );
     }

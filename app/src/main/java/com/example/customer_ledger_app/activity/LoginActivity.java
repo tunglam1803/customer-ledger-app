@@ -1,6 +1,6 @@
 package com.example.customer_ledger_app.activity;
 
-import android.annotation.SuppressLint;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -64,7 +64,6 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    @SuppressLint("SetTextI18n")
     private void login() {
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
@@ -74,26 +73,26 @@ public class LoginActivity extends AppCompatActivity {
 
         // Validation
         if (email.isEmpty()) {
-            etEmail.setError("Vui lòng nhập email");
+            etEmail.setError(getString(R.string.auto_j_vui_long_nhap_email));
             etEmail.requestFocus();
             return;
         }
 
         if (password.isEmpty()) {
-            etPassword.setError("Vui lòng nhập mật khẩu");
+            etPassword.setError(getString(R.string.auto_j_vui_long_nhap_mat_khau));
             etPassword.requestFocus();
             return;
         }
 
         if (password.length() < 6) {
-            etPassword.setError("Mật khẩu phải có ít nhất 6 ký tự");
+            etPassword.setError(getString(R.string.auto_j_mat_khau_phai_co_it_nhat_6_ky));
             etPassword.requestFocus();
             return;
         }
 
         // Show loading
         btnLogin.setEnabled(false);
-        btnLogin.setText("⏳ Đang đăng nhập...");
+        btnLogin.setText(getString(R.string.auto_j_dang_dang_nhap));
 
         // Firebase Sign In
         auth.signInWithEmailAndPassword(email, password)
@@ -104,7 +103,7 @@ public class LoginActivity extends AppCompatActivity {
                     // Save login info
                     preferencesHelper.saveLogin(userId, email);
 
-                    ToastUtils.showShort(LoginActivity.this, "✅ Đăng nhập thành công");
+                    ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_dang_nhap_thanh_cong));
 
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
@@ -113,17 +112,17 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Login failed", e);
                     btnLogin.setEnabled(true);
-                    btnLogin.setText("🔓 Đăng Nhập");
+                    btnLogin.setText(getString(R.string.auto_j_dang_nhap));
 
                     String errorMessage = e.getMessage();
 
                     // Handle different error types
                     if (errorMessage != null && errorMessage.contains("no user record")) {
-                        ToastUtils.showShort(LoginActivity.this, "❌ Email không tồn tại");
+                        ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_email_khong_ton_tai));
                     } else if (errorMessage != null && errorMessage.contains("password is invalid")) {
-                        ToastUtils.showShort(LoginActivity.this, "❌ Mật khẩu không chính xác");
+                        ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_mat_khau_khong_chinh_xac));
                     } else {
-                        ToastUtils.showShort(LoginActivity.this, "❌ Đăng nhập thất bại: " + errorMessage);
+                        ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_dang_nhap_that_bai) + errorMessage);
                     }
                 });
     }
@@ -135,7 +134,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (email.equals("test@test.com") && password.equals("123456")) {
             Log.d(TAG, "Demo login successful");
-            ToastUtils.showShort(LoginActivity.this, "✅ Đăng nhập thành công (Demo)");
+            ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_dang_nhap_thanh_cong_demo));
 
             // Save demo user
             preferencesHelper.saveLogin("demo_user_123", email);
@@ -145,7 +144,7 @@ public class LoginActivity extends AppCompatActivity {
             finish();
         } else {
             Log.d(TAG, "Invalid credentials");
-            ToastUtils.showShort(LoginActivity.this, "❌ Thông tin không chính xác\n\nDemo: test@test.com / 123456");
+            ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_thong_tin_khong_chinh_xac_n_nd));
         }
     }
 }

@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Số tiền"
+            android:text="@string/auto_so_tien"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -24,7 +24,7 @@
             android:id="@+id/etAmount"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Số tiền"
+            android:hint="@string/auto_so_tien"
             android:inputType="number"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -42,7 +42,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mô tả"
+            android:text="@string/auto_mo_ta_2"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -52,7 +52,7 @@
             android:id="@+id/etDesc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Mô tả"
+            android:hint="@string/auto_mo_ta_2"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:maxLines="6"
@@ -75,7 +75,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ngày tạo"
+            android:text="@string/auto_ngay_tao"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -88,7 +88,7 @@
             android:background="@drawable/edit_text_background"
             android:clickable="true"
             android:focusable="false"
-            android:hint="Ngày tạo"
+            android:hint="@string/auto_ngay_tao"
             android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -105,7 +105,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hạn trả"
+            android:text="@string/auto_han_tra"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -118,7 +118,7 @@
             android:background="@drawable/edit_text_background"
             android:clickable="true"
             android:focusable="false"
-            android:hint="Hạn trả"
+            android:hint="@string/auto_han_tra"
             android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -135,7 +135,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Ảnh công nợ"
+            android:text="@string/auto_anh_cong_no"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -145,7 +145,7 @@
             android:id="@+id/btnPickImage"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="Chọn ảnh" />
+            android:text="@string/auto_chon_anh" />
 
         <ImageView
             android:id="@+id/imgPreview"
@@ -158,7 +158,7 @@
             android:id="@+id/btnUpload"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="Upload"
+            android:text="@string/auto_upload"
             android:enabled="false" />
 
     </LinearLayout>

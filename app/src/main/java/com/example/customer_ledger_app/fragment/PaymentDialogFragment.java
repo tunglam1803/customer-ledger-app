@@ -1,6 +1,6 @@
 package com.example.customer_ledger_app.fragment;
 
-import android.annotation.SuppressLint;
+
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -42,7 +42,6 @@ public class PaymentDialogFragment extends DialogFragment {
         this.listener = listener;
     }
 
-    @SuppressLint("SimpleDateFormat")
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
@@ -52,7 +51,7 @@ public class PaymentDialogFragment extends DialogFragment {
         View view1 = getLayoutInflater().inflate(R.layout.dialog_payment, null);
         EditText etAmount = view1.findViewById(R.id.etPaymentAmount);
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
-        etAmount.setHint("Nhập số tiền thanh toán");
+        etAmount.setHint(getString(R.string.auto_j_nhap_so_tien_thanh_toan));
         if (debt != null) {
             etAmount.setText(String.format(java.util.Locale.getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
         } else {
@@ -96,7 +95,7 @@ public class PaymentDialogFragment extends DialogFragment {
                     calendar.set(year, month, dayOfMonth, 0, 0, 0);
                     calendar.set(Calendar.MILLISECOND, 0);
                     long millis = calendar.getTimeInMillis();
-                    etPaymentDate.setText(new SimpleDateFormat("dd/MM/yyyy").format(new Date(millis)));
+                    etPaymentDate.setText(new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis)));
                 }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
             }
         });
@@ -105,7 +104,7 @@ public class PaymentDialogFragment extends DialogFragment {
         try {
             String createdDateStr = etPaymentDate.getText().toString();
             if (!createdDateStr.isEmpty()) {
-                Date date = new SimpleDateFormat("dd/MM/yyyy").parse(createdDateStr);
+                Date date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(createdDateStr);
                 paidDate = date.getTime() / 1000L;
             }
         } catch (Exception ignored) {}

@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Thêm Khách Hàng Mới"
+        android:text="@string/auto_them_khach_hang_moi"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tên Khách Hàng *"
+            android:text="@string/auto_ten_khach_hang"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
             android:id="@+id/etName"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập tên khách hàng"
+            android:hint="@string/auto_nhap_ten_khach_hang"
             android:inputType="text"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Số Điện Thoại *"
+            android:text="@string/auto_so_dien_thoai"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -63,7 +63,7 @@
             android:id="@+id/etPhone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập số điện thoại"
+            android:hint="@string/auto_nhap_so_dien_thoai"
             android:inputType="phone"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -82,7 +82,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Địa chỉ *"
+            android:text="@string/auto_dia_chi"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -92,7 +92,7 @@
             android:id="@+id/etAddress"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="Nhập địa chỉ"
+            android:hint="@string/auto_nhap_dia_chi"
             android:inputType="textCapWords"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -110,7 +110,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Mô tả *"
+            android:text="@string/auto_mo_ta"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -120,7 +120,7 @@
             android:id="@+id/etDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nhập mô tả"
+            android:hint="@string/auto_nhap_mo_ta"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:maxLines="6"
@@ -156,7 +156,7 @@
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:padding="5dp"
-            android:text="Chọn ảnh đại diện"
+            android:text="@string/auto_chon_anh_dai_dien"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
@@ -174,7 +174,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginEnd="5dp"
-            android:text="Hủy"
+            android:text="@string/auto_huy"
             android:textColor="?attr/colorBackground"
             android:background="@drawable/btn_cancel" />
 
@@ -184,7 +184,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginLeft="5dp"
-            android:text="Thêm"
+            android:text="@string/auto_them"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>

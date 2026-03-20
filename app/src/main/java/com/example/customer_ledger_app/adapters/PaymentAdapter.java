@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.adapters;
 
-import android.annotation.SuppressLint;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.customer_ledger_app.R;
@@ -33,8 +33,30 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     }
 
     public PaymentAdapter(List<Payment> payments, Map<String, Customer> customerMap, OnPaymentDeleteListener deleteListener, OnPaymentClickListener clickListener) {
-        this.payments = payments;
+        this.payments = new java.util.ArrayList<>(payments != null ? payments : new java.util.ArrayList<>());
         this.clickListener = clickListener;
+    }
+
+    public void updateData(List<Payment> newPayments) {
+        DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() { return payments.size(); }
+            @Override
+            public int getNewListSize() { return newPayments.size(); }
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return payments.get(oldItemPosition).getId() != null && payments.get(oldItemPosition).getId().equals(newPayments.get(newItemPosition).getId());
+            }
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                Payment oldP = payments.get(oldItemPosition);
+                Payment newP = newPayments.get(newItemPosition);
+                return oldP.getAmount() == newP.getAmount() && oldP.getPaidDate() == newP.getPaidDate();
+            }
+        });
+        this.payments.clear();
+        this.payments.addAll(newPayments);
+        diffResult.dispatchUpdatesTo(this);
     }
 
     @NonNull
@@ -83,9 +105,8 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         }
     }
 
-    @SuppressLint("DefaultLocale")
     private String formatCurrency(long amount) {
-        return String.format("%,dđ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
     private String formatDate(long timestamp) {
         if (timestamp == 0) return "";

@@ -40,7 +40,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Phiếu thanh toán"
+                            android:text="@string/auto_phieu_thanh_toan"
                             android:textStyle="bold"
                             android:textSize="16sp" />
 
@@ -49,7 +49,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
-                            android:hint="Chưa có"
+                            android:hint="@string/auto_chua_co"
                             android:textSize="14sp" />
                     </LinearLayout>
 
@@ -65,7 +65,7 @@
                             android:id="@+id/tvPaymentAmount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0 VNĐ"
+                            android:text="@string/auto_0_vnd"
                             android:layout_marginBottom="5dp"
                             android:textColor="?attr/colorOnBackground"
                             android:textSize="14sp"
@@ -87,7 +87,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Ghi chú"
+                    android:text="@string/auto_ghi_chu_2"
                     android:textColor="@color/teal_700"
                     android:textSize="11sp"
                     android:visibility="gone" />
