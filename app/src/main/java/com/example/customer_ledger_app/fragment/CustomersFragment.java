@@ -129,18 +129,18 @@ public class CustomersFragment extends Fragment {
             },
             customer -> {
                 new AlertDialog.Builder(requireContext())
-                        .setTitle(getString(R.string.auto_j_xoa_khach_hang))
-                        .setMessage(getString(R.string.auto_j_ban_co_chac_chan_muon_xoa_khac))
-                        .setPositiveButton(getString(R.string.auto_j_xoa), (dialog, which) -> {
+                        .setTitle(getString(R.string.delete_customer_j))
+                        .setMessage(getString(R.string.confirm_delete_customer))
+                        .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
                             firebaseHelper.deleteCustomer(customer.id,
                                     () -> {
                                         ToastUtils.showShort(requireContext(), getString(R.string.customer_deleted));
                                         loadCustomers();
                                     },
-                                    error -> ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_xoa) + error)
+                                    error -> ToastUtils.showShort(requireContext(), getString(R.string.delete_error_prefix) + error)
                             );
                         })
-                        .setNegativeButton(getString(R.string.auto_j_huy), null)
+                        .setNegativeButton(getString(R.string.cancel_action_j), null)
                         .show();
             }
         );
@@ -172,7 +172,7 @@ public class CustomersFragment extends Fragment {
                     loadDebtsAndPayments();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_lay_danh_sach_khach_hang) + error);
+                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error) + error);
                 }
         );
     }
@@ -187,7 +187,7 @@ public class CustomersFragment extends Fragment {
         EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
         EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
 
-        String customerName = getString(R.string.auto_j_khong_ro);
+        String customerName = getString(R.string.unknown_j);
         String customerPhone = "";
         String customerId = payment.getCustomerId();
         if (customerId != null && customerMap.containsKey(customerId)) {

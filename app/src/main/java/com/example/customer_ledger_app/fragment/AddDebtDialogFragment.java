@@ -88,11 +88,11 @@ public class AddDebtDialogFragment extends DialogFragment {
             debt.setCustomer_id(customerId);
             firebaseHelper.addDebt(debt,
                 () -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_them_no_thanh_cong));
+                    ToastUtils.showShort(requireContext(), getString(R.string.add_debt_success));
                     dismiss();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_them_no_that_bai));
+                    ToastUtils.showShort(requireContext(), getString(R.string.add_debt_failed));
                 }
             );
         });

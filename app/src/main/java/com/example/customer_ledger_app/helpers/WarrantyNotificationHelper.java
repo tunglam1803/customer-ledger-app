@@ -34,7 +34,7 @@ public class WarrantyNotificationHelper {
                     CHANNEL_ID,
                     CHANNEL_NAME,
                     NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setDescription(context.getString(R.string.auto_j_thong_bao_khi_bao_hanh_sap_het));
+            channel.setDescription(context.getString(R.string.notification_warranty_expiring));
             NotificationManager manager = context.getSystemService(NotificationManager.class);
             if (manager != null) {
                 manager.createNotificationChannel(channel);
@@ -73,7 +73,7 @@ public class WarrantyNotificationHelper {
 
                         String productName = warranty.getProduct_name() != null
                                 ? warranty.getProduct_name()
-                                : context.getString(R.string.auto_j_san_pham_khong_ten);
+                                : context.getString(R.string.unnamed_product);
                         String endDateStr = sdf.format(new Date(endDate * 1000L));
 
                         String title = null;
@@ -81,13 +81,13 @@ public class WarrantyNotificationHelper {
 
                         if (diff < 0) {
                             // Đã hết hạn
-                            title = context.getString(R.string.auto_j_bao_hanh_da_het_han);
-                            message = productName + context.getString(R.string.auto_j_da_het_han_bao_hanh_vao) + endDateStr;
+                            title = context.getString(R.string.warranty_expired_alert);
+                            message = productName + context.getString(R.string.warranty_expired_on) + endDateStr;
                         } else if (diff <= EXPIRY_THRESHOLD_SECONDS) {
                             // Sắp hết hạn
                             long daysLeft = diff / 86400;
-                            title = context.getString(R.string.auto_j_bao_hanh_sap_het_han);
-                            message = productName + context.getString(R.string.auto_j_con_1) + daysLeft + context.getString(R.string.auto_j_ngay_bao_hanh_het_han) + endDateStr + ")";
+                            title = context.getString(R.string.warranty_expiring_soon_alert);
+                            message = productName + context.getString(R.string.remaining_mid) + daysLeft + context.getString(R.string.warranty_days_left) + endDateStr + ")";
                         }
 
                         if (title != null) {

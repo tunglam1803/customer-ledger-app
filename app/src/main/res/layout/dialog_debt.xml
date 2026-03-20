@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_so_tien"
+            android:text="@string/amount_label"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -24,7 +24,7 @@
             android:id="@+id/etAmount"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_so_tien"
+            android:hint="@string/amount_label"
             android:inputType="number"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -42,7 +42,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_mo_ta_2"
+            android:text="@string/desc_label"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -52,7 +52,7 @@
             android:id="@+id/etDesc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/auto_mo_ta_2"
+            android:hint="@string/desc_label"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:maxLines="6"
@@ -75,7 +75,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_ngay_tao"
+            android:text="@string/created_date"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -88,7 +88,7 @@
             android:background="@drawable/edit_text_background"
             android:clickable="true"
             android:focusable="false"
-            android:hint="@string/auto_ngay_tao"
+            android:hint="@string/created_date"
             android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -105,7 +105,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_han_tra"
+            android:text="@string/pay_deadline"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -118,7 +118,7 @@
             android:background="@drawable/edit_text_background"
             android:clickable="true"
             android:focusable="false"
-            android:hint="@string/auto_han_tra"
+            android:hint="@string/pay_deadline"
             android:inputType="date"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -135,7 +135,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_anh_cong_no"
+            android:text="@string/debt_image"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -145,7 +145,7 @@
             android:id="@+id/btnPickImage"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="@string/auto_chon_anh" />
+            android:text="@string/choose_image" />
 
         <ImageView
             android:id="@+id/imgPreview"
@@ -158,7 +158,7 @@
             android:id="@+id/btnUpload"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="@string/auto_upload"
+            android:text="@string/upload"
             android:enabled="false" />
 
     </LinearLayout>

@@ -29,7 +29,7 @@
                     android:id="@+id/tvDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_phieu_no"
+                    android:text="@string/debt_receipt_short"
                     android:textColor="?attr/colorOnBackground"
                     android:textSize="16sp"
                     android:textStyle="bold"
@@ -41,7 +41,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="@string/auto_ngay_tao"
+                    android:text="@string/created_date"
                     android:textColor="@color/teal_700"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -56,7 +56,7 @@
                     android:id="@+id/tvAmount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/auto_0_vnd"
+                    android:text="@string/zero_vnd"
                     android:textColor="?attr/colorError"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -66,7 +66,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="@string/auto_chua_thanh_toan"
+                    android:text="@string/unpaid"
                     android:textColor="@color/teal_700"
                     android:textSize="11sp" />
             </LinearLayout>

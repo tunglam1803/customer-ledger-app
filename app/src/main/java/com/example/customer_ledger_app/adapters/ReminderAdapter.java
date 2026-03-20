@@ -91,7 +91,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         android.content.Context context = holder.itemView.getContext();
         String customerName = customerNameMap != null && customerNameMap.containsKey(customerId)
             ? customerNameMap.get(customerId)
-            : (context.getString(R.string.auto_j_khach_hang_1) + customerId.substring(0, 4));
+            : (context.getString(R.string.customer_hash) + customerId.substring(0, 4));
         holder.tvCustomerName.setText(customerName);
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDue_date()));

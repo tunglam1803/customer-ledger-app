@@ -21,7 +21,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="@string/auto_khach_hang_1"
+                android:text="@string/customer_label"
                 android:textColor="?attr/colorOnBackground"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -118,7 +118,7 @@
             android:layout_width="0dp"
             android:layout_height="48dp"
             android:layout_weight="1"
-            android:text="@string/auto_huy"
+            android:text="@string/cancel_action"
             android:textColor="@color/teal_700" />
 
         <Button
@@ -127,7 +127,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:backgroundTint="?attr/colorPrimary"
-            android:text="@string/auto_luu_1"
+            android:text="@string/save_action_1"
             android:textColor="?attr/colorOnPrimary" />
     </LinearLayout>
 

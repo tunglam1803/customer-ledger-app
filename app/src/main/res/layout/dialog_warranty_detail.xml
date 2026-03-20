@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/auto_chi_tiet_bao_hanh"
+        android:text="@string/warranty_details"
         android:textSize="18sp"
         android:textStyle="bold"
         android:textColor="?attr/colorOnBackground"
@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="12dp"
         android:paddingVertical="4dp"
-        android:text="@string/auto_con_han"
+        android:text="@string/status_valid"
         android:textColor="#FFFFFF"
         android:textSize="12sp"
         android:textStyle="bold"
@@ -32,7 +32,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/auto_ten_san_pham_1"
+        android:text="@string/product_name_label"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -53,7 +53,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/auto_mo_ta_ghi_chu"
+        android:text="@string/description_note"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -77,7 +77,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/auto_ngay_bat_dau"
+        android:text="@string/start_date_label"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -101,7 +101,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/auto_ngay_het_han"
+        android:text="@string/end_date_label"
         android:textSize="13sp"
         android:textColor="?attr/colorOnBackground" />
 
@@ -126,7 +126,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_hinh_anh_dinh_kem"
+            android:text="@string/attached_image"
             android:textSize="13sp"
             android:textColor="?attr/colorOnBackground" />
 
@@ -144,7 +144,7 @@
             android:id="@+id/btnDetailPickWarrantyImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/auto_chon_anh_tai_len"
+            android:text="@string/choose_upload_image"
             android:layout_marginBottom="15dp"
             android:backgroundTint="?attr/colorPrimary"
             android:textColor="#fff" />
@@ -160,7 +160,7 @@
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_xoa"
+            android:text="@string/delete_action"
             android:textColor="#fff"
             android:background="@drawable/btn_cancel" />
 
@@ -170,7 +170,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="@string/auto_sua"
+            android:text="@string/edit_action"
             android:textColor="#fff"
             android:background="@drawable/btn_primary" />
 
@@ -179,7 +179,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="@string/auto_dong"
+            android:text="@string/close_action"
             android:textColor="#fff"
             android:background="@drawable/btn_secondary" />
     </LinearLayout>

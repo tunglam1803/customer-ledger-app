@@ -103,9 +103,9 @@ public class WarrantiesFragment extends Fragment {
 
         View view = inflater.inflate(R.layout.fragment_warranties, container, false);
         SORT_OPTIONS = new String[]{
-                getString(R.string.auto_j_moi_nhat),
-                getString(R.string.auto_j_cu_nhat),
-                getString(R.string.auto_j_sap_het_han_1)
+                getString(R.string.newest),
+                getString(R.string.oldest),
+                getString(R.string.expiring_soon_j)
         };
 
         rvAllWarranties = view.findViewById(R.id.rvAllWarranties);
@@ -152,7 +152,7 @@ public class WarrantiesFragment extends Fragment {
 
         btnSortWarranty.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
-                    .setTitle(getString(R.string.auto_j_sap_xep_theo))
+                    .setTitle(getString(R.string.sort_by))
                     .setSingleChoiceItems(SORT_OPTIONS, sortMode, (dialog, which) -> {
                         sortMode = which;
                         dialog.dismiss();
@@ -333,14 +333,14 @@ public class WarrantiesFragment extends Fragment {
         List<String> customerDisplayNames = new ArrayList<>();
         for (Customer c : customerList) {
             String phone = c.getPhone() != null && !c.getPhone().isEmpty() ? " (" + c.getPhone() + ")" : "";
-            customerDisplayNames.add((c.getName() != null ? c.getName() : getString(R.string.auto_j_khong_ten)) + phone);
+            customerDisplayNames.add((c.getName() != null ? c.getName() : getString(R.string.unnamed)) + phone);
         }
         final int[] selectedIndex = { -1 };
 
         etSelectCustomer.setOnClickListener(v -> {
             String[] items = customerDisplayNames.toArray(new String[0]);
             new AlertDialog.Builder(requireContext())
-                    .setTitle(getString(R.string.auto_j_chon_khach_hang))
+                    .setTitle(getString(R.string.choose_customer_j))
                     .setSingleChoiceItems(items, selectedIndex[0], (d, which) -> {
                         selectedIndex[0] = which;
                         etSelectCustomer.setText(items[which]);
@@ -394,7 +394,7 @@ public class WarrantiesFragment extends Fragment {
                     imgPreview.setVisibility(View.VISIBLE);
                     imgPreview.setImageURI(selectedImageUri[0]);
                 }
-                btnPickImage.setText(getString(R.string.auto_j_dang_upload_anh));
+                btnPickImage.setText(getString(R.string.uploading_image_j));
                 btnPickImage.setEnabled(false);
                 btnSave.setEnabled(false);
 
@@ -404,7 +404,7 @@ public class WarrantiesFragment extends Fragment {
                         requireActivity().runOnUiThread(() -> {
                             uploadedImageUrl[0] = url;
                             ToastUtils.showShort(getContext(), getString(R.string.upload_success));
-                            btnPickImage.setText(getString(R.string.auto_j_doi_anh_khac));
+                            btnPickImage.setText(getString(R.string.change_image));
                             btnPickImage.setEnabled(true);
                             btnSave.setEnabled(true);
                         });
@@ -413,8 +413,8 @@ public class WarrantiesFragment extends Fragment {
                     @Override
                     public void onFailure(String error) {
                         requireActivity().runOnUiThread(() -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai_1) + error);
-                            btnPickImage.setText(getString(R.string.auto_j_chon_lai_anh_tai_len));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
+                            btnPickImage.setText(getString(R.string.reselect_image));
                             btnPickImage.setEnabled(true);
                             btnSave.setEnabled(true); // Allow saving without image if it fails
                             imgPreview.setVisibility(View.GONE);
@@ -454,7 +454,7 @@ public class WarrantiesFragment extends Fragment {
             }
 
             btnSave.setEnabled(false);
-            btnSave.setText(getString(R.string.auto_j_dang_luu_1));
+            btnSave.setText(getString(R.string.saving_j));
 
             firebaseHelper.addWarranty(warranty,
                     () -> {
@@ -462,7 +462,7 @@ public class WarrantiesFragment extends Fragment {
                         loadAllWarranties();
                         dialog.dismiss();
                     },
-                    error -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error));
+                    error -> ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error));
         });
 
         dialog.show();
@@ -498,13 +498,13 @@ public class WarrantiesFragment extends Fragment {
         long now = System.currentTimeMillis() / 1000L;
         long diff = warranty.getEnd_date() - now;
         if (diff < 0) {
-            tvStatus.setText(getString(R.string.auto_j_het_han));
+            tvStatus.setText(getString(R.string.expired_j));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#F44336"));
         } else if (diff <= 7 * 24 * 3600) {
-            tvStatus.setText(getString(R.string.auto_j_sap_het_han) + (diff / 86400) + getString(R.string.auto_j_ngay));
+            tvStatus.setText(getString(R.string.expiring_soon_prefix) + (diff / 86400) + getString(R.string.days_suffix));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#FF9800"));
         } else {
-            tvStatus.setText(getString(R.string.auto_j_con_han));
+            tvStatus.setText(getString(R.string.valid_j));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#4CAF50"));
         }
 
@@ -557,7 +557,7 @@ public class WarrantiesFragment extends Fragment {
                             imgPreview.setImageURI(selectedImageUri[0]);
                             imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
                         }
-                        btnPickImage.setText(getString(R.string.auto_j_dang_upload_anh));
+                        btnPickImage.setText(getString(R.string.uploading_image_j));
                         btnPickImage.setEnabled(false);
                         btnEdit.setEnabled(false);
 
@@ -567,7 +567,7 @@ public class WarrantiesFragment extends Fragment {
                                 requireActivity().runOnUiThread(() -> {
                                     uploadedImageUrl[0] = url;
                                     ToastUtils.showShort(getContext(), getString(R.string.upload_success));
-                                    btnPickImage.setText(getString(R.string.auto_j_doi_anh_khac));
+                                    btnPickImage.setText(getString(R.string.change_image));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
                                 });
@@ -576,8 +576,8 @@ public class WarrantiesFragment extends Fragment {
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai_1) + error);
-                                    btnPickImage.setText(getString(R.string.auto_j_chon_lai_anh_tai_len));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
+                                    btnPickImage.setText(getString(R.string.reselect_image));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
 
@@ -639,7 +639,7 @@ public class WarrantiesFragment extends Fragment {
                 updates.put("status", endSeconds[0] > (System.currentTimeMillis() / 1000L) ? "active" : "expired");
 
                 btnEdit.setEnabled(false);
-                btnEdit.setText(getString(R.string.auto_j_dang_luu_1));
+                btnEdit.setText(getString(R.string.saving_j));
 
                 firebaseHelper.updateWarranty(warranty.getId(), updates,
                         () -> {
@@ -654,7 +654,7 @@ public class WarrantiesFragment extends Fragment {
                             loadAllWarranties();
                         },
                         error -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error);
+                            ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error);
                             btnEdit.setEnabled(true);
                             btnEdit.setText(getString(R.string.edit));
                         });
@@ -663,7 +663,7 @@ public class WarrantiesFragment extends Fragment {
 
         btnDelete.setOnClickListener(v -> {
             new android.app.AlertDialog.Builder(requireContext())
-                    .setTitle(getString(R.string.auto_j_xoa_bao_hanh))
+                    .setTitle(getString(R.string.delete_warranty_j))
                     .setMessage(getString(R.string.del_confirm_warranty))
                     .setPositiveButton(getString(R.string.delete), (d, which) -> {
                         firebaseHelper.deleteWarranty(warranty.getId(),
@@ -672,7 +672,7 @@ public class WarrantiesFragment extends Fragment {
                                     loadAllWarranties();
                                     dialog.dismiss();
                                 },
-                                error -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error));
+                                error -> ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error));
                     })
                     .setNegativeButton(getString(R.string.cancel), null)
                     .show();
@@ -760,10 +760,10 @@ public class WarrantiesFragment extends Fragment {
                 }
 
                 ToastUtils.showShort(getContext(),
-                        getString(R.string.auto_j_da_luu_anh_vao_thu_vien));
+                        getString(R.string.image_saved_to_gallery));
             } catch (Exception e) {
                 ToastUtils.showShort(getContext(),
-                        getString(R.string.auto_j_luu_anh_that_bai));
+                        getString(R.string.save_image_failed));
             }
         });
     }

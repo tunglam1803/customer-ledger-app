@@ -8,7 +8,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/auto_them_khach_hang_moi"
+        android:text="@string/add_new_customer"
         android:textColor="?attr/colorOnBackground"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -24,7 +24,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_ten_khach_hang"
+            android:text="@string/customer_name_req"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -34,7 +34,7 @@
             android:id="@+id/etName"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_nhap_ten_khach_hang"
+            android:hint="@string/enter_customer_name"
             android:inputType="text"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -53,7 +53,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_so_dien_thoai"
+            android:text="@string/phone_number_req"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -63,7 +63,7 @@
             android:id="@+id/etPhone"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_nhap_so_dien_thoai"
+            android:hint="@string/enter_phone_number"
             android:inputType="phone"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -82,7 +82,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_dia_chi"
+            android:text="@string/address_req"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -92,7 +92,7 @@
             android:id="@+id/etAddress"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="@string/auto_nhap_dia_chi"
+            android:hint="@string/enter_address"
             android:inputType="textCapWords"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
@@ -110,7 +110,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/auto_mo_ta"
+            android:text="@string/description_req"
             android:textColor="?attr/colorOnSurface"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -120,7 +120,7 @@
             android:id="@+id/etDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/auto_nhap_mo_ta"
+            android:hint="@string/enter_description"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:maxLines="6"
@@ -156,7 +156,7 @@
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:padding="5dp"
-            android:text="@string/auto_chon_anh_dai_dien"
+            android:text="@string/choose_avatar"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>
@@ -174,7 +174,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginEnd="5dp"
-            android:text="@string/auto_huy"
+            android:text="@string/cancel_action"
             android:textColor="?attr/colorBackground"
             android:background="@drawable/btn_cancel" />
 
@@ -184,7 +184,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginLeft="5dp"
-            android:text="@string/auto_them"
+            android:text="@string/add_action"
             android:textColor="?attr/colorOnPrimary"
             android:background="@drawable/btn_primary" />
     </LinearLayout>

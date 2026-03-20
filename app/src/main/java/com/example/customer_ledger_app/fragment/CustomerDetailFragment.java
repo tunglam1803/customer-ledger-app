@@ -132,21 +132,21 @@ public class CustomerDetailFragment extends Fragment {
                             && result.getData().getData() != null) {
                         Uri avatarUri = result.getData().getData();
                         imgAvatar.setImageURI(avatarUri);
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_dang_upload_avatar));
+                        ToastUtils.showShort(getContext(), getString(R.string.uploading_avatar));
                         uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
                             @Override
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     imgAvatar.setImageURI(avatarUri);
                                     imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_avatar_thanh_cong));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
                                 });
                             }
 
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_avatar_that_bai));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_failed));
                                 });
                             }
                         }, true);
@@ -159,7 +159,7 @@ public class CustomerDetailFragment extends Fragment {
 
         if (imgAvatar != null && btnEditCustomer != null) {
             imgAvatar.setOnClickListener(v -> {
-                if (btnEditCustomer.getText().toString().equals(getString(R.string.auto_j_luu_ttkh))) {
+                if (btnEditCustomer.getText().toString().equals(getString(R.string.save_customer_info))) {
                     Intent intent = new Intent(Intent.ACTION_PICK);
                     intent.setType("image/*");
                     avatarPickerLauncher.launch(intent);
@@ -258,7 +258,7 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         btnEditCustomer.setOnClickListener(v -> {
-            if (btnEditCustomer.getText().toString().equals(getString(R.string.auto_j_sua_ttkh))) {
+            if (btnEditCustomer.getText().toString().equals(getString(R.string.edit_customer_info_j))) {
                 if (etCustomerName != null)
                     etCustomerName.setEnabled(true);
                 if (etCustomerAddress != null)
@@ -269,7 +269,7 @@ public class CustomerDetailFragment extends Fragment {
                     etCustomerPhone.setEnabled(true);
                 if (etCreatedAt != null)
                     etCreatedAt.setEnabled(false);
-                btnEditCustomer.setText(getString(R.string.auto_j_luu_ttkh));
+                btnEditCustomer.setText(getString(R.string.save_customer_info));
             } else {
                 String name = etCustomerName.getText().toString().trim();
                 String address = etCustomerAddress.getText().toString().trim();
@@ -298,16 +298,16 @@ public class CustomerDetailFragment extends Fragment {
                             if (etCreatedAt != null)
                                 etCreatedAt.setEnabled(false);
                             btnEditCustomer.setText(getString(R.string.edit));
-                            ToastUtils.showShort(requireContext(), getString(R.string.auto_j_cap_nhat_thanh_cong));
+                            ToastUtils.showShort(requireContext(), getString(R.string.update_success));
                         },
-                        error -> ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi_cap_nhat) + error));
+                        error -> ToastUtils.showShort(requireContext(), getString(R.string.update_error_prefix) + error));
             }
         });
 
         btnExport.setOnClickListener(v -> {
             String[] options = { "Excel", "PDF" };
             new AlertDialog.Builder(requireContext())
-                    .setTitle(getString(R.string.auto_j_chon_dinh_dang_xuat))
+                    .setTitle(getString(R.string.choose_export_format))
                     .setItems(options, (dialog, which) -> {
                         if (which == 0) {
                             exportCustomerToExcel();
@@ -404,7 +404,7 @@ public class CustomerDetailFragment extends Fragment {
                 }
                 if (addDebtBtnUpload != null) {
                     addDebtBtnUpload.setEnabled(false);
-                    addDebtBtnUpload.setText(getString(R.string.auto_j_dang_upload));
+                    addDebtBtnUpload.setText(getString(R.string.uploading));
                 }
                 uploadImageToSupabase(selectedImageUri, new OnImageUploadListener() {
                     @Override
@@ -413,9 +413,9 @@ public class CustomerDetailFragment extends Fragment {
                             uploadedImageUrl = url;
                             if (addDebtBtnUpload != null) {
                                 addDebtBtnUpload.setEnabled(false);
-                                addDebtBtnUpload.setText(getString(R.string.auto_j_da_upload));
+                                addDebtBtnUpload.setText(getString(R.string.uploaded));
                             }
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_anh_thanh_cong));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_image_success));
                         });
                     }
 
@@ -426,7 +426,7 @@ public class CustomerDetailFragment extends Fragment {
                                 addDebtBtnUpload.setEnabled(true);
                                 addDebtBtnUpload.setText("Upload");
                             }
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_anh_that_bai));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_image_failed));
                         });
                     }
                 }, true);
@@ -504,7 +504,7 @@ public class CustomerDetailFragment extends Fragment {
             }
         });
         builder.setView(dialogView);
-        builder.setPositiveButton(getString(R.string.auto_j_them), (dialog, which) -> {
+        builder.setPositiveButton(getString(R.string.add_action_j), (dialog, which) -> {
             long amount = 0;
             try {
                 String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]",
@@ -526,7 +526,7 @@ public class CustomerDetailFragment extends Fragment {
                 debt.setImageUrl(uploadedImageUrl);
             }
             firebaseHelper.addDebt(debt, this::loadDebts,
-                    err -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_them_no) + err));
+                    err -> ToastUtils.showShort(getContext(), getString(R.string.add_debt_error_prefix) + err));
         });
         builder.setNegativeButton(getString(R.string.cancel), null);
         builder.show();
@@ -643,7 +643,7 @@ public class CustomerDetailFragment extends Fragment {
                     String amountStr = etPaymentAmount.getText().toString().replace(".", "").replace(",", "")
                             .replaceAll("[^\\d]", "");
                     if (amountStr.isEmpty()) {
-                        etPaymentAmount.setError(getString(R.string.auto_j_vui_long_nhap_so_tien));
+                        etPaymentAmount.setError(getString(R.string.please_enter_amount));
                         return;
                     }
                     long amount = 0;
@@ -652,7 +652,7 @@ public class CustomerDetailFragment extends Fragment {
                     } catch (Exception ignored) {
                     }
                     if (amount <= 0) {
-                        etPaymentAmount.setError(getString(R.string.auto_j_so_tien_phai_0));
+                        etPaymentAmount.setError(getString(R.string.amount_must_be_positive));
                         return;
                     }
                     String note = etPaymentNote.getText().toString();
@@ -686,16 +686,16 @@ public class CustomerDetailFragment extends Fragment {
                                                     loadDebts();
                                                 });
                                     }
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_da_ghi_nhan_thanh_toan));
+                                    ToastUtils.showShort(getContext(), getString(R.string.payment_recorded));
                                     loadPayments();
                                     loadDebtAndPaymentForCustomer(debt.getCustomer_id());
                                     payDialog.dismiss();
                                 })
                                 .addOnFailureListener(e -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_kiem_tra_thanh_toan) + e.getMessage());
+                                    ToastUtils.showShort(getContext(), getString(R.string.check_payment_error_prefix) + e.getMessage());
                                 });
                     }, error -> {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error);
+                        ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error);
                     });
                 });
                 btnCancelPayment.setOnClickListener(cancelV -> payDialog.dismiss());
@@ -744,7 +744,7 @@ public class CustomerDetailFragment extends Fragment {
             btnSave.setEnabled(false);
             btnPay.setEnabled(false);
             btnPay.setBackgroundColor(Color.parseColor("#B8B8B8"));
-            btnSave.setText(getString(R.string.auto_j_da_thanh_toan));
+            btnSave.setText(getString(R.string.paid_status));
         } else {
             btnSave.setText(getString(R.string.edit));
         }
@@ -791,18 +791,18 @@ public class CustomerDetailFragment extends Fragment {
         if (btnUpload != null) {
             btnUpload.setOnClickListener(v -> {
                 if (newSelectedImageUri[0] == null) {
-                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_chua_chon_anh));
+                    ToastUtils.showShort(getContext(), getString(R.string.no_image_selected));
                     return;
                 }
                 btnUpload.setEnabled(false);
-                btnUpload.setText(getString(R.string.auto_j_dang_upload));
+                btnUpload.setText(getString(R.string.uploading));
                 uploadImageToSupabase(newSelectedImageUri[0], new OnImageUploadListener() {
                     @Override
                     public void onSuccess(String url) {
                         requireActivity().runOnUiThread(() -> {
                             newImageUrl[0] = url;
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_thanh_cong));
-                            btnUpload.setText(getString(R.string.auto_j_da_upload));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_success_j));
+                            btnUpload.setText(getString(R.string.uploaded));
                             btnUpload.setEnabled(true);
                             if (imgPreview != null) {
                                 imgPreview.setVisibility(View.VISIBLE);
@@ -817,7 +817,7 @@ public class CustomerDetailFragment extends Fragment {
                     @Override
                     public void onFailure(String error) {
                         requireActivity().runOnUiThread(() -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_failed_j));
                             btnUpload.setEnabled(true);
                             btnUpload.setText("Upload");
                         });
@@ -902,18 +902,18 @@ public class CustomerDetailFragment extends Fragment {
                         .update(updates)
                         .addOnSuccessListener(aVoid -> {
                             loadDebts();
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_da_luu_phieu_no));
+                            ToastUtils.showShort(getContext(), getString(R.string.debt_receipt_saved));
                             dialog.dismiss();
                         })
                         .addOnFailureListener(
-                                e -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_cap_nhat) + e.getMessage()));
+                                e -> ToastUtils.showShort(getContext(), getString(R.string.update_error_prefix) + e.getMessage()));
             }
         });
     }
 
     // private void showEditDebtDialog(Debt debt) {
     // AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-    // builder.setTitle(getString(R.string.auto_j_sua_phieu_no));
+    // builder.setTitle(getString(R.string.edit_debt_receipt));
     // LayoutInflater inflater = LayoutInflater.from(getContext());
     // View dialogView = inflater.inflate(R.layout.dialog_debt, null);
     // final EditText etAmount = dialogView.findViewById(R.id.etAmount);
@@ -1000,8 +1000,8 @@ public class CustomerDetailFragment extends Fragment {
 
     private void confirmDeleteDebt(Debt debt) {
         new AlertDialog.Builder(getContext())
-                .setTitle(getString(R.string.auto_j_xoa_phieu_no))
-                .setMessage(getString(R.string.auto_j_ban_co_chac_muon_xoa_phieu_no))
+                .setTitle(getString(R.string.delete_debt_receipt))
+                .setMessage(getString(R.string.confirm_delete_receipt))
                 .setPositiveButton(getString(R.string.delete), (dialog, which) -> {
                     FirebaseFirestore.getInstance().collection("debts")
                             .document(debt.getId())
@@ -1010,11 +1010,11 @@ public class CustomerDetailFragment extends Fragment {
                                 loadDebts();
                                 ToastUtils.showShort(
                                         requireContext(),
-                                        getString(R.string.auto_j_da_xoa_phieu_no));
+                                        getString(R.string.debt_receipt_deleted));
                             })
                             .addOnFailureListener(e -> ToastUtils.showShort(
                                     requireContext(),
-                                    getString(R.string.auto_j_loi_xoa) + e.getMessage()));
+                                    getString(R.string.delete_error_prefix) + e.getMessage()));
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
@@ -1031,9 +1031,9 @@ public class CustomerDetailFragment extends Fragment {
                             etCustomerName.setText(customer.getName());
                             etCustomerPhone.setText(customer.getPhone());
                             etCustomerAddress
-                                    .setText(customer.getAddress() != null ? customer.getAddress() : getString(R.string.auto_j_chua_co_dia_chi));
+                                    .setText(customer.getAddress() != null ? customer.getAddress() : getString(R.string.no_address));
                             etCustomerDesc.setText(
-                                    customer.getDescription() != null ? customer.getDescription() : getString(R.string.auto_j_chua_co_ghi_chu));
+                                    customer.getDescription() != null ? customer.getDescription() : getString(R.string.no_note));
                             etCreatedAt.setText(formatDate(customer.getCreated_at()));
                             etUpdatedAt.setText(formatDate(customer.getUpdated_at()));
                             if (imgAvatar != null) {
@@ -1056,7 +1056,7 @@ public class CustomerDetailFragment extends Fragment {
                 }
             }
         }, error -> {
-            ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi) + error);
+            ToastUtils.showShort(requireContext(), getString(R.string.error_prefix_j) + error);
         });
     }
 
@@ -1111,9 +1111,9 @@ public class CustomerDetailFragment extends Fragment {
 
     private void updateDebtUI(long totalDebt, long totalPaid) {
         long remain = totalDebt - totalPaid;
-        etDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.auto_j_dd), totalDebt));
-        etPaidAmount.setText(String.format(java.util.Locale.getDefault(), getString(R.string.auto_j_dd), totalPaid));
-        etRemainDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.auto_j_dd), remain));
+        etDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalDebt));
+        etPaidAmount.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalPaid));
+        etRemainDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), remain));
     }
 
 
@@ -1144,7 +1144,7 @@ public class CustomerDetailFragment extends Fragment {
                     updateStats();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.auto_j_loi) + error);
+                    ToastUtils.showShort(requireContext(), getString(R.string.error_prefix_j) + error);
                 });
     }
 
@@ -1161,9 +1161,9 @@ public class CustomerDetailFragment extends Fragment {
             }
         }
 
-        etDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.auto_j_dd), totalDebt + paid));
-        etPaidAmount.setText(String.format(java.util.Locale.getDefault(), getString(R.string.auto_j_dd), paid));
-        etRemainDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.auto_j_dd), totalDebt));
+        etDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalDebt + paid));
+        etPaidAmount.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), paid));
+        etRemainDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalDebt));
     }
 
 
@@ -1172,18 +1172,18 @@ public class CustomerDetailFragment extends Fragment {
             btnAddPayment.setOnClickListener(v -> {
                 long remainDebt = 0;
                 try {
-                    String remainStr = etRemainDebt.getText().toString().replace(getString(R.string.auto_j_d), "").replace(".", "")
+                    String remainStr = etRemainDebt.getText().toString().replace(getString(R.string.currency_symbol), "").replace(".", "")
                             .replace(",", "").replaceAll("[^\\d]", "").trim();
                     if (!remainStr.isEmpty())
                         remainDebt = Long.parseLong(remainStr);
                 } catch (Exception ignored) {
                 }
                 if (remainDebt <= 0) {
-                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_khong_con_no_de_thanh_toan));
+                    ToastUtils.showShort(getContext(), getString(R.string.no_debt_to_pay));
                     return;
                 }
                 AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-                builder.setTitle(getString(R.string.auto_j_thanh_toan_cong_no));
+                builder.setTitle(getString(R.string.pay_debt));
                 LayoutInflater inflater = LayoutInflater.from(getContext());
                 View dialogView = inflater.inflate(R.layout.dialog_payment, null);
                 EditText etPaymentAmount = dialogView.findViewById(R.id.etPaymentAmount);
@@ -1213,7 +1213,7 @@ public class CustomerDetailFragment extends Fragment {
                     String amountStr = etPaymentAmount.getText().toString().replace(".", "").replace(",", "")
                             .replaceAll("[^\\d]", "");
                     if (amountStr.isEmpty()) {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_vui_long_nhap_so_tien_1));
+                        ToastUtils.showShort(getContext(), getString(R.string.please_enter_amount_excl));
                         return;
                     }
                     long amount = 0;
@@ -1222,7 +1222,7 @@ public class CustomerDetailFragment extends Fragment {
                     } catch (Exception ignored) {
                     }
                     if (amount <= 0) {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_so_tien_phai_0_1));
+                        ToastUtils.showShort(getContext(), getString(R.string.amount_must_be_positive_excl));
                         return;
                     }
                     String note = etPaymentNote.getText().toString();
@@ -1272,9 +1272,9 @@ public class CustomerDetailFragment extends Fragment {
                         loadDebts();
                         loadDebtAndPaymentForCustomer(customerId);
                         dialog.dismiss();
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_da_thanh_toan_1));
+                        ToastUtils.showShort(getContext(), getString(R.string.paid_status_excl));
                     }, error -> {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_thanh_toan) + error);
+                        ToastUtils.showShort(getContext(), getString(R.string.payment_error_prefix) + error);
                     });
                 });
                 btnCancel.setOnClickListener(cancelV -> dialog.dismiss());
@@ -1297,7 +1297,7 @@ public class CustomerDetailFragment extends Fragment {
         try {
             if (s == null)
                 return 0;
-            String clean = s.replace(getString(R.string.auto_j_d), "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "")
+            String clean = s.replace(getString(R.string.currency_symbol), "").replace("vnd", "").replace("VND", "").replace(".", "").replace(",", "")
                     .replaceAll("[^\\d]", "").trim();
             if (clean.isEmpty())
                 return 0;
@@ -1314,7 +1314,7 @@ public class CustomerDetailFragment extends Fragment {
         isExporting = true;
         if (btnExport != null) {
             btnExport.setEnabled(false);
-            btnExport.setText(getString(R.string.auto_j_dang_xuat_1));
+            btnExport.setText(getString(R.string.exporting));
             btnExport.setAlpha(0.6f);
         }
         final AlertDialog progressDialog = showProgressDialog();
@@ -1328,9 +1328,9 @@ public class CustomerDetailFragment extends Fragment {
             FileOutputStream fos = null;
             String savedPath = null;
             try {
-                String[] headers = { "STT", getString(R.string.auto_j_ten_khach_hang), getString(R.string.auto_j_dia_chi), getString(R.string.auto_j_ghi_chu_phieu_no), getString(R.string.auto_j_ngay_tao_tk),
-                        getString(R.string.auto_j_ngay_cap_nhat_tk), getString(R.string.auto_j_dien_thoai), getString(R.string.auto_j_so_tien_phieu_no), getString(R.string.auto_j_trang_thai), getString(R.string.auto_j_ngay_tao_phieu_no),
-                        getString(R.string.auto_j_ngay_den_han) };
+                String[] headers = { "STT", getString(R.string.customer_name_j), getString(R.string.address_j), getString(R.string.debt_receipt_note), getString(R.string.account_created_date),
+                        getString(R.string.account_updated_date), getString(R.string.phone_j), getString(R.string.receipt_amount), getString(R.string.status_label), getString(R.string.receipt_created_date),
+                        getString(R.string.due_date_j) };
                 Customer customer = new Customer();
                 customer.setName(etCustomerName.getText().toString());
                 customer.setAddress(etCustomerAddress.getText().toString());
@@ -1379,7 +1379,7 @@ public class CustomerDetailFragment extends Fragment {
                         row.createCell(7).setCellValue(formatMoney(d.getAmount()));
                         row.createCell(8)
                                 .setCellValue(d.getStatus() != null
-                                        ? Objects.equals(d.getStatus(), "paid") ? getString(R.string.auto_j_da_tra) : getString(R.string.auto_j_chua_tra)
+                                        ? Objects.equals(d.getStatus(), "paid") ? getString(R.string.paid_j) : getString(R.string.unpaid_j)
                                         : "");
                         row.createCell(9).setCellValue(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "");
                         row.createCell(10).setCellValue(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "");
@@ -1387,9 +1387,9 @@ public class CustomerDetailFragment extends Fragment {
                 }
 
                 Row summaryRow = sheet.createRow(rowNum++);
-                summaryRow.createCell(2).setCellValue(getString(R.string.auto_j_tong_no));
-                summaryRow.createCell(5).setCellValue(getString(R.string.auto_j_da_thu));
-                summaryRow.createCell(8).setCellValue(getString(R.string.auto_j_con_no));
+                summaryRow.createCell(2).setCellValue(getString(R.string.total_debt_upper));
+                summaryRow.createCell(5).setCellValue(getString(R.string.total_paid_upper));
+                summaryRow.createCell(8).setCellValue(getString(R.string.remaining_debt_upper));
 
                 Row valueRow = sheet.createRow(rowNum++);
                 valueRow.createCell(2).setCellValue(formatMoney(tongNo));
@@ -1397,8 +1397,8 @@ public class CustomerDetailFragment extends Fragment {
                 valueRow.createCell(8).setCellValue(formatMoney(conNo));
 
                 Sheet paymentsSheet = workbook.createSheet("ThanhToan");
-                String[] payHeaders = { "STT", getString(R.string.auto_j_ten_khach_hang), getString(R.string.auto_j_so_tien), getString(R.string.auto_j_ghi_chu), getString(R.string.auto_j_ngay_thanh_toan),
-                        getString(R.string.auto_j_thuoc_phieu_no) };
+                String[] payHeaders = { "STT", getString(R.string.customer_name_j), getString(R.string.amount_j), getString(R.string.note_j), getString(R.string.payment_date_j),
+                        getString(R.string.belongs_to_receipt) };
                 Row payHeaderRow = paymentsSheet.createRow(0);
                 for (int i = 0; i < payHeaders.length; i++) {
                     payHeaderRow.createCell(i).setCellValue(payHeaders[i]);
@@ -1417,7 +1417,7 @@ public class CustomerDetailFragment extends Fragment {
                     totalPayments += p.getAmount();
                 }
                 Row paySummaryRow = paymentsSheet.createRow(payRowNum++);
-                paySummaryRow.createCell(1).setCellValue(getString(R.string.auto_j_tong_da_thu));
+                paySummaryRow.createCell(1).setCellValue(getString(R.string.total_collected_upper));
                 paySummaryRow.createCell(2).setCellValue(formatMoney(totalPayments));
 
                 // Lưu file
@@ -1432,7 +1432,7 @@ public class CustomerDetailFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing())
                         progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.auto_j_da_xuat_file) + finalPath);
+                    ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + finalPath);
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
                         btnExport.setText("Export");
@@ -1445,7 +1445,7 @@ public class CustomerDetailFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing())
                         progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.auto_j_loi_xuat_excel) + msg);
+                    ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + msg);
                     // Restore export button state on error
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
@@ -1475,7 +1475,7 @@ public class CustomerDetailFragment extends Fragment {
         isExporting = true;
         if (btnExport != null) {
             btnExport.setEnabled(false);
-            btnExport.setText(getString(R.string.auto_j_dang_xuat_1));
+            btnExport.setText(getString(R.string.exporting));
             btnExport.setAlpha(0.6f);
         }
         final AlertDialog progressDialog = showProgressDialog();
@@ -1514,17 +1514,17 @@ public class CustomerDetailFragment extends Fragment {
                 int y = margin;
                 int left = margin;
 
-                canvas.drawText(getString(R.string.auto_j_thong_tin_khach_hang), left, y, titlePaint);
+                canvas.drawText(getString(R.string.customer_info_j), left, y, titlePaint);
                 y += 28;
 
                 String custName = etCustomerName != null ? etCustomerName.getText().toString() : "";
                 String custAddr = etCustomerAddress != null ? etCustomerAddress.getText().toString() : "";
                 String custPhone = etCustomerPhone != null ? etCustomerPhone.getText().toString() : "";
-                canvas.drawText(getString(R.string.auto_j_ho_ten) + custName, left, y, regular);
+                canvas.drawText(getString(R.string.full_name_prefix) + custName, left, y, regular);
                 y += 18;
-                canvas.drawText(getString(R.string.auto_j_dia_chi_1) + custAddr, left, y, regular);
+                canvas.drawText(getString(R.string.address_prefix_j) + custAddr, left, y, regular);
                 y += 18;
-                canvas.drawText(getString(R.string.auto_j_dien_thoai_1) + custPhone, left, y, regular);
+                canvas.drawText(getString(R.string.phone_prefix_j) + custPhone, left, y, regular);
                 y += 22;
 
                 // Table columns (x positions)
@@ -1537,11 +1537,11 @@ public class CustomerDetailFragment extends Fragment {
 
                 // Header row
                 canvas.drawText("STT", colSTT, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_ghi_chu_phieu_no), colDesc, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_so_tien), colAmount, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_trang_thai), colStatus, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_ngay_tao), colCreated, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_ngay_den_han), colDue, y, headerPaint);
+                canvas.drawText(getString(R.string.debt_receipt_note), colDesc, y, headerPaint);
+                canvas.drawText(getString(R.string.amount_j), colAmount, y, headerPaint);
+                canvas.drawText(getString(R.string.status_label), colStatus, y, headerPaint);
+                canvas.drawText(getString(R.string.created_date_j), colCreated, y, headerPaint);
+                canvas.drawText(getString(R.string.due_date_j), colDue, y, headerPaint);
                 y += 20;
 
                 int rowHeight = 20;
@@ -1560,7 +1560,7 @@ public class CustomerDetailFragment extends Fragment {
                     canvas.drawText(truncateTextToWidth(desc, regular, colAmount - colDesc - 6), colDesc, y, regular);
                     canvas.drawText(formatMoney(d.getAmount()), colAmount, y, regular);
                     canvas.drawText(
-                            d.getStatus() != null ? Objects.equals(d.getStatus(), "paid") ? getString(R.string.auto_j_da_tra) : getString(R.string.auto_j_chua_tra) : "",
+                            d.getStatus() != null ? Objects.equals(d.getStatus(), "paid") ? getString(R.string.paid_j) : getString(R.string.unpaid_j) : "",
                             colStatus, y, regular);
                     canvas.drawText(d.getCreated_at() > 0 ? formatDate(d.getCreated_at()) : "", colCreated, y, regular);
                     canvas.drawText(d.getDue_date() > 0 ? formatDate(d.getDue_date()) : "", colDue, y, regular);
@@ -1568,11 +1568,11 @@ public class CustomerDetailFragment extends Fragment {
                 }
 
                 y += 10;
-                canvas.drawText(getString(R.string.auto_j_tong_no_1) + formatMoney(uiTongNo), left, y, headerPaint);
+                canvas.drawText(getString(R.string.total_debt_prefix) + formatMoney(uiTongNo), left, y, headerPaint);
                 y += 18;
-                canvas.drawText(getString(R.string.auto_j_da_thu_1) + formatMoney(uiDaThu), left, y, headerPaint);
+                canvas.drawText(getString(R.string.total_paid_prefix) + formatMoney(uiDaThu), left, y, headerPaint);
                 y += 18;
-                canvas.drawText(getString(R.string.auto_j_con_no_1) + formatMoney(uiConNo), left, y, headerPaint);
+                canvas.drawText(getString(R.string.remaining_debt_prefix) + formatMoney(uiConNo), left, y, headerPaint);
                 document.finishPage(page);
 
                 // --- Page(s) for Payments ---
@@ -1585,9 +1585,9 @@ public class CustomerDetailFragment extends Fragment {
                 y += 28;
 
                 canvas.drawText("STT", colSTT, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_so_tien), colAmount, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_ghi_chu), colDesc, y, headerPaint);
-                canvas.drawText(getString(R.string.auto_j_ngay_thanh_toan), colCreated, y, headerPaint);
+                canvas.drawText(getString(R.string.amount_j), colAmount, y, headerPaint);
+                canvas.drawText(getString(R.string.note_j), colDesc, y, headerPaint);
+                canvas.drawText(getString(R.string.payment_date_j), colCreated, y, headerPaint);
                 y += 20;
 
                 long totalPayments = 0;
@@ -1610,7 +1610,7 @@ public class CustomerDetailFragment extends Fragment {
                     totalPayments += p.getAmount();
                 }
                 y += 8;
-                canvas.drawText(getString(R.string.auto_j_tong_da_thu_1) + formatMoney(totalPayments), left, y, headerPaint);
+                canvas.drawText(getString(R.string.total_collected_prefix) + formatMoney(totalPayments), left, y, headerPaint);
                 document.finishPage(page);
 
                 String fileName = "ThongTinKhachHang_"
@@ -1625,7 +1625,7 @@ public class CustomerDetailFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing())
                         progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.auto_j_da_xuat_file) + finalPath);
+                    ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + finalPath);
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
                         btnExport.setText("Export");
@@ -1638,7 +1638,7 @@ public class CustomerDetailFragment extends Fragment {
                 requireActivity().runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing())
                         progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.auto_j_loi_xuat_pdf) + msg);
+                    ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + msg);
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
                         btnExport.setText("Export");
@@ -1687,7 +1687,7 @@ public class CustomerDetailFragment extends Fragment {
         pbParams.bottomMargin = pad;
         progressBar.setLayoutParams(pbParams);
         TextView textView = new TextView(requireContext());
-        textView.setText(getString(R.string.auto_j_dang_xuat_file_vui_long_cho));
+        textView.setText(getString(R.string.exporting_file_please_wait));
         textView.setTextSize(16);
         textView.setPadding(0, 0, 0, 0);
         textView.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1840,10 +1840,10 @@ public class CustomerDetailFragment extends Fragment {
                 }
 
                 ToastUtils.showShort(getContext(),
-                        getString(R.string.auto_j_da_luu_anh_vao_thu_vien));
+                        getString(R.string.image_saved_to_gallery));
             } catch (Exception e) {
                 ToastUtils.showShort(getContext(),
-                        getString(R.string.auto_j_luu_anh_that_bai));
+                        getString(R.string.save_image_failed));
             }
         });
     }
@@ -1933,7 +1933,7 @@ public class CustomerDetailFragment extends Fragment {
                     imgPreview.setVisibility(View.VISIBLE);
                     imgPreview.setImageURI(selectedImageUri[0]);
                 }
-                btnPickImage.setText(getString(R.string.auto_j_dang_upload_anh));
+                btnPickImage.setText(getString(R.string.uploading_image_j));
                 btnPickImage.setEnabled(false);
                 btnSave.setEnabled(false);
 
@@ -1942,8 +1942,8 @@ public class CustomerDetailFragment extends Fragment {
                     public void onSuccess(String url) {
                         requireActivity().runOnUiThread(() -> {
                             uploadedImageUrl[0] = url;
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_thanh_cong_1));
-                            btnPickImage.setText(getString(R.string.auto_j_doi_anh_khac));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_success_excl));
+                            btnPickImage.setText(getString(R.string.change_image));
                             btnPickImage.setEnabled(true);
                             btnSave.setEnabled(true);
                         });
@@ -1952,8 +1952,8 @@ public class CustomerDetailFragment extends Fragment {
                     @Override
                     public void onFailure(String error) {
                         requireActivity().runOnUiThread(() -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai_1) + error);
-                            btnPickImage.setText(getString(R.string.auto_j_chon_lai_anh_tai_len));
+                            ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
+                            btnPickImage.setText(getString(R.string.reselect_image));
                             btnPickImage.setEnabled(true);
                             btnSave.setEnabled(true);
                             imgPreview.setVisibility(View.GONE);
@@ -1971,7 +1971,7 @@ public class CustomerDetailFragment extends Fragment {
         btnSave.setOnClickListener(v -> {
             String productName = etProductName.getText().toString().trim();
             if (productName.isEmpty()) {
-                etProductName.setError(getString(R.string.auto_j_vui_long_nhap_ten_san_pham));
+                etProductName.setError(getString(R.string.please_enter_product_name));
                 return;
             }
             Warranty warranty = new Warranty();
@@ -1985,15 +1985,15 @@ public class CustomerDetailFragment extends Fragment {
             }
 
             btnSave.setEnabled(false);
-            btnSave.setText(getString(R.string.auto_j_dang_luu_1));
+            btnSave.setText(getString(R.string.saving_j));
 
             firebaseHelper.addWarranty(warranty,
                     () -> {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_da_them_bao_hanh));
+                        ToastUtils.showShort(getContext(), getString(R.string.warranty_added));
                         loadWarranties();
                         dialog.dismiss();
                     },
-                    error -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error));
+                    error -> ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error));
         });
         dialog.show();
     }
@@ -2027,13 +2027,13 @@ public class CustomerDetailFragment extends Fragment {
         long now = System.currentTimeMillis() / 1000L;
         long diff = warranty.getEnd_date() - now;
         if (diff < 0) {
-            tvStatus.setText(getString(R.string.auto_j_het_han));
+            tvStatus.setText(getString(R.string.expired_j));
             tvStatus.setBackgroundColor(Color.parseColor("#F44336"));
         } else if (diff <= 7 * 24 * 3600) {
-            tvStatus.setText(getString(R.string.auto_j_sap_het_han) + (diff / 86400) + getString(R.string.auto_j_ngay));
+            tvStatus.setText(getString(R.string.expiring_soon_prefix) + (diff / 86400) + getString(R.string.days_suffix));
             tvStatus.setBackgroundColor(Color.parseColor("#FF9800"));
         } else {
-            tvStatus.setText(getString(R.string.auto_j_con_han));
+            tvStatus.setText(getString(R.string.valid_j));
             tvStatus.setBackgroundColor(Color.parseColor("#4CAF50"));
         }
 
@@ -2086,7 +2086,7 @@ public class CustomerDetailFragment extends Fragment {
                             imgPreview.setImageURI(selectedImageUri[0]);
                             imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
                         }
-                        btnPickImage.setText(getString(R.string.auto_j_dang_upload_anh));
+                        btnPickImage.setText(getString(R.string.uploading_image_j));
                         btnPickImage.setEnabled(false);
                         btnEdit.setEnabled(false);
 
@@ -2095,8 +2095,8 @@ public class CustomerDetailFragment extends Fragment {
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     uploadedImageUrl[0] = url;
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_thanh_cong_1));
-                                    btnPickImage.setText(getString(R.string.auto_j_doi_anh_khac));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_success_excl));
+                                    btnPickImage.setText(getString(R.string.change_image));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
                                 });
@@ -2105,8 +2105,8 @@ public class CustomerDetailFragment extends Fragment {
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_upload_that_bai_1) + error);
-                                    btnPickImage.setText(getString(R.string.auto_j_chon_lai_anh_tai_len));
+                                    ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
+                                    btnPickImage.setText(getString(R.string.reselect_image));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
 
@@ -2150,7 +2150,7 @@ public class CustomerDetailFragment extends Fragment {
             } else {
                 String productName = etProductName.getText().toString().trim();
                 if (productName.isEmpty()) {
-                    etProductName.setError(getString(R.string.auto_j_vui_long_nhap_ten_san_pham));
+                    etProductName.setError(getString(R.string.please_enter_product_name));
                     return;
                 }
                 // Update the existing warranty object
@@ -2169,11 +2169,11 @@ public class CustomerDetailFragment extends Fragment {
                 updates.put("status", endSeconds[0] > (System.currentTimeMillis() / 1000L) ? "active" : "expired");
 
                 btnEdit.setEnabled(false);
-                btnEdit.setText(getString(R.string.auto_j_dang_luu_1));
+                btnEdit.setText(getString(R.string.saving_j));
 
                 firebaseHelper.updateWarranty(warranty.getId(), updates,
                         () -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_da_cap_nhat_bao_hanh));
+                            ToastUtils.showShort(getContext(), getString(R.string.warranty_updated_j));
                             btnEdit.setEnabled(true);
                             btnEdit.setText(getString(R.string.edit));
                             etProductName.setEnabled(false);
@@ -2184,7 +2184,7 @@ public class CustomerDetailFragment extends Fragment {
                             loadWarranties();
                         },
                         error -> {
-                            ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error);
+                            ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error);
                             btnEdit.setEnabled(true);
                             btnEdit.setText(getString(R.string.edit));
                         });
@@ -2193,18 +2193,18 @@ public class CustomerDetailFragment extends Fragment {
 
         btnDelete.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
-                    .setTitle(getString(R.string.auto_j_xoa_bao_hanh))
-                    .setMessage(getString(R.string.auto_j_ban_co_chac_muon_xoa_bao_hanh) + warranty.getProduct_name() + "\"?")
+                    .setTitle(getString(R.string.delete_warranty_j))
+                    .setMessage(getString(R.string.confirm_delete_warranty_prefix) + warranty.getProduct_name() + "\"?")
                     .setPositiveButton(getString(R.string.delete), (d, w) -> {
                         firebaseHelper.deleteWarranty(warranty.getId(),
                                 () -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.auto_j_da_xoa_bao_hanh));
+                                    ToastUtils.showShort(getContext(), getString(R.string.warranty_deleted_j));
                                     loadWarranties();
                                     dialog.dismiss();
                                 },
-                                error -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi) + error));
+                                error -> ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error));
                     })
-                    .setNegativeButton(getString(R.string.auto_j_huy), null)
+                    .setNegativeButton(getString(R.string.cancel_action_j), null)
                     .show();
         });
 

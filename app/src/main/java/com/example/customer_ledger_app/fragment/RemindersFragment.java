@@ -75,7 +75,7 @@ public class RemindersFragment extends Fragment {
                                     ToastUtils.showShort(getContext(), getString(R.string.payment_success));
                                     loadReminders();
                                 },
-                                err -> ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_thanh_toan) + err)
+                                err -> ToastUtils.showShort(getContext(), getString(R.string.payment_error_prefix) + err)
                         );
                     }
                 });
@@ -144,7 +144,7 @@ public class RemindersFragment extends Fragment {
                                         debt.setAmount(remain);
                                         debt.setStatus("unpaid");
                                         debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
-                                        debt.setDescription(getString(R.string.auto_j_con) + debtCountMap.getOrDefault(customerId, 0) + getString(R.string.auto_j_phieu_no));
+                                        debt.setDescription(getString(R.string.remaining_prefix) + debtCountMap.getOrDefault(customerId, 0) + getString(R.string.receipts_suffix));
                                         // Gán id của debt gần nhất để sửa ngày hạn không bị null
                                         debt.setId(latestDebtIdMap.get(customerId));
                                         reminders.add(debt);
@@ -154,17 +154,17 @@ public class RemindersFragment extends Fragment {
                                 updateStats();
                             },
                             error -> {
-                                ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_tai_danh_sach_phieu_no) + error);
+                                ToastUtils.showShort(getContext(), getString(R.string.load_receipts_error) + error);
                             }
                         );
                     },
                     error -> {
-                        ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_tai_danh_sach_khach_hang) + error);
+                        ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
                     }
                 );
             },
             error -> {
-                ToastUtils.showShort(getContext(), getString(R.string.auto_j_loi_tai_danh_sach_khach_hang) + error);
+                ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
             }
         );
     }

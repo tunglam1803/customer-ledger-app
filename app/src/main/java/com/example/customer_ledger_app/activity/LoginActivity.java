@@ -73,26 +73,26 @@ public class LoginActivity extends AppCompatActivity {
 
         // Validation
         if (email.isEmpty()) {
-            etEmail.setError(getString(R.string.auto_j_vui_long_nhap_email));
+            etEmail.setError(getString(R.string.please_enter_email));
             etEmail.requestFocus();
             return;
         }
 
         if (password.isEmpty()) {
-            etPassword.setError(getString(R.string.auto_j_vui_long_nhap_mat_khau));
+            etPassword.setError(getString(R.string.please_enter_password));
             etPassword.requestFocus();
             return;
         }
 
         if (password.length() < 6) {
-            etPassword.setError(getString(R.string.auto_j_mat_khau_phai_co_it_nhat_6_ky));
+            etPassword.setError(getString(R.string.password_min_length));
             etPassword.requestFocus();
             return;
         }
 
         // Show loading
         btnLogin.setEnabled(false);
-        btnLogin.setText(getString(R.string.auto_j_dang_dang_nhap));
+        btnLogin.setText(getString(R.string.logging_in));
 
         // Firebase Sign In
         auth.signInWithEmailAndPassword(email, password)
@@ -103,7 +103,7 @@ public class LoginActivity extends AppCompatActivity {
                     // Save login info
                     preferencesHelper.saveLogin(userId, email);
 
-                    ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_dang_nhap_thanh_cong));
+                    ToastUtils.showShort(LoginActivity.this, getString(R.string.login_success));
 
                     Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                     startActivity(intent);
@@ -112,17 +112,17 @@ public class LoginActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Log.e(TAG, "Login failed", e);
                     btnLogin.setEnabled(true);
-                    btnLogin.setText(getString(R.string.auto_j_dang_nhap));
+                    btnLogin.setText(getString(R.string.login_action_b));
 
                     String errorMessage = e.getMessage();
 
                     // Handle different error types
                     if (errorMessage != null && errorMessage.contains("no user record")) {
-                        ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_email_khong_ton_tai));
+                        ToastUtils.showShort(LoginActivity.this, getString(R.string.email_not_exist));
                     } else if (errorMessage != null && errorMessage.contains("password is invalid")) {
-                        ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_mat_khau_khong_chinh_xac));
+                        ToastUtils.showShort(LoginActivity.this, getString(R.string.incorrect_password));
                     } else {
-                        ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_dang_nhap_that_bai) + errorMessage);
+                        ToastUtils.showShort(LoginActivity.this, getString(R.string.login_failed) + errorMessage);
                     }
                 });
     }
@@ -134,7 +134,7 @@ public class LoginActivity extends AppCompatActivity {
 
         if (email.equals("test@test.com") && password.equals("123456")) {
             Log.d(TAG, "Demo login successful");
-            ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_dang_nhap_thanh_cong_demo));
+            ToastUtils.showShort(LoginActivity.this, getString(R.string.login_success_demo));
 
             // Save demo user
             preferencesHelper.saveLogin("demo_user_123", email);
@@ -144,7 +144,7 @@ public class LoginActivity extends AppCompatActivity {
             finish();
         } else {
             Log.d(TAG, "Invalid credentials");
-            ToastUtils.showShort(LoginActivity.this, getString(R.string.auto_j_thong_tin_khong_chinh_xac_n_nd));
+            ToastUtils.showShort(LoginActivity.this, getString(R.string.invalid_credentials_demo));
         }
     }
 }
