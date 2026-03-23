@@ -305,14 +305,16 @@ public class CustomerDetailFragment extends Fragment {
         });
 
         btnExport.setOnClickListener(v -> {
-            String[] options = { "Excel", "PDF" };
+            String[] options = { "Excel", "PDF", getString(R.string.vietqr_transfer) };
             new AlertDialog.Builder(requireContext())
                     .setTitle(getString(R.string.choose_export_format))
                     .setItems(options, (dialog, which) -> {
                         if (which == 0) {
                             exportCustomerToExcel();
-                        } else {
+                        } else if (which == 1) {
                             exportCustomerToPdf();
+                        } else {
+                            showVietQRDialog();
                         }
                     })
                     .show();
@@ -329,6 +331,68 @@ public class CustomerDetailFragment extends Fragment {
             });
         }
         return view;
+    }
+
+    private void showVietQRDialog() {
+        PreferencesHelper pref = new PreferencesHelper(requireContext());
+        String bankId = pref.getBankId();
+        String accountNo = pref.getAccountNo();
+        String accountName = pref.getAccountName();
+
+        if (bankId.isEmpty() || accountNo.isEmpty()) {
+            ToastUtils.showLong(requireContext(), getString(R.string.please_config_bank));
+            return;
+        }
+
+        String amountStr = etRemainDebt.getText().toString().replaceAll("[^\\d]", "");
+        long amount = 0;
+        try {
+            amount = Long.parseLong(amountStr);
+        } catch (Exception ignored) {}
+
+        if (amount <= 0) {
+            ToastUtils.showShort(requireContext(), getString(R.string.no_debt_to_pay));
+            return;
+        }
+
+        try {
+            String encodedName = java.net.URLEncoder.encode("Thanh toan no " + customerName, "UTF-8");
+            String encodedAccountName = java.net.URLEncoder.encode(accountName, "UTF-8");
+            String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
+                    "?amount=" + amount +
+                    "&addInfo=" + encodedName +
+                    "&accountName=" + encodedAccountName;
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+            LayoutInflater inflater = requireActivity().getLayoutInflater();
+            View dialogView = inflater.inflate(R.layout.dialog_vietqr, null);
+
+            ImageView imgQR = dialogView.findViewById(R.id.imgVietQR);
+            Button btnShareQR = dialogView.findViewById(R.id.btnShareQR);
+            Button btnCloseQR = dialogView.findViewById(R.id.btnCloseQR);
+
+            Glide.with(this).load(qrUrl).into(imgQR);
+
+            builder.setView(dialogView);
+            AlertDialog dialog = builder.create();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+
+            btnCloseQR.setOnClickListener(v -> dialog.dismiss());
+            btnShareQR.setOnClickListener(v -> {
+                // Feature that shares the QR link or the image
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                shareIntent.putExtra(Intent.EXTRA_TEXT, "Mã QR thanh toán công nợ: \n" + qrUrl);
+                startActivity(Intent.createChooser(shareIntent, "Chia sẻ QR qua..."));
+            });
+
+            dialog.show();
+
+        } catch (Exception e) {
+            ToastUtils.showShort(requireContext(), "Lỗi tạo QR: " + e.getMessage());
+        }
     }
 
 
@@ -1568,11 +1632,54 @@ public class CustomerDetailFragment extends Fragment {
                 }
 
                 y += 10;
+                int totalsStartY = y;
                 canvas.drawText(getString(R.string.total_debt_prefix) + formatMoney(uiTongNo), left, y, headerPaint);
                 y += 18;
                 canvas.drawText(getString(R.string.total_paid_prefix) + formatMoney(uiDaThu), left, y, headerPaint);
                 y += 18;
                 canvas.drawText(getString(R.string.remaining_debt_prefix) + formatMoney(uiConNo), left, y, headerPaint);
+
+                // Tích hợp VietQR Bitmap trực tiếp vào PDF
+                PreferencesHelper pref = new PreferencesHelper(requireContext());
+                String bankId = pref.getBankId();
+                String accountNo = pref.getAccountNo();
+                String accountName = pref.getAccountName();
+
+                if (!bankId.isEmpty() && !accountNo.isEmpty() && uiConNo > 0) {
+                     try {
+                          String encodedName = java.net.URLEncoder.encode("Thanh toan no " + custName, "UTF-8").replace("+", "%20");
+                          String encodedAccountName = java.net.URLEncoder.encode(accountName, "UTF-8").replace("+", "%20");
+                          String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
+                                "?amount=" + uiConNo +
+                                "&addInfo=" + encodedName +
+                                "&accountName=" + encodedAccountName;
+                          
+                          // Sử dụng Glide để tải ảnh đồng bộ trên luồng phụ, an toàn và ổn định hơn HttpURLConnection
+                          android.graphics.Bitmap qrBitmap = com.bumptech.glide.Glide.with(requireContext())
+                                  .asBitmap()
+                                  .load(qrUrl)
+                                  .submit(400, 400)
+                                  .get();
+
+                          if (qrBitmap != null) {
+                              int desiredWidth = 140;
+                              int desiredHeight = (qrBitmap.getHeight() * desiredWidth) / qrBitmap.getWidth();
+                              android.graphics.Bitmap scaledQr = android.graphics.Bitmap.createScaledBitmap(qrBitmap, desiredWidth, desiredHeight, true);
+                              int qrX = pageWidth - margin - desiredWidth;
+                              canvas.drawBitmap(scaledQr, qrX, totalsStartY - 10, null);
+                          }
+                     } catch (Exception e) {
+                         android.util.Log.e("PDF", "Failed to fetch QR via Glide", e);
+                         android.graphics.Paint errPaint = new android.graphics.Paint();
+                         errPaint.setColor(android.graphics.Color.RED);
+                         errPaint.setTextSize(8f);
+                         String errName = "QR ERR: " + e.getClass().getSimpleName();
+                         String errMsg = e.getMessage() != null ? e.getMessage() : "null";
+                         canvas.drawText(errName, pageWidth - margin - 140, totalsStartY, errPaint);
+                         canvas.drawText(truncateTextToWidth(errMsg, errPaint, 140), pageWidth - margin - 140, totalsStartY + 10, errPaint);
+                     }
+                }
+
                 document.finishPage(page);
 
                 // --- Page(s) for Payments ---

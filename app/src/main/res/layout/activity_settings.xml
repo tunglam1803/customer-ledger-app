@@ -55,4 +55,74 @@
             android:text="@string/theme_dark" />
     </RadioGroup>
 
+    <TextView
+        android:id="@+id/tvBankConfigTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/configure_bank"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="?attr/colorOnBackground"
+        android:layout_marginTop="24dp"
+        app:layout_constraintTop_toBottomOf="@id/rgTheme"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/llBankConfig"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="8dp"
+        app:layout_constraintTop_toBottomOf="@id/tvBankConfigTitle">
+
+        <AutoCompleteTextView
+            android:id="@+id/etBankId"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/bank_id_hint"
+            android:completionThreshold="1"
+            android:inputType="textCapCharacters"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_primary"
+            android:layout_marginBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/etAccountNo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/account_no_hint"
+            android:inputType="number"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_primary"
+            android:layout_marginBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/etAccountName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/account_name_hint"
+            android:inputType="textCapCharacters"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:textColor="?attr/colorOnBackground"
+            android:textColorHint="@color/text_secondary"
+            android:background="@drawable/edit_text_primary"
+            android:layout_marginBottom="12dp"/>
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSaveBankConfig"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/save_bank_info"
+            android:textColor="?attr/colorOnPrimary"
+            android:background="@drawable/btn_primary"
+            android:textStyle="bold"/>
+    </LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

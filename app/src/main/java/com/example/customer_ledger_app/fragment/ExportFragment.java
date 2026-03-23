@@ -13,8 +13,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.ImageView;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
+import com.bumptech.glide.Glide;
 
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
@@ -431,7 +433,51 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportQR() {
-        ToastUtils.showShort(requireContext(), getString(R.string.feature_coming_soon));
+        PreferencesHelper pref = new PreferencesHelper(requireContext());
+        String bankId = pref.getBankId();
+        String accountNo = pref.getAccountNo();
+        String accountName = pref.getAccountName();
+
+        if (bankId.isEmpty() || accountNo.isEmpty()) {
+            ToastUtils.showLong(requireContext(), getString(R.string.please_config_bank));
+            return;
+        }
+
+        try {
+            String encodedAccountName = java.net.URLEncoder.encode(accountName, "UTF-8");
+            String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png?accountName=" + encodedAccountName;
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+            LayoutInflater inflater = requireActivity().getLayoutInflater();
+            View dialogView = inflater.inflate(R.layout.dialog_vietqr, null);
+
+            ImageView imgQR = dialogView.findViewById(R.id.imgVietQR);
+            Button btnShareQR = dialogView.findViewById(R.id.btnShareQR);
+            Button btnCloseQR = dialogView.findViewById(R.id.btnCloseQR);
+            TextView tvInstruction = dialogView.findViewById(R.id.tvVietQRInstruction);
+            tvInstruction.setText("Mã QR Thanh Toán chung của Cửa hàng");
+
+            Glide.with(this).load(qrUrl).into(imgQR);
+
+            builder.setView(dialogView);
+            AlertDialog dialog = builder.create();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+
+            btnCloseQR.setOnClickListener(v -> dialog.dismiss());
+            btnShareQR.setOnClickListener(v -> {
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                shareIntent.putExtra(Intent.EXTRA_TEXT, "Mã QR thanh toán cửa hàng: \n" + qrUrl);
+                startActivity(Intent.createChooser(shareIntent, "Chia sẻ QR qua..."));
+            });
+
+            dialog.show();
+
+        } catch (Exception e) {
+            ToastUtils.showShort(requireContext(), "Lỗi tạo QR: " + e.getMessage());
+        }
     }
 
     private String formatDate(Long timestamp) {

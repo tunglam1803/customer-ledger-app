@@ -144,7 +144,7 @@ public class RemindersFragment extends Fragment {
                                         debt.setAmount(remain);
                                         debt.setStatus("unpaid");
                                         debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
-                                        debt.setDescription(getString(R.string.remaining_prefix) + debtCountMap.getOrDefault(customerId, 0) + getString(R.string.receipts_suffix));
+                                        debt.setDescription(getString(R.string.remaining_prefix) +" "+ debtCountMap.getOrDefault(customerId, 0) +" "+ getString(R.string.receipts_suffix));
                                         // Gán id của debt gần nhất để sửa ngày hạn không bị null
                                         debt.setId(latestDebtIdMap.get(customerId));
                                         reminders.add(debt);
