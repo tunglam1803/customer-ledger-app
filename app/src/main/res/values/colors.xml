@@ -3,31 +3,47 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Primary colors -->
-    <color name="colorPrimary">#00796B</color>
-    <color name="colorPrimaryVariant">#005B4F</color>
+    <!-- Primary colors (M3 Teal) -->
+    <color name="colorPrimary">#006B5E</color>
     <color name="colorOnPrimary">#FFFFFF</color>
+    <color name="colorPrimaryContainer">#7BF8E4</color>
+    <color name="colorOnPrimaryContainer">#00201B</color>
+
+    <!-- Secondary colors -->
+    <color name="colorSecondary">#4A635E</color>
+    <color name="colorOnSecondary">#FFFFFF</color>
+    <color name="colorSecondaryContainer">#CCE8E1</color>
+    <color name="colorOnSecondaryContainer">#05201B</color>
 
     <!-- Background / Surface -->
-    <color name="colorBackground">#FFFFFF</color>
-    <color name="colorOnBackground">#000000</color>
-    <color name="colorSurface">#FFFFFF</color>
-    <color name="colorOnSurface">#000000</color>
-    <color name="colorOnET">#FFFFFF</color>
-
-    <!-- Accent / action -->
-    <color name="teal_700">#00796B</color>
-    <color name="teal_200">#03DAC5</color>
+    <color name="colorBackground">#FBFDFA</color>
+    <color name="colorOnBackground">#191C1B</color>
+    <color name="colorSurface">#FBFDFA</color>
+    <color name="colorOnSurface">#191C1B</color>
+    <color name="colorSurfaceVariant">#DBE5E1</color>
+    <color name="colorOnSurfaceVariant">#3F4946</color>
 
     <!-- Error -->
-    <color name="colorError">#B00020</color>
+    <color name="colorError">#BA1A1A</color>
     <color name="colorOnError">#FFFFFF</color>
 
-    <!-- Helpers -->
+    <!-- Outline -->
+    <color name="colorOutline">#6F7976</color>
+    
+    <!-- Custom UI Elements -->
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_paid">#2E7D32</color>
+    <color name="text_remaining">#D32F2F</color>
+    <color name="text_secondary">#757575</color>
+    <color name="bg_pill_red_color">#FFE8EB</color>
+    <color name="bg_pill_green_color">#E8F8F5</color>
+    
+    <!-- Retained legacy colors -->
+    <color name="colorPrimaryVariant">#005B4F</color>
+    <color name="colorOnET">#FFFFFF</color>
+    <color name="teal_700">#00796B</color>
+    <color name="teal_200">#03DAC5</color>
     <color name="black_900">#999999</color>
     <color name="holo_green_dark">#388E3C</color>
-    <!-- Warning / status colors -->
     <color name="warning">#f9a825</color>
-    <!-- Surface variant used for outlines and subtle strokes -->
-    <color name="colorSurfaceVariant">#DDDDDD</color>
 </resources>

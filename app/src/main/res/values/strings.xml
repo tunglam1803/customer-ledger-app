@@ -336,8 +336,8 @@
     <string name="export_pdf_success">Xuất PDF thành công: </string>
     <string name="no_app_for_pdf">Không tìm thấy ứng dụng để mở file PDF. Hãy cài đặt ứng dụng đọc PDF như Adobe Acrobat Reader.</string>
     <string name="feature_coming_soon">Tính năng sắp ra mắt</string>
-    <string name="load_prefix">Tải </string>
-    <string name="customers_suffix"> khách hàng</string>
+    <string name="load_prefix">Tải</string>
+    <string name="customers_suffix">khách hàng</string>
     <string name="enter_payment_amount_j">Nhập số tiền thanh toán</string>
     <string name="remaining_prefix">Còn </string>
     <string name="receipts_suffix"> phiếu nợ</string>

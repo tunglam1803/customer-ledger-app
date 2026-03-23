@@ -154,7 +154,7 @@ public class HomeFragment extends Fragment {
                         }
                     } else {
                         if (getContext() != null) {
-                            ToastUtils.showShort(getContext(), getString(R.string.load_prefix) + customers.size() + getString(R.string.customers_suffix));
+                            ToastUtils.showShort(getContext(), getString(R.string.load_prefix) +" "+ customers.size() +" "+ getString(R.string.customers_suffix));
                         }
                     }
                     if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
