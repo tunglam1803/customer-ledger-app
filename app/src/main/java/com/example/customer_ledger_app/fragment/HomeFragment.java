@@ -48,7 +48,7 @@ public class HomeFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+            Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_home, container, false);
     }
 
@@ -79,15 +79,15 @@ public class HomeFragment extends Fragment {
 
     private void setupRecyclerView() {
         adapter = new CustomerAdapter(
-            customers,
-            totalDebtMap,
-            totalPaidMap,
-            customer -> {
-                Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
-                intent.putExtra("customerId", customer.id);
-                intent.putExtra("customerName", customer.name);
-                startActivity(intent);
-            },
+                customers,
+                totalDebtMap,
+                totalPaidMap,
+                customer -> {
+                    Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
+                    intent.putExtra("customerId", customer.id);
+                    intent.putExtra("customerName", customer.name);
+                    startActivity(intent);
+                },
                 customer -> {
                     // Xác nhận xóa
                     new AlertDialog.Builder(requireContext())
@@ -97,21 +97,21 @@ public class HomeFragment extends Fragment {
                                 firebaseHelper.deleteCustomer(customer.id,
                                         () -> {
                                             if (getContext() != null) {
-                                                ToastUtils.showShort(getContext(), getString(R.string.customer_deleted));
+                                                ToastUtils.showShort(getContext(),
+                                                        getString(R.string.customer_deleted));
                                             }
                                             loadCustomers();
                                         },
                                         error -> {
                                             if (getContext() != null) {
-                                                ToastUtils.showShort(getContext(), getString(R.string.delete_error_prefix) + error);
+                                                ToastUtils.showShort(getContext(),
+                                                        getString(R.string.delete_error_prefix) + error);
                                             }
-                                        }
-                                );
+                                        });
                             })
                             .setNegativeButton(getString(R.string.cancel), null)
                             .show();
-                }
-        );
+                });
         rvCustomers.setLayoutManager(new LinearLayoutManager(getContext()));
         rvCustomers.setAdapter(adapter);
     }
@@ -141,9 +141,8 @@ public class HomeFragment extends Fragment {
                         });
                         // Sort customers by created_at descending (newest first)
                         customers.sort((c1, c2) -> Long.compare(
-                            c2.created_at != null ? c2.created_at : 0,
-                            c1.created_at != null ? c1.created_at : 0
-                        ));
+                                c2.created_at != null ? c2.created_at : 0,
+                                c1.created_at != null ? c1.created_at : 0));
                     }
                     // Sau khi lấy customers, lấy debts/payments để tính tổng
                     loadDebtsAndPayments();
@@ -154,18 +153,20 @@ public class HomeFragment extends Fragment {
                         }
                     } else {
                         if (getContext() != null) {
-                            ToastUtils.showShort(getContext(), getString(R.string.load_prefix) +" "+ customers.size() +" "+ getString(R.string.customers_suffix));
+                            ToastUtils.showShort(getContext(), getString(R.string.load_prefix) + " " + customers.size()
+                                    + " " + getString(R.string.customers_suffix));
                         }
                     }
-                    if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
+                    if (swipeRefreshLayout != null)
+                        swipeRefreshLayout.setRefreshing(false);
                 },
                 error -> {
                     if (getContext() != null) {
                         ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error);
                     }
-                    if (swipeRefreshLayout != null) swipeRefreshLayout.setRefreshing(false);
-                }
-        );
+                    if (swipeRefreshLayout != null)
+                        swipeRefreshLayout.setRefreshing(false);
+                });
     }
 
     private void loadDebtsAndPayments() {
@@ -196,28 +197,33 @@ public class HomeFragment extends Fragment {
                                         if (payment != null && payment.getCustomerId() != null) {
                                             String customerId = payment.getCustomerId();
                                             long amount = payment.getAmount();
-                                            totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
+                                            totalPaidMap.put(customerId,
+                                                    totalPaidMap.getOrDefault(customerId, 0L) + amount);
                                         }
                                     }
                                 }
                                 // Tính tổng nợ/đã thu cho toàn bộ khách hàng
                                 totalDebt = 0;
                                 totalPaid = 0;
-                                for (Long value : totalDebtMap.values()) totalDebt += value;
-                                for (Long value : totalPaidMap.values()) totalPaid += value;
+                                for (Long value : totalDebtMap.values())
+                                    totalDebt += value;
+                                for (Long value : totalPaidMap.values())
+                                    totalPaid += value;
                                 updateStats();
                                 // Cập nhật lại danh sách khách hàng với số nợ mới nhất
-                                if (adapter != null) adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
+                                if (adapter != null)
+                                    adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
                             },
                             error -> {
                                 // If payments fail, still update stats with available debt data
                                 totalDebt = 0;
                                 totalPaid = 0;
-                                for (Long value : totalDebtMap.values()) totalDebt += value;
+                                for (Long value : totalDebtMap.values())
+                                    totalDebt += value;
                                 updateStats();
-                                if (adapter != null) adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
-                            }
-                    );
+                                if (adapter != null)
+                                    adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
+                            });
                 },
                 error -> {
                     // If debts fail, clear maps and update stats
@@ -226,9 +232,9 @@ public class HomeFragment extends Fragment {
                     totalDebt = 0;
                     totalPaid = 0;
                     updateStats();
-                    if (adapter != null) adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
-                }
-        );
+                    if (adapter != null)
+                        adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
+                });
     }
 
     private void updateStats() {
@@ -246,13 +252,14 @@ public class HomeFragment extends Fragment {
     }
 
     private static String formatCurrency(long amount) {
-        return String.format(java.util.Locale.getDefault(), "%,dđ", amount);
+        return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
     @Override
     public void onResume() {
         super.onResume();
     }
+
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);

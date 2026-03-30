@@ -11,7 +11,7 @@ public class PreferencesHelper {
     private static final String KEY_USER_EMAIL = "userEmail";
     private static final String KEY_IS_LOGGED_IN = "isLoggedIn";
     private static final String KEY_THEME_MODE = "themeMode";
-    
+
     // VietQR Banking details
     private static final String KEY_BANK_ID = "bankId";
     private static final String KEY_ACCOUNT_NO = "accountNo";

@@ -32,7 +32,8 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         void onPaymentDelete(Payment payment);
     }
 
-    public PaymentAdapter(List<Payment> payments, Map<String, Customer> customerMap, OnPaymentDeleteListener deleteListener, OnPaymentClickListener clickListener) {
+    public PaymentAdapter(List<Payment> payments, Map<String, Customer> customerMap,
+            OnPaymentDeleteListener deleteListener, OnPaymentClickListener clickListener) {
         this.payments = new java.util.ArrayList<>(payments != null ? payments : new java.util.ArrayList<>());
         this.clickListener = clickListener;
     }
@@ -40,13 +41,21 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     public void updateData(List<Payment> newPayments) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
-            public int getOldListSize() { return payments.size(); }
+            public int getOldListSize() {
+                return payments.size();
+            }
+
             @Override
-            public int getNewListSize() { return newPayments.size(); }
+            public int getNewListSize() {
+                return newPayments.size();
+            }
+
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return payments.get(oldItemPosition).getId() != null && payments.get(oldItemPosition).getId().equals(newPayments.get(newItemPosition).getId());
+                return payments.get(oldItemPosition).getId() != null
+                        && payments.get(oldItemPosition).getId().equals(newPayments.get(newItemPosition).getId());
             }
+
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
                 Payment oldP = payments.get(oldItemPosition);
@@ -85,7 +94,8 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         }
         holder.tvPaymentNote.setVisibility(View.GONE);
         holder.itemView.setOnClickListener(v -> {
-            if (clickListener != null) clickListener.onPaymentClick(payment, null);
+            if (clickListener != null)
+                clickListener.onPaymentClick(payment, null);
         });
     }
 
@@ -96,6 +106,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
 
     public static class PaymentViewHolder extends RecyclerView.ViewHolder {
         TextView tvPaymentAmount, tvPaymentDate, tvPaymentNote, tvNote;
+
         public PaymentViewHolder(@NonNull View itemView) {
             super(itemView);
             tvPaymentAmount = itemView.findViewById(R.id.tvPaymentAmount);
@@ -108,8 +119,10 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     private String formatCurrency(long amount) {
         return String.format(Locale.getDefault(), "%,dđ", amount);
     }
+
     private String formatDate(long timestamp) {
-        if (timestamp == 0) return "";
+        if (timestamp == 0)
+            return "";
         Date date = new Date(timestamp * 1000);
         return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(date);
     }

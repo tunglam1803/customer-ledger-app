@@ -33,18 +33,28 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     public void updateData(List<Debt> newDebts) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
-            public int getOldListSize() { return debts.size(); }
+            public int getOldListSize() {
+                return debts.size();
+            }
+
             @Override
-            public int getNewListSize() { return newDebts.size(); }
+            public int getNewListSize() {
+                return newDebts.size();
+            }
+
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return debts.get(oldItemPosition).getId() != null && debts.get(oldItemPosition).getId().equals(newDebts.get(newItemPosition).getId());
+                return debts.get(oldItemPosition).getId() != null
+                        && debts.get(oldItemPosition).getId().equals(newDebts.get(newItemPosition).getId());
             }
+
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
                 Debt oldD = debts.get(oldItemPosition);
                 Debt newD = newDebts.get(newItemPosition);
-                return oldD.getAmount() == newD.getAmount() && oldD.getCreated_at() == newD.getCreated_at() && (oldD.getStatus() != null ? oldD.getStatus().equals(newD.getStatus()) : newD.getStatus() == null);
+                return oldD.getAmount() == newD.getAmount() && oldD.getCreated_at() == newD.getCreated_at()
+                        && (oldD.getStatus() != null ? oldD.getStatus().equals(newD.getStatus())
+                                : newD.getStatus() == null);
             }
         });
         this.debts.clear();
@@ -57,8 +67,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         return new ViewHolder(
                 LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.item_debt, parent, false)
-        );
+                        .inflate(R.layout.item_debt, parent, false));
     }
 
     @Override
@@ -76,7 +85,9 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
 
         holder.tvAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvCreatedDate.setText(formatDate(debt.getCreated_at()));
-        holder.tvStatus.setText(debt.getStatus() != null && debt.getStatus().equals("paid") ? context.getString(R.string.status_paid) : context.getString(R.string.status_unpaid));
+        holder.tvStatus.setText(
+                debt.getStatus() != null && debt.getStatus().equals("paid") ? context.getString(R.string.status_paid)
+                        : context.getString(R.string.status_unpaid));
 
         holder.itemView.setOnClickListener(v -> listener.onDebtClick(debt));
     }

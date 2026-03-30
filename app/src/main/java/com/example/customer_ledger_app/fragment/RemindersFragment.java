@@ -59,114 +59,118 @@ public class RemindersFragment extends Fragment {
     }
 
     private void setupRecyclerView() {
-        reminderAdapter = new ReminderAdapter(reminders, customerNameMap, new ReminderAdapter.OnReminderActionListener() {
-            @Override
-            public void onPayNow(Debt debt) {
-                PaymentDialogFragment dialog = PaymentDialogFragment.newInstance(debt);
-                dialog.setPaymentListener((amount, paidAt, note) -> {
-                    if (amount > 0) {
-                        Payment payment = new Payment();
-                        payment.setCustomerId(debt.getCustomer_id());
-                        payment.setAmount(amount);
-                        payment.setNote(note);
-                        payment.setPaidDate(paidAt);
-                        firebaseHelper.addPayment(payment,
-                                () -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.payment_success));
-                                    loadReminders();
-                                },
-                                err -> ToastUtils.showShort(getContext(), getString(R.string.payment_error_prefix) + err)
-                        );
+        reminderAdapter = new ReminderAdapter(reminders, customerNameMap,
+                new ReminderAdapter.OnReminderActionListener() {
+                    @Override
+                    public void onPayNow(Debt debt) {
+                        PaymentDialogFragment dialog = PaymentDialogFragment.newInstance(debt);
+                        dialog.setPaymentListener((amount, paidAt, note) -> {
+                            if (amount > 0) {
+                                Payment payment = new Payment();
+                                payment.setCustomerId(debt.getCustomer_id());
+                                payment.setAmount(amount);
+                                payment.setNote(note);
+                                payment.setPaidDate(paidAt);
+                                firebaseHelper.addPayment(payment,
+                                        () -> {
+                                            ToastUtils.showShort(getContext(), getString(R.string.payment_success));
+                                            loadReminders();
+                                        },
+                                        err -> ToastUtils.showShort(getContext(),
+                                                getString(R.string.payment_error_prefix) + err));
+                            }
+                        });
+                        dialog.show(getParentFragmentManager(), "PaymentDialog");
+                    }
+
+                    @Override
+                    public void onViewDetail(Debt debt) {
+                        // Mở chi tiết
                     }
                 });
-                dialog.show(getParentFragmentManager(), "PaymentDialog");
-            }
-
-            @Override
-            public void onViewDetail(Debt debt) {
-                // Mở chi tiết
-            }
-        });
         rvReminders.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvReminders.setAdapter(reminderAdapter);
     }
 
     private void loadReminders() {
         firebaseHelper.getCustomers(
-            customersSnapshot -> {
-                customerNameMap.clear();
-                if (customersSnapshot != null) {
-                    customersSnapshot.forEach(doc -> {
-                        Customer customer = doc.toObject(Customer.class);
-                        customerNameMap.put(doc.getId(), customer.name);
-                    });
-                }
-                firebaseHelper.getAllDebts(
-                    debtsSnapshot -> {
-                        Map<String, Long> totalDebtMap = new HashMap<>();
-                        Map<String, Long> latestDueDateMap = new HashMap<>();
-                        Map<String, Integer> debtCountMap = new HashMap<>();
-                        Map<String, String> latestDebtIdMap = new HashMap<>();
-                        if (debtsSnapshot != null) {
-                            debtsSnapshot.forEach(doc -> {
-                                Debt debt = doc.toObject(Debt.class);
-                                String customerId = debt.getCustomer_id();
-                                long amount = debt.getAmount();
-                                totalDebtMap.put(customerId, totalDebtMap.getOrDefault(customerId, 0L) + amount);
-                                debtCountMap.put(customerId, debtCountMap.getOrDefault(customerId, 0) + 1);
-                                long due = debt.getDue_date();
-                                if (!latestDueDateMap.containsKey(customerId) || due > latestDueDateMap.get(customerId)) {
-                                    latestDueDateMap.put(customerId, due);
-                                    latestDebtIdMap.put(customerId, doc.getId());
-                                }
-                            });
-                        }
-                        firebaseHelper.getAllPayments(
-                            paymentsSnapshot -> {
-                                Map<String, Long> paidMap = new HashMap<>();
-                                if (paymentsSnapshot != null) {
-                                    paymentsSnapshot.forEach(doc -> {
-                                        Payment payment = doc.toObject(Payment.class);
-                                        if (payment.getCustomerId() != null) {
-                                            String customerId = payment.getCustomerId();
-                                            paidMap.put(customerId, paidMap.getOrDefault(customerId, 0L) + payment.getAmount());
+                customersSnapshot -> {
+                    customerNameMap.clear();
+                    if (customersSnapshot != null) {
+                        customersSnapshot.forEach(doc -> {
+                            Customer customer = doc.toObject(Customer.class);
+                            customerNameMap.put(doc.getId(), customer.name);
+                        });
+                    }
+                    firebaseHelper.getAllDebts(
+                            debtsSnapshot -> {
+                                Map<String, Long> totalDebtMap = new HashMap<>();
+                                Map<String, Long> latestDueDateMap = new HashMap<>();
+                                Map<String, Integer> debtCountMap = new HashMap<>();
+                                Map<String, String> latestDebtIdMap = new HashMap<>();
+                                if (debtsSnapshot != null) {
+                                    debtsSnapshot.forEach(doc -> {
+                                        Debt debt = doc.toObject(Debt.class);
+                                        String customerId = debt.getCustomer_id();
+                                        long amount = debt.getAmount();
+                                        totalDebtMap.put(customerId,
+                                                totalDebtMap.getOrDefault(customerId, 0L) + amount);
+                                        debtCountMap.put(customerId, debtCountMap.getOrDefault(customerId, 0) + 1);
+                                        long due = debt.getDue_date();
+                                        if (!latestDueDateMap.containsKey(customerId)
+                                                || due > latestDueDateMap.get(customerId)) {
+                                            latestDueDateMap.put(customerId, due);
+                                            latestDebtIdMap.put(customerId, doc.getId());
                                         }
                                     });
                                 }
-                                reminders.clear();
-                                for (String customerId : totalDebtMap.keySet()) {
-                                    long totalDebt = totalDebtMap.getOrDefault(customerId, 0L);
-                                    long paid = paidMap.getOrDefault(customerId, 0L);
-                                    long remain = totalDebt - paid;
-                                    if (remain > 0) {
-                                        Debt debt = new Debt();
-                                        debt.setCustomer_id(customerId);
-                                        debt.setAmount(remain);
-                                        debt.setStatus("unpaid");
-                                        debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
-                                        debt.setDescription(getString(R.string.remaining_prefix) +" "+ debtCountMap.getOrDefault(customerId, 0) +" "+ getString(R.string.receipts_suffix));
-                                        // Gán id của debt gần nhất để sửa ngày hạn không bị null
-                                        debt.setId(latestDebtIdMap.get(customerId));
-                                        reminders.add(debt);
-                                    }
-                                }
-                                reminderAdapter.updateData(new ArrayList<>(reminders), customerNameMap);
-                                updateStats();
+                                firebaseHelper.getAllPayments(
+                                        paymentsSnapshot -> {
+                                            Map<String, Long> paidMap = new HashMap<>();
+                                            if (paymentsSnapshot != null) {
+                                                paymentsSnapshot.forEach(doc -> {
+                                                    Payment payment = doc.toObject(Payment.class);
+                                                    if (payment.getCustomerId() != null) {
+                                                        String customerId = payment.getCustomerId();
+                                                        paidMap.put(customerId, paidMap.getOrDefault(customerId, 0L)
+                                                                + payment.getAmount());
+                                                    }
+                                                });
+                                            }
+                                            reminders.clear();
+                                            for (String customerId : totalDebtMap.keySet()) {
+                                                long totalDebt = totalDebtMap.getOrDefault(customerId, 0L);
+                                                long paid = paidMap.getOrDefault(customerId, 0L);
+                                                long remain = totalDebt - paid;
+                                                if (remain > 0) {
+                                                    Debt debt = new Debt();
+                                                    debt.setCustomer_id(customerId);
+                                                    debt.setAmount(remain);
+                                                    debt.setStatus("unpaid");
+                                                    debt.setDue_date(latestDueDateMap.getOrDefault(customerId, 0L));
+                                                    debt.setDescription(getString(R.string.remaining_prefix) + " "
+                                                            + debtCountMap.getOrDefault(customerId, 0) + " "
+                                                            + getString(R.string.receipts_suffix));
+                                                    // Gán id của debt gần nhất để sửa ngày hạn không bị null
+                                                    debt.setId(latestDebtIdMap.get(customerId));
+                                                    reminders.add(debt);
+                                                }
+                                            }
+                                            reminderAdapter.updateData(new ArrayList<>(reminders), customerNameMap);
+                                            updateStats();
+                                        },
+                                        error -> {
+                                            ToastUtils.showShort(getContext(),
+                                                    getString(R.string.load_receipts_error) + error);
+                                        });
                             },
                             error -> {
-                                ToastUtils.showShort(getContext(), getString(R.string.load_receipts_error) + error);
-                            }
-                        );
-                    },
-                    error -> {
-                        ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
-                    }
-                );
-            },
-            error -> {
-                ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
-            }
-        );
+                                ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
+                            });
+                },
+                error -> {
+                    ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
+                });
     }
 
     @Override
@@ -176,7 +180,7 @@ public class RemindersFragment extends Fragment {
     }
 
     private void updateStats() {
-        long now = System.currentTimeMillis()/1000;
+        long now = System.currentTimeMillis() / 1000;
 
         long overdue = reminders.stream()
                 .filter(d -> d.getDue_date() < now)

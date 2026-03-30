@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.helpers;
 
-
 import android.util.Log;
 
 import com.example.customer_ledger_app.models.Payment;

@@ -38,8 +38,10 @@ public class SettingsActivity extends AppCompatActivity {
 
         rg.setOnCheckedChangeListener((group, checkedId) -> {
             int mode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
-            if (checkedId == R.id.rbLight) mode = AppCompatDelegate.MODE_NIGHT_NO;
-            if (checkedId == R.id.rbDark) mode = AppCompatDelegate.MODE_NIGHT_YES;
+            if (checkedId == R.id.rbLight)
+                mode = AppCompatDelegate.MODE_NIGHT_NO;
+            if (checkedId == R.id.rbDark)
+                mode = AppCompatDelegate.MODE_NIGHT_YES;
 
             preferencesHelper.setThemeMode(mode);
             AppCompatDelegate.setDefaultNightMode(mode);
@@ -55,11 +57,11 @@ public class SettingsActivity extends AppCompatActivity {
         android.widget.EditText etAccountName = findViewById(R.id.etAccountName);
         androidx.appcompat.widget.AppCompatButton btnSaveBankConfig = findViewById(R.id.btnSaveBankConfig);
 
-        String[] defaultBanks = new String[]{
-            "MB - Ngân hàng Quân Đội", "VCB - Vietcombank", "TCB - Techcombank", "TPB - TPBank",
-            "VPB - VPBank", "CTG - VietinBank", "BIDV - BIDV", "VBA - Agribank", "ACB - ACB",
-            "STB - Sacombank", "HDB - HDBank", "VIB - VIB", "SHB - SHB", "EIB - Eximbank",
-            "MSB - MSB", "OCB - OCB", "SCB - SCB"
+        String[] defaultBanks = new String[] {
+                "MB - Ngân hàng Quân Đội", "VCB - Vietcombank", "TCB - Techcombank", "TPB - TPBank",
+                "VPB - VPBank", "CTG - VietinBank", "BIDV - BIDV", "VBA - Agribank", "ACB - ACB",
+                "STB - Sacombank", "HDB - HDBank", "VIB - VIB", "SHB - SHB", "EIB - Eximbank",
+                "MSB - MSB", "OCB - OCB", "SCB - SCB"
         };
         java.util.List<String> currentBanks = new java.util.ArrayList<>(java.util.Arrays.asList(defaultBanks));
 
@@ -67,30 +69,37 @@ public class SettingsActivity extends AppCompatActivity {
         etBankId.setClickable(true);
         etBankId.setCursorVisible(false);
         etBankId.setOnClickListener(v -> {
-            androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(SettingsActivity.this);
+            androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(
+                    SettingsActivity.this);
             android.view.View dialogView = getLayoutInflater().inflate(R.layout.dialog_searchable_spinner, null);
             builder.setView(dialogView);
             androidx.appcompat.app.AlertDialog dialog = builder.create();
-            
+
             if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                dialog.getWindow().setBackgroundDrawable(
+                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
             }
 
             android.widget.EditText etSearch = dialogView.findViewById(R.id.etSearch);
             android.widget.ListView listView = dialogView.findViewById(R.id.listView);
 
-            android.widget.ArrayAdapter<String> dialogAdapter = new android.widget.ArrayAdapter<>(SettingsActivity.this, android.R.layout.simple_list_item_1, currentBanks);
+            android.widget.ArrayAdapter<String> dialogAdapter = new android.widget.ArrayAdapter<>(SettingsActivity.this,
+                    android.R.layout.simple_list_item_1, currentBanks);
             listView.setAdapter(dialogAdapter);
 
             etSearch.addTextChangedListener(new android.text.TextWatcher() {
                 @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
                     dialogAdapter.getFilter().filter(s);
                 }
+
                 @Override
-                public void afterTextChanged(android.text.Editable s) {}
+                public void afterTextChanged(android.text.Editable s) {
+                }
             });
 
             listView.setOnItemClickListener((parent, view, position, id) -> {
@@ -107,7 +116,8 @@ public class SettingsActivity extends AppCompatActivity {
                 java.net.URL url = new java.net.URL("https://api.vietqr.io/v2/banks");
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
-                java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream()));
+                java.io.BufferedReader in = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(conn.getInputStream()));
                 String inputLine;
                 StringBuilder content = new StringBuilder();
                 while ((inputLine = in.readLine()) != null) {
@@ -140,9 +150,10 @@ public class SettingsActivity extends AppCompatActivity {
 
         btnSaveBankConfig.setOnClickListener(v -> {
             String bankIdRaw = etBankId.getText().toString().trim();
-            // Lấy mã NH trước dấu "-" nếu người dùng chọ gợi ý (VD: "MB - Ngân hàng Quân Đội" -> "MB")
+            // Lấy mã NH trước dấu "-" nếu người dùng chọ gợi ý (VD: "MB - Ngân hàng Quân
+            // Đội" -> "MB")
             String bankId = bankIdRaw.split(" - ")[0].trim();
-            
+
             String accountNo = etAccountNo.getText().toString().trim();
             String accountName = etAccountName.getText().toString().trim();
             preferencesHelper.saveBankInfo(bankId, accountNo, accountName);

@@ -47,10 +47,15 @@ public class AddDebtDialogFragment extends DialogFragment {
 
         etAmount.addTextChangedListener(new TextWatcher() {
             private String current = "";
+
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
             @Override
             public void afterTextChanged(Editable s) {
                 if (!s.toString().equals(current)) {
@@ -76,25 +81,26 @@ public class AddDebtDialogFragment extends DialogFragment {
             long amount = 0;
             try {
                 amount = Long.parseLong(amountStr);
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
             String dueDateStr = etDueDate.getText().toString();
             long dueDate = 0;
             try {
                 dueDate = parseDate(dueDateStr) / 1000;
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
             Debt debt = new Debt();
             debt.setAmount(amount);
             debt.setDue_date(dueDate);
             debt.setCustomer_id(customerId);
             firebaseHelper.addDebt(debt,
-                () -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.add_debt_success));
-                    dismiss();
-                },
-                error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.add_debt_failed));
-                }
-            );
+                    () -> {
+                        ToastUtils.showShort(requireContext(), getString(R.string.add_debt_success));
+                        dismiss();
+                    },
+                    error -> {
+                        ToastUtils.showShort(requireContext(), getString(R.string.add_debt_failed));
+                    });
         });
 
         builder.setView(view);
@@ -107,7 +113,7 @@ public class AddDebtDialogFragment extends DialogFragment {
             Date date = sdf.parse(dateStr);
             return date.getTime();
         } catch (Exception e) {
-            return System.currentTimeMillis()/1000;
+            return System.currentTimeMillis() / 1000;
         }
     }
 }

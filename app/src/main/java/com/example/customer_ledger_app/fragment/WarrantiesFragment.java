@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.fragment;
 
-
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.ContentResolver;
@@ -85,8 +84,8 @@ public class WarrantiesFragment extends Fragment {
     private final List<String> customerIds = new ArrayList<>();
 
     // Xử lý chọn ảnh
-    private ActivityResultLauncher<android.content.Intent> imagePickerLauncher;
-    private ActivityResultCallback<androidx.activity.result.ActivityResult> activityResultCallback;
+    private ActivityResultLauncher<Intent> imagePickerLauncher;
+    private ActivityResultCallback<ActivityResult> activityResultCallback;
 
     @Nullable
     @Override
@@ -102,7 +101,7 @@ public class WarrantiesFragment extends Fragment {
                 });
 
         View view = inflater.inflate(R.layout.fragment_warranties, container, false);
-        SORT_OPTIONS = new String[]{
+        SORT_OPTIONS = new String[] {
                 getString(R.string.newest),
                 getString(R.string.oldest),
                 getString(R.string.expiring_soon_j)
@@ -501,7 +500,8 @@ public class WarrantiesFragment extends Fragment {
             tvStatus.setText(getString(R.string.expired_j));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#F44336"));
         } else if (diff <= 7 * 24 * 3600) {
-            tvStatus.setText(getString(R.string.expiring_soon_prefix) + (diff / 86400) + getString(R.string.days_suffix));
+            tvStatus.setText(
+                    getString(R.string.expiring_soon_prefix) + (diff / 86400) + getString(R.string.days_suffix));
             tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#FF9800"));
         } else {
             tvStatus.setText(getString(R.string.valid_j));
@@ -576,7 +576,8 @@ public class WarrantiesFragment extends Fragment {
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
+                                    ToastUtils.showShort(getContext(),
+                                            getString(R.string.upload_failed_prefix) + error);
                                     btnPickImage.setText(getString(R.string.reselect_image));
                                     btnPickImage.setEnabled(true);
                                     btnEdit.setEnabled(true);
@@ -672,7 +673,8 @@ public class WarrantiesFragment extends Fragment {
                                     loadAllWarranties();
                                     dialog.dismiss();
                                 },
-                                error -> ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error));
+                                error -> ToastUtils.showShort(getContext(),
+                                        getString(R.string.error_prefix_j) + error));
                     })
                     .setNegativeButton(getString(R.string.cancel), null)
                     .show();

@@ -87,7 +87,8 @@ public class WarrantyNotificationHelper {
                             // Sắp hết hạn
                             long daysLeft = diff / 86400;
                             title = context.getString(R.string.warranty_expiring_soon_alert);
-                            message = productName +" "+ context.getString(R.string.remaining_mid) +" "+ daysLeft +" "+ context.getString(R.string.warranty_days_left) +" "+ endDateStr + ")";
+                            message = productName + " " + context.getString(R.string.remaining_mid) + " " + daysLeft
+                                    + " " + context.getString(R.string.warranty_days_left) + " " + endDateStr + ")";
                         }
 
                         if (title != null) {

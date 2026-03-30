@@ -76,82 +76,90 @@ public class CustomersFragment extends Fragment {
 
         return view;
     }
-        private void setupFilterButtons() {
-            View.OnClickListener tabListener = v -> {
-                if (v == btnFilterAll) currentFilter = "all";
-                else if (v == btnFilterOwing) currentFilter = "owing";
-                else if (v == btnFilterPaid) currentFilter = "paid";
-                updateTabUI();
-                filterAndDisplayCustomers();
-            };
-            btnFilterAll.setOnClickListener(tabListener);
-            btnFilterOwing.setOnClickListener(tabListener);
-            btnFilterPaid.setOnClickListener(tabListener);
+
+    private void setupFilterButtons() {
+        View.OnClickListener tabListener = v -> {
+            if (v == btnFilterAll)
+                currentFilter = "all";
+            else if (v == btnFilterOwing)
+                currentFilter = "owing";
+            else if (v == btnFilterPaid)
+                currentFilter = "paid";
             updateTabUI();
-        }
+            filterAndDisplayCustomers();
+        };
+        btnFilterAll.setOnClickListener(tabListener);
+        btnFilterOwing.setOnClickListener(tabListener);
+        btnFilterPaid.setOnClickListener(tabListener);
+        updateTabUI();
+    }
 
-        private void updateTabUI() {
-            int selectedColor   = ContextCompat.getColor(requireContext(), R.color.teal_700);
-            int unselectedColor = ContextCompat.getColor(requireContext(), R.color.white);
-            int selectedText    = ContextCompat.getColor(requireContext(), R.color.white);
-            int unselectedText  = ContextCompat.getColor(requireContext(), R.color.teal_700);
+    private void updateTabUI() {
+        int selectedColor = ContextCompat.getColor(requireContext(), R.color.teal_700);
+        int unselectedColor = ContextCompat.getColor(requireContext(), R.color.white);
+        int selectedText = ContextCompat.getColor(requireContext(), R.color.white);
+        int unselectedText = ContextCompat.getColor(requireContext(), R.color.teal_700);
 
-            btnFilterAll.setBackgroundColor(currentFilter.equals("all") ? selectedColor : unselectedColor);
-            btnFilterOwing.setBackgroundColor(currentFilter.equals("owing") ? selectedColor : unselectedColor);
-            btnFilterPaid.setBackgroundColor(currentFilter.equals("paid") ? selectedColor : unselectedColor);
-            btnFilterAll.setTextColor(currentFilter.equals("all") ? selectedText : unselectedText);
-            btnFilterOwing.setTextColor(currentFilter.equals("owing") ? selectedText : unselectedText);
-            btnFilterPaid.setTextColor(currentFilter.equals("paid") ? selectedText : unselectedText);
-        }
+        btnFilterAll.setBackgroundColor(currentFilter.equals("all") ? selectedColor : unselectedColor);
+        btnFilterOwing.setBackgroundColor(currentFilter.equals("owing") ? selectedColor : unselectedColor);
+        btnFilterPaid.setBackgroundColor(currentFilter.equals("paid") ? selectedColor : unselectedColor);
+        btnFilterAll.setTextColor(currentFilter.equals("all") ? selectedText : unselectedText);
+        btnFilterOwing.setTextColor(currentFilter.equals("owing") ? selectedText : unselectedText);
+        btnFilterPaid.setTextColor(currentFilter.equals("paid") ? selectedText : unselectedText);
+    }
 
-        private void setupSearch() {
-            etSearch.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    filterAndDisplayCustomers();
-                }
-                @Override
-                public void afterTextChanged(Editable s) {}
-            });
-        }
+    private void setupSearch() {
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterAndDisplayCustomers();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+
     private void setupRecyclerView() {
         customerAdapter = new CustomerAdapter(
-            customers,
-            totalDebtMap,
-            totalPaidMap,
-            customer -> {
-                Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
-                intent.putExtra("customerId", customer.getId());
-                intent.putExtra("customerName", customer.getName());
-                startActivity(intent);
-            },
-            customer -> {
-                new AlertDialog.Builder(requireContext())
-                        .setTitle(getString(R.string.delete_customer_j))
-                        .setMessage(getString(R.string.confirm_delete_customer))
-                        .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
-                            firebaseHelper.deleteCustomer(customer.id,
-                                    () -> {
-                                        ToastUtils.showShort(requireContext(), getString(R.string.customer_deleted));
-                                        loadCustomers();
-                                    },
-                                    error -> ToastUtils.showShort(requireContext(), getString(R.string.delete_error_prefix) + error)
-                            );
-                        })
-                        .setNegativeButton(getString(R.string.cancel_action_j), null)
-                        .show();
-            }
-        );
+                customers,
+                totalDebtMap,
+                totalPaidMap,
+                customer -> {
+                    Intent intent = new Intent(requireContext(), CustomerDetailActivity.class);
+                    intent.putExtra("customerId", customer.getId());
+                    intent.putExtra("customerName", customer.getName());
+                    startActivity(intent);
+                },
+                customer -> {
+                    new AlertDialog.Builder(requireContext())
+                            .setTitle(getString(R.string.delete_customer_j))
+                            .setMessage(getString(R.string.confirm_delete_customer))
+                            .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
+                                firebaseHelper.deleteCustomer(customer.id,
+                                        () -> {
+                                            ToastUtils.showShort(requireContext(),
+                                                    getString(R.string.customer_deleted));
+                                            loadCustomers();
+                                        },
+                                        error -> ToastUtils.showShort(requireContext(),
+                                                getString(R.string.delete_error_prefix) + error));
+                            })
+                            .setNegativeButton(getString(R.string.cancel_action_j), null)
+                            .show();
+                });
         rvCustomers.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvCustomers.setAdapter(customerAdapter);
 
         paymentAdapter = new PaymentAdapter(payments, customerMap,
-            payment -> {
-            },
-                this::showPaymentDetailDialog
-        );
+                payment -> {
+                },
+                this::showPaymentDetailDialog);
         rvPayments.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvPayments.setAdapter(paymentAdapter);
     }
@@ -173,9 +181,9 @@ public class CustomersFragment extends Fragment {
                 },
                 error -> {
                     ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error) + error);
-                }
-        );
+                });
     }
+
     private void showPaymentDetailDialog(Payment payment, Customer customer) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
@@ -193,8 +201,10 @@ public class CustomersFragment extends Fragment {
         if (customerId != null && customerMap.containsKey(customerId)) {
             Customer c = customerMap.get(customerId);
             if (c != null) {
-                if (c.getName() != null && !c.getName().isEmpty()) customerName = c.getName();
-                if (c.getPhone() != null) customerPhone = c.getPhone();
+                if (c.getName() != null && !c.getName().isEmpty())
+                    customerName = c.getName();
+                if (c.getPhone() != null)
+                    customerPhone = c.getPhone();
             }
         }
         etCustomerName.setText(customerName);
@@ -216,10 +226,12 @@ public class CustomersFragment extends Fragment {
     }
 
     private String formatDate(long timestamp) {
-        if (timestamp == 0) return "";
+        if (timestamp == 0)
+            return "";
         Date date = new Date(timestamp * 1000);
         return new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(date);
     }
+
     private void loadDebtsAndPayments() {
         totalDebtMap.clear();
         totalPaidMap.clear();
@@ -243,16 +255,14 @@ public class CustomersFragment extends Fragment {
                                         String customerId = payment.getCustomerId();
                                         long amount = payment.getAmount();
                                         if (customerId != null) {
-                                            totalPaidMap.put(customerId, totalPaidMap.getOrDefault(customerId, 0L) + amount);
+                                            totalPaidMap.put(customerId,
+                                                    totalPaidMap.getOrDefault(customerId, 0L) + amount);
                                         }
                                         payments.add(payment);
                                     });
-                                    payments.sort((c1, c2) ->
-                                            Long.compare(
-                                                    c2.getPaidDate(),
-                                                    c1.getPaidDate()
-                                            )
-                                    );
+                                    payments.sort((c1, c2) -> Long.compare(
+                                            c2.getPaidDate(),
+                                            c1.getPaidDate()));
                                 }
                                 filterAndDisplayCustomers();
                                 paymentAdapter.updateData(new ArrayList<>(payments));
@@ -261,19 +271,19 @@ public class CustomersFragment extends Fragment {
                                 payments.clear();
                                 filterAndDisplayCustomers();
                                 paymentAdapter.updateData(new ArrayList<>(payments));
-                            }
-                    );
+                            });
                 },
                 error -> {
                     payments.clear();
                     filterAndDisplayCustomers();
                     paymentAdapter.updateData(new ArrayList<>(payments));
-                }
-        );
+                });
     }
 
     private void filterAndDisplayCustomers() {
-        String keyword = etSearch.getText() != null ? etSearch.getText().toString().trim().toLowerCase(java.util.Locale.getDefault()) : "";
+        String keyword = etSearch.getText() != null
+                ? etSearch.getText().toString().trim().toLowerCase(java.util.Locale.getDefault())
+                : "";
         if (currentFilter.equals("paid")) {
             rvCustomers.setVisibility(View.GONE);
             rvPayments.setVisibility(View.VISIBLE);
@@ -293,7 +303,8 @@ public class CustomersFragment extends Fragment {
                         || (currentFilter.equals("owing") && owing)
                         || (currentFilter.equals("paid") && paid);
                 boolean matchSearch = customer.getName().toLowerCase(java.util.Locale.getDefault()).contains(keyword)
-                        || (customer.getPhone() != null && customer.getPhone().toLowerCase(java.util.Locale.getDefault()).contains(keyword));
+                        || (customer.getPhone() != null
+                                && customer.getPhone().toLowerCase(java.util.Locale.getDefault()).contains(keyword));
                 if (matchFilter && matchSearch) {
                     customers.add(customer);
                 }
