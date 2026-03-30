@@ -23,8 +23,8 @@ public class CustomerDetailActivity extends AppCompatActivity {
         fragment.setArguments(args);
 
         getSupportFragmentManager()
-            .beginTransaction()
-            .replace(R.id.detail_fragment_container, fragment)
-            .commit();
+                .beginTransaction()
+                .replace(R.id.detail_fragment_container, fragment)
+                .commit();
     }
 }

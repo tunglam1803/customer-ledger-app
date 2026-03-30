@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.fragment;
 
-
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
@@ -13,8 +12,10 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.ImageView;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
+import com.bumptech.glide.Glide;
 
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
@@ -33,6 +34,7 @@ import android.graphics.pdf.PdfDocument;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -71,8 +73,14 @@ public class ExportFragment extends Fragment {
                         Workbook workbook = new XSSFWorkbook();
                         Sheet sheet = workbook.createSheet(getString(R.string.customer_list_j));
                         Row header = sheet.createRow(0);
-                        String[] headers = {"STT", getString(R.string.customer_name_label_j), getString(R.string.phone_label_j), getString(R.string.customer_created_date), getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note), getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date), getString(R.string.total_paid_amount), getString(R.string.pay_date_label), getString(R.string.remaining_missing), getString(R.string.pay_deadline_j)};
-                        for (int i = 0; i < headers.length; i++) header.createCell(i).setCellValue(headers[i]);
+                        String[] headers = { "STT", getString(R.string.customer_name_label_j),
+                                getString(R.string.phone_label_j), getString(R.string.customer_created_date),
+                                getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note),
+                                getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date),
+                                getString(R.string.total_paid_amount), getString(R.string.pay_date_label),
+                                getString(R.string.remaining_missing), getString(R.string.pay_deadline_j) };
+                        for (int i = 0; i < headers.length; i++)
+                            header.createCell(i).setCellValue(headers[i]);
                         int rowIdx = 1;
                         int stt = 1;
                         for (DocumentSnapshot customerDoc : customersSnapshot) {
@@ -92,12 +100,15 @@ public class ExportFragment extends Fragment {
                             Long hanTraLauNhat = null;
                             for (DocumentSnapshot debtDoc : debtsSnapshot) {
                                 Debt debt = debtDoc.toObject(Debt.class);
-                                if (debt == null || debt.getCustomer_id() == null || !debt.getCustomer_id().equals(customerId)) continue;
-                                if (ghiChu.length() > 0) ghiChu.append(", ");
+                                if (debt == null || debt.getCustomer_id() == null
+                                        || !debt.getCustomer_id().equals(customerId))
+                                    continue;
+                                if (ghiChu.length() > 0)
+                                    ghiChu.append(", ");
                                 ghiChu.append(debt.getDescription() != null ? debt.getDescription() : "");
                                 tongNo += debt.getAmount();
                                 if (ngayTaoPhieuNoMoiNhat == null || debt.getCreated_at() > ngayTaoPhieuNoMoiNhat) {
-                                        ngayTaoPhieuNoMoiNhat = debt.getCreated_at();
+                                    ngayTaoPhieuNoMoiNhat = debt.getCreated_at();
                                 }
                                 if (hanTraLauNhat == null || debt.getDue_date() > hanTraLauNhat) {
                                     hanTraLauNhat = debt.getDue_date();
@@ -105,13 +116,17 @@ public class ExportFragment extends Fragment {
                             }
                             for (DocumentSnapshot payDoc : paymentsSnapshot) {
                                 Payment payment = payDoc.toObject(Payment.class);
-                                if (payment != null && payment.getCustomerId() != null && payment.getCustomerId().equals(customerId)) {
+                                if (payment != null && payment.getCustomerId() != null
+                                        && payment.getCustomerId().equals(customerId)) {
                                     tongDaTra += payment.getAmount();
-                                    if (ngayTraMoiNhat == null || payment.getPaidDate() > ngayTraMoiNhat) {ngayTraMoiNhat = payment.getPaidDate();}
+                                    if (ngayTraMoiNhat == null || payment.getPaidDate() > ngayTraMoiNhat) {
+                                        ngayTraMoiNhat = payment.getPaidDate();
+                                    }
                                 }
                             }
                             conThieu = tongNo - tongDaTra;
-                            if (tongNo == 0 && tongDaTra == 0) continue;
+                            if (tongNo == 0 && tongDaTra == 0)
+                                continue;
                             Row row = sheet.createRow(rowIdx++);
                             int col = 0;
                             row.createCell(col++).setCellValue(stt++);
@@ -127,17 +142,23 @@ public class ExportFragment extends Fragment {
                             row.createCell(col++).setCellValue(formatMoney(conThieu));
                             row.createCell(col++).setCellValue(formatDate(hanTraLauNhat));
                         }
-                        String fileName = "export_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date()) + ".xlsx";
-                        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        String fileName = "export_"
+                                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date())
+                                + ".xlsx";
+                        File downloadsDir = Environment
+                                .getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                         File file = new File(downloadsDir, fileName);
                         FileOutputStream fos = new FileOutputStream(file);
                         workbook.write(fos);
                         fos.close();
                         workbook.close();
-                        if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.export_excel_success) + file.getAbsolutePath());
+                        if (progressDialog != null && progressDialog.isShowing())
+                            progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(),
+                                getString(R.string.export_excel_success) + file.getAbsolutePath());
                         Intent intent = new Intent(Intent.ACTION_VIEW);
-                        Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
+                        Uri uri = FileProvider.getUriForFile(requireContext(),
+                                requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
@@ -146,19 +167,23 @@ public class ExportFragment extends Fragment {
                             ToastUtils.showLong(requireContext(), getString(R.string.no_app_for_excel));
                         }
                     } catch (Exception e) {
-                        if (progressDialog.isShowing()) progressDialog.dismiss();
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
                         ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + e.getMessage());
                     }
                 }, err -> {
-                    if (progressDialog.isShowing()) progressDialog.dismiss();
+                    if (progressDialog.isShowing())
+                        progressDialog.dismiss();
                     ToastUtils.showShort(requireContext(), getString(R.string.fetch_payments_error) + err);
                 });
             }, err -> {
-                if (progressDialog.isShowing()) progressDialog.dismiss();
+                if (progressDialog.isShowing())
+                    progressDialog.dismiss();
                 ToastUtils.showShort(requireContext(), getString(R.string.fetch_debts_error) + err);
             });
         }, err -> {
-            if (progressDialog.isShowing()) progressDialog.dismiss();
+            if (progressDialog.isShowing())
+                progressDialog.dismiss();
             ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error_j) + err);
         });
     }
@@ -170,10 +195,18 @@ public class ExportFragment extends Fragment {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
-                        String[] headers = {"STT", getString(R.string.customer_name_label_j), getString(R.string.phone_label_j), getString(R.string.customer_created_date), getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note), getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date), getString(R.string.total_paid_amount), getString(R.string.pay_date_label), getString(R.string.remaining_missing), getString(R.string.pay_deadline_j)};
+                        String[] headers = { "STT", getString(R.string.customer_name_label_j),
+                                getString(R.string.phone_label_j), getString(R.string.customer_created_date),
+                                getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note),
+                                getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date),
+                                getString(R.string.total_paid_amount), getString(R.string.pay_date_label),
+                                getString(R.string.remaining_missing), getString(R.string.pay_deadline_j) };
                         class RowData {
                             final String[] values;
-                            RowData(String[] v) { values = v; }
+
+                            RowData(String[] v) {
+                                values = v;
+                            }
                         }
                         List<RowData> rows = new ArrayList<>();
                         int stt = 1;
@@ -194,8 +227,11 @@ public class ExportFragment extends Fragment {
                             Long hanTraLauNhat = null;
                             for (DocumentSnapshot debtDoc : debtsSnapshot) {
                                 Debt debt = debtDoc.toObject(Debt.class);
-                                if (debt == null || debt.getCustomer_id() == null || !debt.getCustomer_id().equals(customerId)) continue;
-                                if (ghiChu.length() > 0) ghiChu.append(", ");
+                                if (debt == null || debt.getCustomer_id() == null
+                                        || !debt.getCustomer_id().equals(customerId))
+                                    continue;
+                                if (ghiChu.length() > 0)
+                                    ghiChu.append(", ");
                                 ghiChu.append(debt.getDescription() != null ? debt.getDescription() : "");
                                 tongNo += debt.getAmount();
                                 if (ngayTaoPhieuNoMoiNhat == null || debt.getCreated_at() > ngayTaoPhieuNoMoiNhat) {
@@ -207,14 +243,18 @@ public class ExportFragment extends Fragment {
                             }
                             for (DocumentSnapshot payDoc : paymentsSnapshot) {
                                 Payment payment = payDoc.toObject(Payment.class);
-                                if (payment != null && payment.getCustomerId() != null && payment.getCustomerId().equals(customerId)) {
+                                if (payment != null && payment.getCustomerId() != null
+                                        && payment.getCustomerId().equals(customerId)) {
                                     tongDaTra += payment.getAmount();
-                                    if (ngayTraMoiNhat == null || payment.getPaidDate() > ngayTraMoiNhat) {ngayTraMoiNhat = payment.getPaidDate();}
+                                    if (ngayTraMoiNhat == null || payment.getPaidDate() > ngayTraMoiNhat) {
+                                        ngayTraMoiNhat = payment.getPaidDate();
+                                    }
                                 }
                             }
                             conThieu = tongNo - tongDaTra;
-                            if (tongNo == 0 && tongDaTra == 0) continue;
-                            rows.add(new RowData(new String[]{
+                            if (tongNo == 0 && tongDaTra == 0)
+                                continue;
+                            rows.add(new RowData(new String[] {
                                     String.valueOf(stt++),
                                     customer.getName(),
                                     customer.getPhone(),
@@ -254,10 +294,12 @@ public class ExportFragment extends Fragment {
                         Paint paintZebra = new Paint();
                         paintZebra.setARGB(255, 245, 245, 245);
                         int colCount = headers.length;
-                        int[] colWidths = new int[]{70, 220, 200, 175, 175, 450, 160, 175, 160, 175, 160, 175};
+                        int[] colWidths = new int[] { 70, 220, 200, 175, 175, 450, 160, 175, 160, 175, 160, 175 };
                         int tableWidth = 0;
-                        for (int w : colWidths) tableWidth += w;
-                        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
+                        for (int w : colWidths)
+                            tableWidth += w;
+                        PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1)
+                                .create();
                         PdfDocument.Page page = pdfDocument.startPage(pageInfo);
                         Canvas canvas = page.getCanvas();
                         canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
@@ -288,7 +330,8 @@ public class ExportFragment extends Fragment {
                         }
                         Paint paintHeaderBorder = new Paint();
                         paintHeaderBorder.setStrokeWidth(4);
-                        canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight, paintHeaderBorder);
+                        canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight,
+                                paintHeaderBorder);
                         y = margin + headerHeight;
                         for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
                             RowData row = rows.get(rowIdx);
@@ -301,11 +344,13 @@ public class ExportFragment extends Fragment {
                                 int start = 0;
                                 while (start < value.length()) {
                                     int end = paint.breakText(value, start, value.length(), true, wrapWidth, null);
-                                    if (end <= 0) break;
+                                    if (end <= 0)
+                                        break;
                                     lines.add(value.substring(start, start + end));
                                     start += end;
                                 }
-                                if (lines.size() > maxLines) maxLines = lines.size();
+                                if (lines.size() > maxLines)
+                                    maxLines = lines.size();
                             }
                             if (rowIdx % 2 == 1) {
                                 canvas.drawRect(margin, y, margin + tableWidth, y + rowHeight * maxLines, paintZebra);
@@ -318,7 +363,8 @@ public class ExportFragment extends Fragment {
                                     int start = 0;
                                     while (start < value.length()) {
                                         int end = paint.breakText(value, start, value.length(), true, wrapWidth, null);
-                                        if (end <= 0) break;
+                                        if (end <= 0)
+                                            break;
                                         lines.add(value.substring(start, start + end));
                                         start += end;
                                     }
@@ -335,14 +381,17 @@ public class ExportFragment extends Fragment {
                                 x += colWidths[i];
                             }
                             canvas.drawLine(x, y, x, y + rowHeight * maxLines, paintLine);
-                            canvas.drawLine(margin, y + rowHeight * maxLines, margin + tableWidth, y + rowHeight * maxLines, paintLine);
+                            canvas.drawLine(margin, y + rowHeight * maxLines, margin + tableWidth,
+                                    y + rowHeight * maxLines, paintLine);
                             y += rowHeight * maxLines;
                             if (y + rowHeight > pageHeight - margin) {
                                 pdfDocument.finishPage(page);
-                                pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pdfDocument.getPages().size() + 1).create();
+                                pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight,
+                                        pdfDocument.getPages().size() + 1).create();
                                 page = pdfDocument.startPage(pageInfo);
                                 canvas = page.getCanvas();
-                                canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
+                                canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight,
+                                        paintHeaderBg);
                                 x = margin;
                                 int headerY2 = margin + textSize + 20;
                                 for (int i = 0; i < colCount; i++) {
@@ -368,23 +417,30 @@ public class ExportFragment extends Fragment {
                                     }
                                     x += colWidths[i];
                                 }
-                                canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight, paintHeaderBorder);
+                                canvas.drawLine(margin, margin + headerHeight, margin + tableWidth,
+                                        margin + headerHeight, paintHeaderBorder);
                                 y = margin + headerHeight;
                             }
                         }
                         pdfDocument.finishPage(page);
-                        String fileName = "export_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date()) + ".pdf";
-                        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        String fileName = "export_"
+                                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date())
+                                + ".pdf";
+                        File downloadsDir = Environment
+                                .getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                         File file = new File(downloadsDir, fileName);
                         FileOutputStream fos = new FileOutputStream(file);
                         pdfDocument.writeTo(fos);
                         fos.close();
                         pdfDocument.close();
-                        if (progressDialog.isShowing()) progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_success) + file.getAbsolutePath());
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(),
+                                getString(R.string.export_pdf_success) + file.getAbsolutePath());
                         // Mở file PDF
                         Intent intent = new Intent(Intent.ACTION_VIEW);
-                        Uri uri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", file);
+                        Uri uri = FileProvider.getUriForFile(requireContext(),
+                                requireContext().getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/pdf");
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
@@ -393,19 +449,23 @@ public class ExportFragment extends Fragment {
                             ToastUtils.showLong(requireContext(), getString(R.string.no_app_for_pdf));
                         }
                     } catch (Exception e) {
-                        if (progressDialog.isShowing()) progressDialog.dismiss();
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
                         ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + e.getMessage());
                     }
                 }, err -> {
-                    if (progressDialog.isShowing()) progressDialog.dismiss();
+                    if (progressDialog.isShowing())
+                        progressDialog.dismiss();
                     ToastUtils.showShort(requireContext(), getString(R.string.fetch_payments_error) + err);
                 });
             }, err -> {
-                if (progressDialog.isShowing()) progressDialog.dismiss();
+                if (progressDialog.isShowing())
+                    progressDialog.dismiss();
                 ToastUtils.showShort(requireContext(), getString(R.string.fetch_debts_error) + err);
             });
         }, err -> {
-            if (progressDialog.isShowing()) progressDialog.dismiss();
+            if (progressDialog.isShowing())
+                progressDialog.dismiss();
             ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error_j) + err);
         });
     }
@@ -431,11 +491,58 @@ public class ExportFragment extends Fragment {
     }
 
     private void exportQR() {
-        ToastUtils.showShort(requireContext(), getString(R.string.feature_coming_soon));
+        PreferencesHelper pref = new PreferencesHelper(requireContext());
+        String bankId = pref.getBankId();
+        String accountNo = pref.getAccountNo();
+        String accountName = pref.getAccountName();
+
+        if (bankId.isEmpty() || accountNo.isEmpty()) {
+            ToastUtils.showLong(requireContext(), getString(R.string.please_config_bank));
+            return;
+        }
+
+        try {
+            String encodedAccountName = URLEncoder.encode(accountName, "UTF-8");
+            String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png?accountName="
+                    + encodedAccountName;
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+            LayoutInflater inflater = requireActivity().getLayoutInflater();
+            View dialogView = inflater.inflate(R.layout.dialog_vietqr, null);
+
+            ImageView imgQR = dialogView.findViewById(R.id.imgVietQR);
+            Button btnShareQR = dialogView.findViewById(R.id.btnShareQR);
+            Button btnCloseQR = dialogView.findViewById(R.id.btnCloseQR);
+            TextView tvInstruction = dialogView.findViewById(R.id.tvVietQRInstruction);
+            tvInstruction.setText("Mã QR Thanh Toán chung của Cửa hàng");
+
+            Glide.with(this).load(qrUrl).into(imgQR);
+
+            builder.setView(dialogView);
+            AlertDialog dialog = builder.create();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(
+                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            }
+
+            btnCloseQR.setOnClickListener(v -> dialog.dismiss());
+            btnShareQR.setOnClickListener(v -> {
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType("text/plain");
+                shareIntent.putExtra(Intent.EXTRA_TEXT, "Mã QR thanh toán cửa hàng: \n" + qrUrl);
+                startActivity(Intent.createChooser(shareIntent, "Chia sẻ QR qua..."));
+            });
+
+            dialog.show();
+
+        } catch (Exception e) {
+            ToastUtils.showShort(requireContext(), "Lỗi tạo QR: " + e.getMessage());
+        }
     }
 
     private String formatDate(Long timestamp) {
-        if (timestamp == null || timestamp == 0) return "";
+        if (timestamp == null || timestamp == 0)
+            return "";
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         return sdf.format(new Date(timestamp * 1000L));
     }

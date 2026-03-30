@@ -35,19 +35,28 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
     public void updateData(List<Warranty> newWarranties) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
-            public int getOldListSize() { return warranties.size(); }
+            public int getOldListSize() {
+                return warranties.size();
+            }
+
             @Override
-            public int getNewListSize() { return newWarranties.size(); }
+            public int getNewListSize() {
+                return newWarranties.size();
+            }
+
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return warranties.get(oldItemPosition).getId() != null && warranties.get(oldItemPosition).getId().equals(newWarranties.get(newItemPosition).getId());
+                return warranties.get(oldItemPosition).getId() != null
+                        && warranties.get(oldItemPosition).getId().equals(newWarranties.get(newItemPosition).getId());
             }
+
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
                 Warranty oldW = warranties.get(oldItemPosition);
                 Warranty newW = newWarranties.get(newItemPosition);
-                return oldW.getStart_date() == newW.getStart_date() && oldW.getEnd_date() == newW.getEnd_date() && 
-                       (oldW.getStatus() != null ? oldW.getStatus().equals(newW.getStatus()) : newW.getStatus() == null);
+                return oldW.getStart_date() == newW.getStart_date() && oldW.getEnd_date() == newW.getEnd_date() &&
+                        (oldW.getStatus() != null ? oldW.getStatus().equals(newW.getStatus())
+                                : newW.getStatus() == null);
             }
         });
         this.warranties.clear();
@@ -72,8 +81,10 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
         holder.tvProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
         holder.tvDescription.setText(warranty.getDescription() != null ? warranty.getDescription() : "");
 
-        String startDate = warranty.getStart_date() > 0 ? sdf.format(new Date(warranty.getStart_date() * 1000L)) : context.getString(R.string.dash);
-        String endDate = warranty.getEnd_date() > 0 ? sdf.format(new Date(warranty.getEnd_date() * 1000L)) : context.getString(R.string.dash);
+        String startDate = warranty.getStart_date() > 0 ? sdf.format(new Date(warranty.getStart_date() * 1000L))
+                : context.getString(R.string.dash);
+        String endDate = warranty.getEnd_date() > 0 ? sdf.format(new Date(warranty.getEnd_date() * 1000L))
+                : context.getString(R.string.dash);
         holder.tvDateRange.setText(String.format(Locale.getDefault(), "%s  →  %s", startDate, endDate));
 
         // Tự tính trạng thái theo ngày hiện tại

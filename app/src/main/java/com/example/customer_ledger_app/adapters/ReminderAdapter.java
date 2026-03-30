@@ -38,25 +38,36 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
 
     public interface OnReminderActionListener {
         void onPayNow(Debt debt);
+
         void onViewDetail(Debt debt);
     }
 
-    public ReminderAdapter(List<Debt> reminders, Map<String, String> customerNameMap, OnReminderActionListener listener) {
+    public ReminderAdapter(List<Debt> reminders, Map<String, String> customerNameMap,
+            OnReminderActionListener listener) {
         this.reminders = new java.util.ArrayList<>(reminders != null ? reminders : new java.util.ArrayList<>());
-        this.customerNameMap = customerNameMap != null ? new java.util.HashMap<>(customerNameMap) : new java.util.HashMap<>();
+        this.customerNameMap = customerNameMap != null ? new java.util.HashMap<>(customerNameMap)
+                : new java.util.HashMap<>();
         this.listener = listener;
     }
 
     public void updateData(List<Debt> newReminders, Map<String, String> newCustomerNameMap) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
-            public int getOldListSize() { return reminders.size(); }
+            public int getOldListSize() {
+                return reminders.size();
+            }
+
             @Override
-            public int getNewListSize() { return newReminders.size(); }
+            public int getNewListSize() {
+                return newReminders.size();
+            }
+
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return reminders.get(oldItemPosition).getId() != null && reminders.get(oldItemPosition).getId().equals(newReminders.get(newItemPosition).getId());
+                return reminders.get(oldItemPosition).getId() != null
+                        && reminders.get(oldItemPosition).getId().equals(newReminders.get(newItemPosition).getId());
             }
+
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
                 Debt oldD = reminders.get(oldItemPosition);
@@ -80,8 +91,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         return new ViewHolder(
                 LayoutInflater.from(parent.getContext())
-                        .inflate(R.layout.item_reminder, parent, false)
-        );
+                        .inflate(R.layout.item_reminder, parent, false));
     }
 
     @Override
@@ -90,8 +100,8 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         String customerId = debt.getCustomer_id();
         android.content.Context context = holder.itemView.getContext();
         String customerName = customerNameMap != null && customerNameMap.containsKey(customerId)
-            ? customerNameMap.get(customerId)
-            : (context.getString(R.string.customer_hash) + customerId.substring(0, 4));
+                ? customerNameMap.get(customerId)
+                : (context.getString(R.string.customer_hash) + customerId.substring(0, 4));
         holder.tvCustomerName.setText(customerName);
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDue_date()));
@@ -121,14 +131,15 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
             etDesc.setText(debt.getDescription());
             etAmount.setEnabled(false);
             etDesc.setEnabled(false);
-            final long[] dueDateSeconds = {debt.getDue_date()};
+            final long[] dueDateSeconds = { debt.getDue_date() };
             if (debt.getDue_date() > 0) {
                 SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
                 etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
             }
             etDueDate.setOnClickListener(view -> {
                 Calendar calendar = Calendar.getInstance();
-                if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
+                if (dueDateSeconds[0] > 0)
+                    calendar.setTimeInMillis(dueDateSeconds[0] * 1000L);
                 new DatePickerDialog(holder.itemView.getContext(), (datePicker, year, month, dayOfMonth) -> {
                     calendar.set(year, month, dayOfMonth, 0, 0, 0);
                     calendar.set(Calendar.MILLISECOND, 0);
@@ -136,16 +147,18 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                     dueDateSeconds[0] = millis / 1000L;
                     SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
                     etDueDate.setText(sdf.format(calendar.getTime()));
-                }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+                }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+                        .show();
             });
             builder.setView(dialogView);
             builder.setPositiveButton(context.getString(R.string.edit_due_date), (dialog, which) -> {
                 long newDueDate = dueDateSeconds[0];
                 FirebaseFirestore.getInstance().collection("debts")
                         .document(debt.getId())
-                        .update("due_date", newDueDate, "updated_at", System.currentTimeMillis()/1000)
+                        .update("due_date", newDueDate, "updated_at", System.currentTimeMillis() / 1000)
                         .addOnSuccessListener(aVoid -> {
-                            ToastUtils.showShort(holder.itemView.getContext(), context.getString(R.string.updated_due_date));
+                            ToastUtils.showShort(holder.itemView.getContext(),
+                                    context.getString(R.string.updated_due_date));
                             Activity activity = (Activity) holder.itemView.getContext();
                             if (activity instanceof FragmentActivity) {
                                 FragmentManager fm = ((FragmentActivity) activity).getSupportFragmentManager();
@@ -158,7 +171,8 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
                             }
                         })
                         .addOnFailureListener(e -> {
-                            ToastUtils.showShort(holder.itemView.getContext(), context.getString(R.string.update_error, e.getMessage()));
+                            ToastUtils.showShort(holder.itemView.getContext(),
+                                    context.getString(R.string.update_error, e.getMessage()));
                         });
             });
             builder.setNegativeButton(context.getString(R.string.close), null);

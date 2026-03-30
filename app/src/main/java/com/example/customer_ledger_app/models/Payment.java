@@ -9,9 +9,11 @@ public class Payment {
     private String note;
     private String user_id;
 
-    public Payment() {}
+    public Payment() {
+    }
 
-    public Payment(String id, String customerId, String debtId, long amount, long paidDate, String note, String user_id) {
+    public Payment(String id, String customerId, String debtId, long amount, long paidDate, String note,
+            String user_id) {
         this.id = id;
         this.customerId = customerId;
         this.debtId = debtId;
@@ -21,20 +23,45 @@ public class Payment {
         this.user_id = user_id;
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public String getId() {
+        return id;
+    }
 
-    public String getCustomerId() { return customerId; }
-    public void setCustomerId(String customerId) { this.customerId = customerId; }
+    public void setId(String id) {
+        this.id = id;
+    }
 
-    public long getAmount() { return amount; }
-    public void setAmount(long amount) { this.amount = amount; }
+    public String getCustomerId() {
+        return customerId;
+    }
 
-    public long getPaidDate() { return paidDate; }
-    public void setPaidDate(long paidDate) { this.paidDate = paidDate; }
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
 
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
+    public long getAmount() {
+        return amount;
+    }
+
+    public void setAmount(long amount) {
+        this.amount = amount;
+    }
+
+    public long getPaidDate() {
+        return paidDate;
+    }
+
+    public void setPaidDate(long paidDate) {
+        this.paidDate = paidDate;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
 
     public String getDebtId() {
         return debtId;
@@ -44,6 +71,11 @@ public class Payment {
         this.debtId = debtId;
     }
 
-    public String getUser_id() { return user_id; }
-    public void setUser_id(String user_id) { this.user_id = user_id; }
+    public String getUser_id() {
+        return user_id;
+    }
+
+    public void setUser_id(String user_id) {
+        this.user_id = user_id;
+    }
 }

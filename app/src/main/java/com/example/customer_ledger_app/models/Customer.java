@@ -23,7 +23,8 @@ public class Customer implements Serializable {
         this.address = address;
     }
 
-    public Customer(String id, String user_id, String name, String phone, String address, String description, Long created_at, Long updated_at, String avatar) {
+    public Customer(String id, String user_id, String name, String phone, String address, String description,
+            Long created_at, Long updated_at, String avatar) {
         this.id = id;
         this.user_id = user_id;
         this.name = name;
@@ -35,24 +36,53 @@ public class Customer implements Serializable {
         this.avatar = avatar;
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public String getId() {
+        return id;
+    }
 
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setId(String id) {
+        this.id = id;
+    }
 
-    public String getUser_id() { return user_id; }
-    public void setUser_id(String user_id) { this.user_id = user_id; }
+    public String getDescription() {
+        return description;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setDescription(String description) {
+        this.description = description;
+    }
 
-    public String getPhone() { return phone; }
+    public String getUser_id() {
+        return user_id;
+    }
 
-    public void setPhone(String phone) { this.phone = phone; }
+    public void setUser_id(String user_id) {
+        this.user_id = user_id;
+    }
 
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
 
     public String getAvatar() {
         return avatar;

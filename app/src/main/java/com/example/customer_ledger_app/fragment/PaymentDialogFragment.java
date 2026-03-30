@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.fragment;
 
-
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -53,16 +52,21 @@ public class PaymentDialogFragment extends DialogFragment {
         etAmount.setInputType(InputType.TYPE_CLASS_NUMBER);
         etAmount.setHint(getString(R.string.enter_payment_amount_j));
         if (debt != null) {
-            etAmount.setText(String.format(java.util.Locale.getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
+            etAmount.setText(String.format(Locale.getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
         } else {
             etAmount.setText("");
         }
         etAmount.addTextChangedListener(new TextWatcher() {
             private String current = "";
+
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
             @Override
             public void afterTextChanged(Editable s) {
                 if (!s.toString().equals(current)) {
@@ -85,18 +89,22 @@ public class PaymentDialogFragment extends DialogFragment {
 
         EditText etNote = view1.findViewById(R.id.etPaymentNote);
         EditText etPaymentDate = view1.findViewById(R.id.etPaymentDate);
-        if (etPaymentDate != null) etPaymentDate.setVisibility(View.VISIBLE);
+        if (etPaymentDate != null)
+            etPaymentDate.setVisibility(View.VISIBLE);
 
         etPaymentDate.setOnClickListener(v -> {
             if (etPaymentDate.isEnabled()) {
                 Calendar calendar = Calendar.getInstance();
-                if (debt.getDue_date() > 0) calendar.setTimeInMillis(debt.getDue_date() * 1000L);
+                if (debt.getDue_date() > 0)
+                    calendar.setTimeInMillis(debt.getDue_date() * 1000L);
                 new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
                     calendar.set(year, month, dayOfMonth, 0, 0, 0);
                     calendar.set(Calendar.MILLISECOND, 0);
                     long millis = calendar.getTimeInMillis();
-                    etPaymentDate.setText(new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis)));
-                }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+                    etPaymentDate
+                            .setText(new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis)));
+                }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
+                        .show();
             }
         });
 
@@ -107,23 +115,27 @@ public class PaymentDialogFragment extends DialogFragment {
                 Date date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(createdDateStr);
                 paidDate = date.getTime() / 1000L;
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
-            .setView(view1)
-            .create();
+                .setView(view1)
+                .create();
 
         view1.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
         long finalPaidDate = paidDate;
         view1.findViewById(R.id.btnSave).setOnClickListener(v -> {
             long amount = 0;
             try {
-                String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]", "");
+                String amountStr = etAmount.getText().toString().replace(".", "").replace(",", "").replaceAll("[^\\d]",
+                        "");
                 amount = Long.parseLong(amountStr);
-            } catch (Exception ignored) {}
+            } catch (Exception ignored) {
+            }
             long paidAt = finalPaidDate;
             String note = etNote.getText().toString();
-            if (listener != null) listener.onPaymentConfirmed(amount, paidAt, note);
+            if (listener != null)
+                listener.onPaymentConfirmed(amount, paidAt, note);
             dialog.dismiss();
         });
 

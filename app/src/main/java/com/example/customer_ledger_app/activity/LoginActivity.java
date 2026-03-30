@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.activity;
 
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -35,7 +34,8 @@ public class LoginActivity extends AppCompatActivity {
             etPassword = findViewById(R.id.etPassword);
             btnLogin = findViewById(R.id.btnLogin);
 
-            Log.d(TAG, "Views found: email=" + (etEmail != null) + ", password=" + (etPassword != null) + ", button=" + (btnLogin != null));
+            Log.d(TAG, "Views found: email=" + (etEmail != null) + ", password=" + (etPassword != null) + ", button="
+                    + (btnLogin != null));
 
             if (btnLogin == null) {
                 Log.e(TAG, "btnLogin is NULL!");

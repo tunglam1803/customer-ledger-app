@@ -336,11 +336,11 @@
     <string name="export_pdf_success">Xuất PDF thành công: </string>
     <string name="no_app_for_pdf">Không tìm thấy ứng dụng để mở file PDF. Hãy cài đặt ứng dụng đọc PDF như Adobe Acrobat Reader.</string>
     <string name="feature_coming_soon">Tính năng sắp ra mắt</string>
-    <string name="load_prefix">Tải </string>
-    <string name="customers_suffix"> khách hàng</string>
+    <string name="load_prefix">Tải</string>
+    <string name="customers_suffix">khách hàng</string>
     <string name="enter_payment_amount_j">Nhập số tiền thanh toán</string>
-    <string name="remaining_prefix">Còn </string>
-    <string name="receipts_suffix"> phiếu nợ</string>
+    <string name="remaining_prefix">Còn</string>
+    <string name="receipts_suffix">phiếu nợ</string>
     <string name="load_receipts_error">Lỗi tải danh sách phiếu nợ: </string>
     <string name="load_customers_error">Lỗi tải danh sách khách hàng: </string>
     <string name="newest">Mới nhất</string>
@@ -354,6 +354,15 @@
     <string name="warranty_expired_alert">⚠ Bảo hành đã hết hạn</string>
     <string name="warranty_expired_on"> đã hết hạn bảo hành vào </string>
     <string name="warranty_expiring_soon_alert">🔔 Bảo hành sắp hết hạn</string>
-    <string name="remaining_mid"> còn </string>
-    <string name="warranty_days_left"> ngày bảo hành (hết hạn: </string>
+    <string name="remaining_mid">còn</string>
+    <string name="warranty_days_left">ngày bảo hành (hết hạn:</string>
+    <string name="configure_bank">Cấu hình Ngân hàng (VietQR)</string>
+    <string name="bank_id_hint">Tên viết tắt Ngân hàng (VD: MB, VCB...)</string>
+    <string name="account_no_hint">Số tài khoản</string>
+    <string name="account_name_hint">Tên chủ tài khoản (Không dấu)</string>
+    <string name="save_bank_info">Lưu thông tin NH</string>
+    <string name="bank_info_saved">Đã lưu thông tin Ngân hàng</string>
+    <string name="vietqr_transfer">VietQR Chuyển khoản</string>
+    <string name="please_config_bank">Vui lòng cấu hình Ngân hàng trong Cài đặt trước!</string>
+    <string name="share_qr">Chia sẻ QR</string>
 </resources>

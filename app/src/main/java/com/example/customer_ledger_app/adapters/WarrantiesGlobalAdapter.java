@@ -55,9 +55,13 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
         } else {
             String q = query.toLowerCase(Locale.getDefault()).trim();
             for (Warranty w : allWarranties) {
-                String name = customerNameMap.getOrDefault(w.getCustomer_id(), "").toLowerCase(java.util.Locale.getDefault());
-                String phone = customerPhoneMap.getOrDefault(w.getCustomer_id(), "").toLowerCase(java.util.Locale.getDefault());
-                String product = w.getProduct_name() != null ? w.getProduct_name().toLowerCase(java.util.Locale.getDefault()) : "";
+                String name = customerNameMap.getOrDefault(w.getCustomer_id(), "")
+                        .toLowerCase(java.util.Locale.getDefault());
+                String phone = customerPhoneMap.getOrDefault(w.getCustomer_id(), "")
+                        .toLowerCase(java.util.Locale.getDefault());
+                String product = w.getProduct_name() != null
+                        ? w.getProduct_name().toLowerCase(java.util.Locale.getDefault())
+                        : "";
                 if (name.contains(q) || phone.contains(q) || product.contains(q)) {
                     newList.add(w);
                 }
@@ -69,22 +73,30 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
     private void updateFilteredList(List<Warranty> newList) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
-            public int getOldListSize() { return filteredList.size(); }
+            public int getOldListSize() {
+                return filteredList.size();
+            }
+
             @Override
-            public int getNewListSize() { return newList.size(); }
+            public int getNewListSize() {
+                return newList.size();
+            }
+
             @Override
             public boolean areItemsTheSame(int oldPosition, int newPosition) {
                 String oldId = filteredList.get(oldPosition).getId();
                 String newId = newList.get(newPosition).getId();
                 return oldId != null && oldId.equals(newId);
             }
+
             @Override
             public boolean areContentsTheSame(int oldPosition, int newPosition) {
                 Warranty oldItem = filteredList.get(oldPosition);
                 Warranty newItem = newList.get(newPosition);
-                return oldItem.getEnd_date() == newItem.getEnd_date() && 
-                       oldItem.getStart_date() == newItem.getStart_date() &&
-                       (oldItem.getStatus() != null ? oldItem.getStatus().equals(newItem.getStatus()) : newItem.getStatus() == null);
+                return oldItem.getEnd_date() == newItem.getEnd_date() &&
+                        oldItem.getStart_date() == newItem.getStart_date() &&
+                        (oldItem.getStatus() != null ? oldItem.getStatus().equals(newItem.getStatus())
+                                : newItem.getStatus() == null);
             }
         });
         filteredList.clear();
@@ -112,10 +124,13 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
 
         holder.tvCustomerName.setText(customerName);
         holder.tvCustomerPhone.setText(customerPhone);
-        holder.tvProductName.setText(w.getProduct_name() != null ? w.getProduct_name() : context.getString(R.string.dash));
+        holder.tvProductName
+                .setText(w.getProduct_name() != null ? w.getProduct_name() : context.getString(R.string.dash));
 
-        String startStr = w.getStart_date() > 0 ? sdf.format(new Date(w.getStart_date() * 1000L)) : context.getString(R.string.dash);
-        String endStr = w.getEnd_date() > 0 ? sdf.format(new Date(w.getEnd_date() * 1000L)) : context.getString(R.string.dash);
+        String startStr = w.getStart_date() > 0 ? sdf.format(new Date(w.getStart_date() * 1000L))
+                : context.getString(R.string.dash);
+        String endStr = w.getEnd_date() > 0 ? sdf.format(new Date(w.getEnd_date() * 1000L))
+                : context.getString(R.string.dash);
         holder.tvDateRange.setText(String.format(Locale.getDefault(), "%s  →  %s", startStr, endStr));
 
         // Ghi chú

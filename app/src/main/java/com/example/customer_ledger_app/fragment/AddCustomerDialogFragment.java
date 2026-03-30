@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.fragment;
 
-
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
@@ -43,7 +42,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
     private final String SUPABASE_URL = BuildConfig.SUPABASE_URL;
     private final String SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY;
     private final String BUCKET = "uploads";
-    private final String fileName = "customer_avatar_" + (System.currentTimeMillis()/1000) + ".jpg";
+    private final String fileName = "customer_avatar_" + (System.currentTimeMillis() / 1000) + ".jpg";
     private final String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
     public interface OnCustomerAddedListener {
@@ -74,7 +73,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
         imagePickerLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
+                            && result.getData().getData() != null) {
                         selectedAvatarUri = result.getData().getData();
                         imgAvatar.setImageURI(selectedAvatarUri);
                         btnPickAvatar.setEnabled(false);
@@ -89,6 +89,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                                     ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
                                 });
                             }
+
                             @Override
                             public void onFailure(String error) {
                                 requireActivity().runOnUiThread(() -> {
@@ -99,8 +100,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
                             }
                         });
                     }
-                }
-        );
+                });
 
         if (btnPickAvatar != null) {
             btnPickAvatar.setOnClickListener(v -> {
@@ -125,9 +125,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setLayout(
-                    (int)(getResources().getDisplayMetrics().widthPixels * 0.9),
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.9),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
         return dialog;
@@ -185,15 +184,15 @@ public class AddCustomerDialogFragment extends DialogFragment {
                         name, phone, address, description, uploadedAvatarUrl,
                         (customerId) -> {
                             ToastUtils.showShort(getContext(), getString(R.string.add_success));
-                            if (listener != null) listener.onCustomerAdded();
+                            if (listener != null)
+                                listener.onCustomerAdded();
                             dismiss();
                         },
                         error -> {
                             ToastUtils.showShort(getContext(), "❌ " + error);
                             btnAdd.setEnabled(true);
                             btnAdd.setText(getString(R.string.add_action_j));
-                        }
-                );
+                        });
             }
         }, error -> {
             ToastUtils.showShort(getContext(), "❌ " + error);
@@ -216,16 +215,17 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
             okhttp3.RequestBody body = okhttp3.RequestBody.create(imageBytes, okhttp3.MediaType.parse("image/jpeg"));
             okhttp3.Request request = new okhttp3.Request.Builder()
-                .url(uploadUrl)
-                .addHeader("Authorization", "Bearer " + SUPABASE_ANON_KEY)
-                .put(body)
-                .build();
+                    .url(uploadUrl)
+                    .addHeader("Authorization", "Bearer " + SUPABASE_ANON_KEY)
+                    .put(body)
+                    .build();
 
             new okhttp3.OkHttpClient().newCall(request).enqueue(new okhttp3.Callback() {
                 @Override
                 public void onFailure(okhttp3.Call call, IOException e) {
                     listener.onFailure(e.getMessage());
                 }
+
                 @Override
                 public void onResponse(okhttp3.Call call, okhttp3.Response response) throws IOException {
                     if (response.isSuccessful()) {
@@ -244,6 +244,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
     private interface OnImageUploadListener {
         void onSuccess(String url);
+
         void onFailure(String error);
     }
 }
