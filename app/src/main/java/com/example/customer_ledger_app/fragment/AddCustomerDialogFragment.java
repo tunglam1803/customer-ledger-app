@@ -69,7 +69,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
         btnCancel = view.findViewById(R.id.btnCancel);
         btnPickAvatar = view.findViewById(R.id.btnPickAvatar);
         imgAvatar = view.findViewById(R.id.imgAvatar);
-        // Image picker launcher
         imagePickerLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -162,7 +161,6 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
         btnAdd.setEnabled(false);
         btnAdd.setText(getString(R.string.checking));
-        // Kiểm tra trùng số điện thoại
         firebaseHelper.getCustomers(querySnapshot -> {
             boolean existed = false;
             if (querySnapshot != null) {
@@ -222,12 +220,12 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
             new okhttp3.OkHttpClient().newCall(request).enqueue(new okhttp3.Callback() {
                 @Override
-                public void onFailure(okhttp3.Call call, IOException e) {
+                public void onFailure(@NonNull okhttp3.Call call, IOException e) {
                     listener.onFailure(e.getMessage());
                 }
 
                 @Override
-                public void onResponse(okhttp3.Call call, okhttp3.Response response) throws IOException {
+                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) throws IOException {
                     if (response.isSuccessful()) {
                         String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + fileName;
                         listener.onSuccess(publicUrl);

@@ -365,4 +365,7 @@
     <string name="vietqr_transfer">VietQR Chuyển khoản</string>
     <string name="please_config_bank">Vui lòng cấu hình Ngân hàng trong Cài đặt trước!</string>
     <string name="share_qr">Chia sẻ QR</string>
+    <string name="qr_store">Mã QR Thanh Toán chung của Cửa hàng</string>
+    <string name="utf8">UTF-8</string>
+    <string name="export">Export</string>
 </resources>

@@ -2,6 +2,8 @@ package com.example.customer_ledger_app.fragment;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -152,7 +154,7 @@ public class ExportFragment extends Fragment {
                         workbook.write(fos);
                         fos.close();
                         workbook.close();
-                        if (progressDialog != null && progressDialog.isShowing())
+                        if (progressDialog.isShowing())
                             progressDialog.dismiss();
                         ToastUtils.showLong(requireContext(),
                                 getString(R.string.export_excel_success) + file.getAbsolutePath());
@@ -501,7 +503,7 @@ public class ExportFragment extends Fragment {
         }
 
         try {
-            String encodedAccountName = URLEncoder.encode(accountName, "UTF-8");
+            String encodedAccountName = URLEncoder.encode(accountName, String.valueOf(R.string.utf8));
             String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png?accountName="
                     + encodedAccountName;
 
@@ -513,7 +515,7 @@ public class ExportFragment extends Fragment {
             Button btnShareQR = dialogView.findViewById(R.id.btnShareQR);
             Button btnCloseQR = dialogView.findViewById(R.id.btnCloseQR);
             TextView tvInstruction = dialogView.findViewById(R.id.tvVietQRInstruction);
-            tvInstruction.setText("Mã QR Thanh Toán chung của Cửa hàng");
+            tvInstruction.setText(R.string.qr_store);
 
             Glide.with(this).load(qrUrl).into(imgQR);
 
@@ -521,7 +523,7 @@ public class ExportFragment extends Fragment {
             AlertDialog dialog = builder.create();
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawable(
-                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                        new ColorDrawable(Color.TRANSPARENT));
             }
 
             btnCloseQR.setOnClickListener(v -> dialog.dismiss());

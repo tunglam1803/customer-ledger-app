@@ -97,7 +97,7 @@ public class PaymentDialogFragment extends DialogFragment {
                 Calendar calendar = Calendar.getInstance();
                 if (debt.getDue_date() > 0)
                     calendar.setTimeInMillis(debt.getDue_date() * 1000L);
-                new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                     calendar.set(year, month, dayOfMonth, 0, 0, 0);
                     calendar.set(Calendar.MILLISECOND, 0);
                     long millis = calendar.getTimeInMillis();

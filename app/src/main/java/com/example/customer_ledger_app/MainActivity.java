@@ -63,7 +63,6 @@ public class MainActivity extends AppCompatActivity {
 
         setupViewPager();
 
-        // Kiểm tra và gửi thông báo bảo hành sắp/đã hết hạn
         WarrantyNotificationHelper.checkAndNotifyExpiringWarranties(this, preferencesHelper.getUserId());
 
         btnLogout.setOnClickListener(v -> {

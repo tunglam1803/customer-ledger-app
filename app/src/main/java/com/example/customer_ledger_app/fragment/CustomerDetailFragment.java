@@ -2,7 +2,6 @@ package com.example.customer_ledger_app.fragment;
 
 import static java.util.Locale.getDefault;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
@@ -74,6 +73,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -83,6 +83,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -357,8 +358,9 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         try {
-            String encodedName = java.net.URLEncoder.encode("Thanh toan no " + customerName, "UTF-8");
-            String encodedAccountName = java.net.URLEncoder.encode(accountName, "UTF-8");
+            String encodedName = java.net.URLEncoder.encode("Thanh toan no " + customerName,
+                    String.valueOf(R.string.utf8));
+            String encodedAccountName = java.net.URLEncoder.encode(accountName, String.valueOf(R.string.utf8));
             String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
                     "?amount=" + amount +
                     "&addInfo=" + encodedName +
@@ -488,7 +490,7 @@ public class CustomerDetailFragment extends Fragment {
                         requireActivity().runOnUiThread(() -> {
                             if (addDebtBtnUpload != null) {
                                 addDebtBtnUpload.setEnabled(true);
-                                addDebtBtnUpload.setText("Upload");
+                                addDebtBtnUpload.setText(R.string.upload);
                             }
                             ToastUtils.showShort(getContext(), getString(R.string.upload_image_failed));
                         });
@@ -628,13 +630,14 @@ public class CustomerDetailFragment extends Fragment {
 
             new okhttp3.OkHttpClient().newCall(request).enqueue(new okhttp3.Callback() {
                 @Override
-                public void onFailure(okhttp3.Call call, java.io.IOException e) {
+                public void onFailure(@NonNull okhttp3.Call call, IOException e) {
                     Log.e("SupabaseUpload", "Upload failed: " + e.getMessage(), e);
                     listener.onFailure(e.getMessage());
                 }
 
                 @Override
-                public void onResponse(okhttp3.Call call, okhttp3.Response response) throws java.io.IOException {
+                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response)
+                        throws IOException {
                     if (response.isSuccessful()) {
                         String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + fileName;
                         listener.onSuccess(publicUrl);
@@ -770,13 +773,13 @@ public class CustomerDetailFragment extends Fragment {
         etDescription.setText(debt.getDescription() != null ? debt.getDescription() : "");
         etAmount.setText(String.format(getDefault(), "%,d", debt.getAmount()).replace(',', '.'));
         if (debt.getCreated_at() > 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
             etCreatedDate.setText(sdf.format(new Date(debt.getCreated_at() * 1000L)));
         } else {
             etCreatedDate.setText("");
         }
         if (debt.getDue_date() > 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
             etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
         } else {
             etDueDate.setText("");
@@ -818,12 +821,12 @@ public class CustomerDetailFragment extends Fragment {
                 Calendar calendar = Calendar.getInstance();
                 if (debt.getDue_date() > 0)
                     calendar.setTimeInMillis(debt.getDue_date() * 1000L);
-                new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                     calendar.set(year, month, dayOfMonth, 0, 0, 0);
                     calendar.set(Calendar.MILLISECOND, 0);
                     long millis = calendar.getTimeInMillis();
                     etDueDate.setText(
-                            new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(new Date(millis)));
+                            new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis)));
                 }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
                         .show();
             }
@@ -834,12 +837,12 @@ public class CustomerDetailFragment extends Fragment {
                 Calendar calendar = Calendar.getInstance();
                 if (debt.getDue_date() > 0)
                     calendar.setTimeInMillis(debt.getDue_date() * 1000L);
-                new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                     calendar.set(year, month, dayOfMonth, 0, 0, 0);
                     calendar.set(Calendar.MILLISECOND, 0);
                     long millis = calendar.getTimeInMillis();
                     etCreatedDate.setText(
-                            new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).format(new Date(millis)));
+                            new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date(millis)));
                 }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH))
                         .show();
             }
@@ -849,7 +852,7 @@ public class CustomerDetailFragment extends Fragment {
         final Uri[] newSelectedImageUri = { null };
         if (btnPickImage != null) {
             btnPickImage.setOnClickListener(v -> {
-                android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+                Intent intent = new Intent(Intent.ACTION_PICK);
                 intent.setType("image/*");
                 imagePickerLauncher.launch(intent);
             });
@@ -873,7 +876,7 @@ public class CustomerDetailFragment extends Fragment {
                             if (imgPreview != null) {
                                 imgPreview.setVisibility(View.VISIBLE);
                                 try {
-                                    Glide.with(getContext()).load(url).into(imgPreview);
+                                    Glide.with(requireContext()).load(url).into(imgPreview);
                                 } catch (Exception e) {
                                 }
                             }
@@ -885,7 +888,7 @@ public class CustomerDetailFragment extends Fragment {
                         requireActivity().runOnUiThread(() -> {
                             ToastUtils.showShort(getContext(), getString(R.string.upload_failed_j));
                             btnUpload.setEnabled(true);
-                            btnUpload.setText("Upload");
+                            btnUpload.setText(R.string.upload);
                         });
                     }
                 }, true);
@@ -893,7 +896,7 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         activityResultCallback = result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                     && result.getData().getData() != null) {
                 newSelectedImageUri[0] = result.getData().getData();
                 if (imgPreview != null) {
@@ -940,7 +943,7 @@ public class CustomerDetailFragment extends Fragment {
                 try {
                     String dueDateStr = etDueDate.getText().toString();
                     if (!dueDateStr.isEmpty()) {
-                        Date date = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault()).parse(dueDateStr);
+                        Date date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(dueDateStr);
                         dueDate = date.getTime() / 1000L;
                     }
                 } catch (Exception ignored) {
@@ -949,7 +952,7 @@ public class CustomerDetailFragment extends Fragment {
                 try {
                     String createdDateStr = etCreatedDate.getText().toString();
                     if (!createdDateStr.isEmpty()) {
-                        Date date = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault())
+                        Date date = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                                 .parse(createdDateStr);
                         createdDate = date.getTime() / 1000L;
                     }
@@ -1180,16 +1183,16 @@ public class CustomerDetailFragment extends Fragment {
 
     private void updateDebtUI(long totalDebt, long totalPaid) {
         long remain = totalDebt - totalPaid;
-        etDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalDebt));
+        etDebt.setText(String.format(Locale.getDefault(), getString(R.string.currency_format), totalDebt));
         etPaidAmount
-                .setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalPaid));
-        etRemainDebt.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), remain));
+                .setText(String.format(Locale.getDefault(), getString(R.string.currency_format), totalPaid));
+        etRemainDebt.setText(String.format(Locale.getDefault(), getString(R.string.currency_format), remain));
     }
 
     private String formatDate(Long timestamp) {
         if (timestamp == null)
             return "";
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         Date date = new Date(timestamp * 1000L);
         return sdf.format(date);
     }
@@ -1201,8 +1204,7 @@ public class CustomerDetailFragment extends Fragment {
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Debt debt = doc.toObject(Debt.class);
-                            if (debt != null)
-                                debt.setId(doc.getId());
+                            debt.setId(doc.getId());
                             debts.add(debt);
                         });
                         debts.sort((d1, d2) -> Long.compare(d2.getDue_date(), d1.getDue_date()));
@@ -1230,10 +1232,10 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         etDebt.setText(
-                String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalDebt + paid));
-        etPaidAmount.setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), paid));
+                String.format(Locale.getDefault(), getString(R.string.currency_format), totalDebt + paid));
+        etPaidAmount.setText(String.format(Locale.getDefault(), getString(R.string.currency_format), paid));
         etRemainDebt
-                .setText(String.format(java.util.Locale.getDefault(), getString(R.string.currency_format), totalDebt));
+                .setText(String.format(Locale.getDefault(), getString(R.string.currency_format), totalDebt));
     }
 
     private void setBtnAddPayment() {
@@ -1262,15 +1264,15 @@ public class CustomerDetailFragment extends Fragment {
                 AppCompatButton btnSave = dialogView.findViewById(R.id.btnSave);
                 AppCompatButton btnCancel = dialogView.findViewById(R.id.btnCancel);
                 etPaymentAmount
-                        .setText(String.format(java.util.Locale.getDefault(), "% ,d", remainDebt).replace(',', '.'));
+                        .setText(String.format(Locale.getDefault(), "% ,d", remainDebt).replace(',', '.'));
                 addMoneyFormatting(etPaymentAmount);
                 Calendar cal = Calendar.getInstance();
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
                 etPaymentDate.setText(sdf.format(cal.getTime()));
                 final long[] paidDateSeconds = { cal.getTimeInMillis() / 1000L };
                 etPaymentDate.setOnClickListener(dateV -> {
                     Calendar c = Calendar.getInstance();
-                    new DatePickerDialog(getContext(), (view, year, month, dayOfMonth) -> {
+                    new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
                         c.set(year, month, dayOfMonth, 0, 0, 0);
                         c.set(Calendar.MILLISECOND, 0);
                         long millis = c.getTimeInMillis();
@@ -1297,7 +1299,6 @@ public class CustomerDetailFragment extends Fragment {
                         return;
                     }
                     String note = etPaymentNote.getText().toString();
-                    // FIFO: Trả nợ từ phiếu cũ nhất
                     List<Debt> unpaidDebts = new ArrayList<>();
                     for (Debt d : debts) {
                         if (d != null && d.getStatus() != null && d.getStatus().equals("unpaid")) {
@@ -1443,7 +1444,7 @@ public class CustomerDetailFragment extends Fragment {
                     for (int i = 0; i < debts.size(); i++) {
                         Debt d = debts.get(i);
                         Row row = sheet.createRow(rowNum++);
-                        row.createCell(0).setCellValue(i + 1); // STT
+                        row.createCell(0).setCellValue(i + 1);
                         row.createCell(1).setCellValue(customer.getName());
                         row.createCell(2).setCellValue(customer.getAddress());
                         row.createCell(3).setCellValue(d.getDescription() != null ? d.getDescription() : "");
@@ -1506,12 +1507,12 @@ public class CustomerDetailFragment extends Fragment {
 
                 final String finalPath = savedPath;
                 requireActivity().runOnUiThread(() -> {
-                    if (progressDialog != null && progressDialog.isShowing())
+                    if (progressDialog.isShowing())
                         progressDialog.dismiss();
                     ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + finalPath);
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
-                        btnExport.setText("Export");
+                        btnExport.setText(R.string.export);
                         btnExport.setAlpha(1f);
                     }
                     isExporting = false;
@@ -1519,13 +1520,13 @@ public class CustomerDetailFragment extends Fragment {
             } catch (Exception e) {
                 final String msg = e.getMessage();
                 requireActivity().runOnUiThread(() -> {
-                    if (progressDialog != null && progressDialog.isShowing())
+                    if (progressDialog.isShowing())
                         progressDialog.dismiss();
                     ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + msg);
                     // Restore export button state on error
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
-                        btnExport.setText("Export");
+                        btnExport.setText(R.string.export);
                         btnExport.setAlpha(1f);
                     }
                     isExporting = false;
@@ -1582,7 +1583,6 @@ public class CustomerDetailFragment extends Fragment {
 
                 document = new PdfDocument();
 
-                // --- Page 1: Customer info + Debts table ---
                 PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1).create();
                 PdfDocument.Page page = document.startPage(pageInfo);
                 Canvas canvas = page.getCanvas();
@@ -1603,7 +1603,6 @@ public class CustomerDetailFragment extends Fragment {
                 canvas.drawText(getString(R.string.phone_prefix_j) + custPhone, left, y, regular);
                 y += 22;
 
-                // Table columns (x positions)
                 int colSTT = left;
                 int colDesc = colSTT + 30;
                 int colAmount = colDesc + 220;
@@ -1611,7 +1610,6 @@ public class CustomerDetailFragment extends Fragment {
                 int colCreated = colStatus + 60;
                 int colDue = colCreated + 70;
 
-                // Header row
                 canvas.drawText("STT", colSTT, y, headerPaint);
                 canvas.drawText(getString(R.string.debt_receipt_note), colDesc, y, headerPaint);
                 canvas.drawText(getString(R.string.amount_j), colAmount, y, headerPaint);
@@ -1652,7 +1650,6 @@ public class CustomerDetailFragment extends Fragment {
                 y += 18;
                 canvas.drawText(getString(R.string.remaining_debt_prefix) + formatMoney(uiConNo), left, y, headerPaint);
 
-                // Tích hợp VietQR Bitmap trực tiếp vào PDF
                 PreferencesHelper pref = new PreferencesHelper(requireContext());
                 String bankId = pref.getBankId();
                 String accountNo = pref.getAccountNo();
@@ -1669,8 +1666,6 @@ public class CustomerDetailFragment extends Fragment {
                                 "&addInfo=" + encodedName +
                                 "&accountName=" + encodedAccountName;
 
-                        // Sử dụng Glide để tải ảnh đồng bộ trên luồng phụ, an toàn và ổn định hơn
-                        // HttpURLConnection
                         android.graphics.Bitmap qrBitmap = com.bumptech.glide.Glide.with(requireContext())
                                 .asBitmap()
                                 .load(qrUrl)
@@ -1700,7 +1695,6 @@ public class CustomerDetailFragment extends Fragment {
 
                 document.finishPage(page);
 
-                // --- Page(s) for Payments ---
                 pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, document.getPages().size() + 1)
                         .create();
                 page = document.startPage(pageInfo);
@@ -1740,7 +1734,7 @@ public class CustomerDetailFragment extends Fragment {
                 document.finishPage(page);
 
                 String fileName = "ThongTinKhachHang_"
-                        + (custName != null ? custName.replaceAll("\\s+", "_") : "customer") + ".pdf";
+                        + custName.replaceAll("\\s+", "_") + ".pdf";
                 File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                 File file = new File(downloadsDir, fileName);
                 fos = new FileOutputStream(file);
@@ -1749,7 +1743,7 @@ public class CustomerDetailFragment extends Fragment {
 
                 final String finalPath = savedPath;
                 requireActivity().runOnUiThread(() -> {
-                    if (progressDialog != null && progressDialog.isShowing())
+                    if (progressDialog.isShowing())
                         progressDialog.dismiss();
                     ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + finalPath);
                     if (btnExport != null) {
@@ -1762,12 +1756,12 @@ public class CustomerDetailFragment extends Fragment {
             } catch (Exception e) {
                 final String msg = e.getMessage();
                 requireActivity().runOnUiThread(() -> {
-                    if (progressDialog != null && progressDialog.isShowing())
+                    if (progressDialog.isShowing())
                         progressDialog.dismiss();
                     ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + msg);
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
-                        btnExport.setText("Export");
+                        btnExport.setText(R.string.export);
                         btnExport.setAlpha(1f);
                     }
                     isExporting = false;
@@ -1979,7 +1973,7 @@ public class CustomerDetailFragment extends Fragment {
         warranties.clear();
         firebaseHelper.getWarranties(customerId, querySnapshot -> {
             if (querySnapshot != null) {
-                for (com.google.firebase.firestore.DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
                     Warranty w = doc.toObject(Warranty.class);
                     if (w != null) {
                         w.setId(doc.getId());
@@ -2013,7 +2007,7 @@ public class CustomerDetailFragment extends Fragment {
         final String[] uploadedImageUrl = { null };
         final Uri[] selectedImageUri = { null };
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         Calendar cal = Calendar.getInstance();
         etStartDate.setText(sdf.format(cal.getTime()));
         final long[] startSeconds = { cal.getTimeInMillis() / 1000L };
@@ -2044,13 +2038,13 @@ public class CustomerDetailFragment extends Fragment {
         });
 
         btnPickImage.setOnClickListener(v -> {
-            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+            Intent intent = new Intent(Intent.ACTION_PICK);
             intent.setType("image/*");
             imagePickerLauncher.launch(intent);
         });
 
         activityResultCallback = result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                     && result.getData().getData() != null) {
                 selectedImageUri[0] = result.getData().getData();
                 if (imgPreview != null) {
@@ -2196,20 +2190,18 @@ public class CustomerDetailFragment extends Fragment {
                 btnEdit.setText(getString(R.string.save));
 
                 btnPickImage.setOnClickListener(pv -> {
-                    android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+                    Intent intent = new Intent(Intent.ACTION_PICK);
                     intent.setType("image/*");
                     imagePickerLauncher.launch(intent);
                 });
 
                 activityResultCallback = result -> {
-                    if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                             && result.getData().getData() != null) {
                         selectedImageUri[0] = result.getData().getData();
-                        if (imgPreview != null) {
-                            imgPreview.setVisibility(View.VISIBLE);
-                            imgPreview.setImageURI(selectedImageUri[0]);
-                            imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
-                        }
+                        imgPreview.setVisibility(View.VISIBLE);
+                        imgPreview.setImageURI(selectedImageUri[0]);
+                        imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
                         btnPickImage.setText(getString(R.string.uploading_image_j));
                         btnPickImage.setEnabled(false);
                         btnEdit.setEnabled(false);
@@ -2278,12 +2270,11 @@ public class CustomerDetailFragment extends Fragment {
                     etProductName.setError(getString(R.string.please_enter_product_name));
                     return;
                 }
-                // Update the existing warranty object
                 warranty.setProduct_name(productName);
                 warranty.setDescription(etDesc.getText().toString().trim());
                 warranty.setStart_date(startSeconds[0]);
                 warranty.setEnd_date(endSeconds[0]);
-                warranty.setImageUrl(uploadedImageUrl[0]); // Assign the potentially new image URL
+                warranty.setImageUrl(uploadedImageUrl[0]);
 
                 java.util.Map<String, Object> updates = new java.util.HashMap<>();
                 updates.put("product_name", productName);

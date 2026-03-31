@@ -55,7 +55,6 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // ← Khởi tạo FirebaseHelper
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
 
@@ -88,7 +87,6 @@ public class HomeFragment extends Fragment {
                     startActivity(intent);
                 },
                 customer -> {
-                    // Xác nhận xóa
                     new AlertDialog.Builder(requireContext())
                             .setTitle(getString(R.string.delete))
                             .setMessage(getString(R.string.del_confirm_customer))
@@ -133,10 +131,8 @@ public class HomeFragment extends Fragment {
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
                             Customer customer = doc.toObject(Customer.class);
-                            if (customer != null) {
-                                customer.id = doc.getId();
-                                customers.add(customer);
-                            }
+                            customer.id = doc.getId();
+                            customers.add(customer);
                         });
                         customers.sort((c1, c2) -> Long.compare(
                                 c2.created_at != null ? c2.created_at : 0,
