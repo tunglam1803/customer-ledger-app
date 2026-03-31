@@ -138,12 +138,10 @@ public class HomeFragment extends Fragment {
                                 customers.add(customer);
                             }
                         });
-                        // Sort customers by created_at descending (newest first)
                         customers.sort((c1, c2) -> Long.compare(
                                 c2.created_at != null ? c2.created_at : 0,
                                 c1.created_at != null ? c1.created_at : 0));
                     }
-                    // Sau khi lấy customers, lấy debts/payments để tính tổng
                     loadDebtsAndPayments();
                     adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
                     if (customers.isEmpty()) {
@@ -187,7 +185,6 @@ public class HomeFragment extends Fragment {
                         }
                     }
 
-                    // Tải payments sau khi có debts
                     firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
                                 if (paymentsSnapshot != null) {
@@ -201,7 +198,6 @@ public class HomeFragment extends Fragment {
                                         }
                                     }
                                 }
-                                // Tính tổng nợ/đã thu cho toàn bộ khách hàng
                                 totalDebt = 0;
                                 totalPaid = 0;
                                 for (Long value : totalDebtMap.values())
@@ -209,12 +205,10 @@ public class HomeFragment extends Fragment {
                                 for (Long value : totalPaidMap.values())
                                     totalPaid += value;
                                 updateStats();
-                                // Cập nhật lại danh sách khách hàng với số nợ mới nhất
                                 if (adapter != null)
                                     adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
                             },
                             error -> {
-                                // If payments fail, still update stats with available debt data
                                 totalDebt = 0;
                                 totalPaid = 0;
                                 for (Long value : totalDebtMap.values())
@@ -225,7 +219,6 @@ public class HomeFragment extends Fragment {
                             });
                 },
                 error -> {
-                    // If debts fail, clear maps and update stats
                     totalDebtMap.clear();
                     totalPaidMap.clear();
                     totalDebt = 0;
