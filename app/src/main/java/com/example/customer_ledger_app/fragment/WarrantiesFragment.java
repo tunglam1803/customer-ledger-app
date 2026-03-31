@@ -18,7 +18,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -52,6 +51,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
@@ -80,7 +80,6 @@ public class WarrantiesFragment extends Fragment {
     private final List<Customer> customerList = new ArrayList<>();
     private final List<String> customerIds = new ArrayList<>();
 
-    // Xử lý chọn ảnh
     private ActivityResultLauncher<Intent> imagePickerLauncher;
     private ActivityResultCallback<ActivityResult> activityResultCallback;
 
@@ -116,9 +115,7 @@ public class WarrantiesFragment extends Fragment {
         PreferencesHelper prefs = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(prefs.getUserId());
 
-        adapter = new WarrantiesGlobalAdapter(customerNameMap, customerPhoneMap, warranty -> {
-            showEditWarrantyDialog(warranty);
-        });
+        adapter = new WarrantiesGlobalAdapter(customerNameMap, customerPhoneMap, this::showEditWarrantyDialog);
         rvAllWarranties.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvAllWarranties.setAdapter(adapter);
 
@@ -242,7 +239,7 @@ public class WarrantiesFragment extends Fragment {
         updateEmptyState();
     }
 
-    /** 0 = sắp hết hạn (ưu tiên cao), 1 = còn hạn, 2 = hết hạn */
+    // 0 = sắp hết hạn (ưu tiên cao), 1 = còn hạn, 2 = hết hạn
     private int getStatusOrder(long endDate, long now) {
         long diff = endDate - now;
         if (diff < 0)
@@ -260,7 +257,7 @@ public class WarrantiesFragment extends Fragment {
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
         try {
-            InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+            InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int nRead;
             byte[] data = new byte[4096];
@@ -279,13 +276,13 @@ public class WarrantiesFragment extends Fragment {
 
             new okhttp3.OkHttpClient().newCall(request).enqueue(new okhttp3.Callback() {
                 @Override
-                public void onFailure(okhttp3.Call call, java.io.IOException e) {
+                public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
                     Log.e("SupabaseUpload", "Upload failed: " + e.getMessage(), e);
                     listener.onFailure(e.getMessage());
                 }
 
                 @Override
-                public void onResponse(okhttp3.Call call, okhttp3.Response response) throws java.io.IOException {
+                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) throws IOException {
                     if (response.isSuccessful()) {
                         String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + fileName;
                         listener.onSuccess(publicUrl);
@@ -325,7 +322,6 @@ public class WarrantiesFragment extends Fragment {
         final String[] uploadedImageUrl = { null };
         final Uri[] selectedImageUri = { null };
 
-        // Danh sách tên hiển thị
         List<String> customerDisplayNames = new ArrayList<>();
         for (Customer c : customerList) {
             String phone = c.getPhone() != null && !c.getPhone().isEmpty() ? " (" + c.getPhone() + ")" : "";
@@ -346,7 +342,6 @@ public class WarrantiesFragment extends Fragment {
                     .show();
         });
 
-        // Mặc định ngày hôm nay và 1 năm sau
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         Calendar calStart = Calendar.getInstance();
         Calendar calEnd = Calendar.getInstance();
@@ -412,7 +407,7 @@ public class WarrantiesFragment extends Fragment {
                             ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
                             btnPickImage.setText(getString(R.string.reselect_image));
                             btnPickImage.setEnabled(true);
-                            btnSave.setEnabled(true); // Allow saving without image if it fails
+                            btnSave.setEnabled(true);
                             imgPreview.setVisibility(View.GONE);
                             selectedImageUri[0] = null;
                         });
@@ -483,13 +478,13 @@ public class WarrantiesFragment extends Fragment {
         final String[] uploadedImageUrl = { warranty.getImageUrl() };
         final Uri[] selectedImageUri = { null };
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         etProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
         etDesc.setText(warranty.getDescription() != null ? warranty.getDescription() : "");
         etStartDate.setText(
-                warranty.getStart_date() > 0 ? sdf.format(new java.util.Date(warranty.getStart_date() * 1000L)) : "");
+                warranty.getStart_date() > 0 ? sdf.format(new Date(warranty.getStart_date() * 1000L)) : "");
         etEndDate.setText(
-                warranty.getEnd_date() > 0 ? sdf.format(new java.util.Date(warranty.getEnd_date() * 1000L)) : "");
+                warranty.getEnd_date() > 0 ? sdf.format(new Date(warranty.getEnd_date() * 1000L)) : "");
 
         long now = System.currentTimeMillis() / 1000L;
         long diff = warranty.getEnd_date() - now;
@@ -549,11 +544,9 @@ public class WarrantiesFragment extends Fragment {
                     if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
                             && result.getData().getData() != null) {
                         selectedImageUri[0] = result.getData().getData();
-                        if (imgPreview != null) {
-                            imgPreview.setVisibility(View.VISIBLE);
-                            imgPreview.setImageURI(selectedImageUri[0]);
-                            imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
-                        }
+                        imgPreview.setVisibility(View.VISIBLE);
+                        imgPreview.setImageURI(selectedImageUri[0]);
+                        imgPreview.setOnClickListener(iv -> showFullImageDialog(selectedImageUri[0].toString()));
                         btnPickImage.setText(getString(R.string.uploading_image_j));
                         btnPickImage.setEnabled(false);
                         btnEdit.setEnabled(false);
@@ -660,7 +653,7 @@ public class WarrantiesFragment extends Fragment {
         });
 
         btnDelete.setOnClickListener(v -> {
-            new android.app.AlertDialog.Builder(requireContext())
+            new AlertDialog.Builder(requireContext())
                     .setTitle(getString(R.string.delete_warranty_j))
                     .setMessage(getString(R.string.del_confirm_warranty))
                     .setPositiveButton(getString(R.string.delete), (d, which) -> {

@@ -44,7 +44,7 @@ public class CustomersFragment extends Fragment {
     private RecyclerView rvPayments;
     private Button btnFilterAll, btnFilterOwing, btnFilterPaid;
     private TextInputEditText etSearch;
-    private List<Customer> allCustomers = new ArrayList<>();
+    private final List<Customer> allCustomers = new ArrayList<>();
     private String currentFilter = "all";
     private final List<Payment> payments = new ArrayList<>();
     private PaymentAdapter paymentAdapter;

@@ -15,7 +15,6 @@ public class MyApp extends Application {
 
     @Override
     public void onCreate() {
-        // Apply saved theme preference if any, otherwise follow system
         PreferencesHelper prefs = new PreferencesHelper(this);
         int savedMode = prefs.getThemeMode();
         AppCompatDelegate.setDefaultNightMode(savedMode);
