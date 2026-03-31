@@ -115,7 +115,7 @@ Tất cả collections đều lọc theo `user_id` để đảm bảo dữ liệ
 ---
 
 ## 6. Công nghệ sử dụng
-- Android SDK min 26, targetSdk 36, Java 11
+- Android SDK min 26, targetSdk 36, Java 17
 - Firebase Authentication, Firebase Firestore
 - Supabase Storage (upload ảnh nợ và avatar)
 - OkHttp3 (HTTP client cho Supabase)
