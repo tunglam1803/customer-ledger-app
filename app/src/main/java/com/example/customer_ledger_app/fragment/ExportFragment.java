@@ -269,7 +269,6 @@ public class ExportFragment extends Fragment {
                                     formatDate(hanTraLauNhat)
                             }));
                         }
-                        // PDF landscape, wrap text cho ghi chú, làm đẹp bảng
                         int pageWidth = 2400;
                         int pageHeight = 1600;
                         int margin = 40;

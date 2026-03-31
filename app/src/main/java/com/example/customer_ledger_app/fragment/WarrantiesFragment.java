@@ -72,15 +72,11 @@ public class WarrantiesFragment extends Fragment {
     private EditText etSearch;
     private FloatingActionButton fabAddWarranty;
     private ImageButton btnSortWarranty;
-
     private int sortMode = 0;
     private String[] SORT_OPTIONS;
-
     private FirebaseHelper firebaseHelper;
     private final Map<String, String> customerNameMap = new HashMap<>();
     private final Map<String, String> customerPhoneMap = new HashMap<>();
-
-    // Danh sách customers để dùng trong dialog
     private final List<Customer> customerList = new ArrayList<>();
     private final List<String> customerIds = new ArrayList<>();
 
