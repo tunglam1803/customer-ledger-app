@@ -2135,7 +2135,7 @@ public class CustomerDetailFragment extends Fragment {
         final String[] uploadedImageUrl = { warranty.getImageUrl() };
         final Uri[] selectedImageUri = { null };
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         etProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
         etDesc.setText(warranty.getDescription() != null ? warranty.getDescription() : "");
         etStartDate.setText(warranty.getStart_date() > 0 ? sdf.format(new Date(warranty.getStart_date() * 1000L)) : "");
@@ -2276,7 +2276,7 @@ public class CustomerDetailFragment extends Fragment {
                 warranty.setEnd_date(endSeconds[0]);
                 warranty.setImageUrl(uploadedImageUrl[0]);
 
-                java.util.Map<String, Object> updates = new java.util.HashMap<>();
+                Map<String, Object> updates = new HashMap<>();
                 updates.put("product_name", productName);
                 updates.put("description", etDesc.getText().toString().trim());
                 updates.put("start_date", startSeconds[0]);
