@@ -1,38 +1,37 @@
-package com.example.customer_ledger_app.fragment;
+package com.example.customer_ledger_app.helpers;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
-import android.os.Bundle;
 import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.ImageView;
-import androidx.core.content.FileProvider;
-import androidx.fragment.app.Fragment;
-import com.bumptech.glide.Glide;
 
+import androidx.core.content.FileProvider;
+
+import com.bumptech.glide.Glide;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
-import com.example.customer_ledger_app.helpers.FirebaseHelper;
-import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
 import com.example.customer_ledger_app.models.Debt;
 import com.example.customer_ledger_app.models.Payment;
 import com.google.firebase.firestore.DocumentSnapshot;
-import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.pdf.PdfDocument;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -43,46 +42,75 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class ExportFragment extends Fragment {
-    private Button btnExportExcel, btnExportPDF, btnExportQR;
+public class DataExportManager {
+    private final Context context;
+    private final FirebaseHelper firebaseHelper;
+    private final PreferencesHelper preferencesHelper;
 
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_export, container, false);
-
-        btnExportExcel = view.findViewById(R.id.btnExportExcel);
-        btnExportPDF = view.findViewById(R.id.btnExportPDF);
-        btnExportQR = view.findViewById(R.id.btnExportQR);
-
-        btnExportExcel.setOnClickListener(v -> exportExcel());
-        btnExportPDF.setOnClickListener(v -> exportPDF());
-        btnExportQR.setOnClickListener(v -> exportQR());
-
-        return view;
+    public DataExportManager(Context context) {
+        this.context = context;
+        this.preferencesHelper = new PreferencesHelper(context);
+        this.firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
     }
 
     private String formatMoney(long amount) {
         return String.format(Locale.getDefault(), "%,d", amount).replace(',', '.');
     }
 
-    private void exportExcel() {
+    private String formatDate(Long timestamp) {
+        if (timestamp == null || timestamp == 0)
+            return "";
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
+        return sdf.format(new Date(timestamp * 1000L));
+    }
+
+    private AlertDialog showProgressDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setCancelable(false);
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.HORIZONTAL);
+        int pad = (int) (16 * context.getResources().getDisplayMetrics().density);
+        layout.setPadding(pad, pad, pad, pad);
+        ProgressBar progressBar = new ProgressBar(context);
+        TextView textView = new TextView(context);
+        textView.setText(context.getString(R.string.exporting_file_please_wait));
+        textView.setTextSize(16);
+        textView.setPadding(pad, 0, 0, 0);
+        layout.addView(progressBar);
+        layout.addView(textView);
+        builder.setView(layout);
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        return dialog;
+    }
+
+    public void exportExcel() {
         AlertDialog progressDialog = showProgressDialog();
-        FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
                         Workbook workbook = new XSSFWorkbook();
-                        Sheet sheet = workbook.createSheet(getString(R.string.customer_list_j));
+                        Sheet sheet = workbook.createSheet(context.getString(R.string.customer_list_j));
                         Row header = sheet.createRow(0);
-                        String[] headers = { "STT", getString(R.string.customer_name_label_j),
-                                getString(R.string.phone_label_j), getString(R.string.customer_created_date),
-                                getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note),
-                                getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date),
-                                getString(R.string.total_paid_amount), getString(R.string.pay_date_label),
-                                getString(R.string.remaining_missing), getString(R.string.pay_deadline_j) };
-                        for (int i = 0; i < headers.length; i++)
+                        String[] headers = {
+                                "STT", context.getString(R.string.customer_name_label_j),
+                                context.getString(R.string.phone_label_j),
+                                context.getString(R.string.customer_created_date),
+                                context.getString(R.string.customer_updated_date),
+                                context.getString(R.string.debt_receipt_note),
+                                context.getString(R.string.total_debt_label_j),
+                                context.getString(R.string.receipt_created_date),
+                                context.getString(R.string.total_paid_amount),
+                                context.getString(R.string.pay_date_label),
+                                context.getString(R.string.remaining_missing),
+                                context.getString(R.string.pay_deadline_j)
+                        };
+
+                        for (int i = 0; i < headers.length; i++) {
                             header.createCell(i).setCellValue(headers[i]);
+                        }
+
                         int rowIdx = 1;
                         int stt = 1;
                         for (DocumentSnapshot customerDoc : customersSnapshot) {
@@ -100,6 +128,7 @@ public class ExportFragment extends Fragment {
                             Long ngayTaoPhieuNoMoiNhat = null;
                             Long ngayTraMoiNhat = null;
                             Long hanTraLauNhat = null;
+
                             for (DocumentSnapshot debtDoc : debtsSnapshot) {
                                 Debt debt = debtDoc.toObject(Debt.class);
                                 if (debt == null || debt.getCustomer_id() == null
@@ -156,53 +185,59 @@ public class ExportFragment extends Fragment {
                         workbook.close();
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(),
-                                getString(R.string.export_excel_success) + file.getAbsolutePath());
+                        ToastUtils.showLong(context,
+                                context.getString(R.string.export_excel_success) + file.getAbsolutePath());
                         Intent intent = new Intent(Intent.ACTION_VIEW);
-                        Uri uri = FileProvider.getUriForFile(requireContext(),
-                                requireContext().getPackageName() + ".provider", file);
+                        Uri uri = FileProvider.getUriForFile(context,
+                                context.getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
-                            startActivity(intent);
+                            context.startActivity(intent);
                         } catch (android.content.ActivityNotFoundException e) {
-                            ToastUtils.showLong(requireContext(), getString(R.string.no_app_for_excel));
+                            ToastUtils.showLong(context, context.getString(R.string.no_app_for_excel));
                         }
                     } catch (Exception e) {
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + e.getMessage());
+                        ToastUtils.showLong(context, context.getString(R.string.export_excel_error) + e.getMessage());
                     }
                 }, err -> {
                     if (progressDialog.isShowing())
                         progressDialog.dismiss();
-                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_payments_error) + err);
+                    ToastUtils.showShort(context, context.getString(R.string.fetch_payments_error) + err);
                 });
             }, err -> {
                 if (progressDialog.isShowing())
                     progressDialog.dismiss();
-                ToastUtils.showShort(requireContext(), getString(R.string.fetch_debts_error) + err);
+                ToastUtils.showShort(context, context.getString(R.string.fetch_debts_error) + err);
             });
         }, err -> {
             if (progressDialog.isShowing())
                 progressDialog.dismiss();
-            ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error_j) + err);
+            ToastUtils.showShort(context, context.getString(R.string.fetch_customers_error_j) + err);
         });
     }
 
-    private void exportPDF() {
+    public void exportPDF() {
         AlertDialog progressDialog = showProgressDialog();
-        FirebaseHelper firebaseHelper = new FirebaseHelper(new PreferencesHelper(requireContext()).getUserId());
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
                 firebaseHelper.getAllPayments(paymentsSnapshot -> {
                     try {
-                        String[] headers = { "STT", getString(R.string.customer_name_label_j),
-                                getString(R.string.phone_label_j), getString(R.string.customer_created_date),
-                                getString(R.string.customer_updated_date), getString(R.string.debt_receipt_note),
-                                getString(R.string.total_debt_label_j), getString(R.string.receipt_created_date),
-                                getString(R.string.total_paid_amount), getString(R.string.pay_date_label),
-                                getString(R.string.remaining_missing), getString(R.string.pay_deadline_j) };
+                        String[] headers = {
+                                "STT", context.getString(R.string.customer_name_label_j),
+                                context.getString(R.string.phone_label_j),
+                                context.getString(R.string.customer_created_date),
+                                context.getString(R.string.customer_updated_date),
+                                context.getString(R.string.debt_receipt_note),
+                                context.getString(R.string.total_debt_label_j),
+                                context.getString(R.string.receipt_created_date),
+                                context.getString(R.string.total_paid_amount),
+                                context.getString(R.string.pay_date_label),
+                                context.getString(R.string.remaining_missing),
+                                context.getString(R.string.pay_deadline_j)
+                        };
                         class RowData {
                             final String[] values;
 
@@ -271,6 +306,8 @@ public class ExportFragment extends Fragment {
                                     formatDate(hanTraLauNhat)
                             }));
                         }
+
+                        // PDF rendering logic
                         int pageWidth = 2400;
                         int pageHeight = 1600;
                         int margin = 40;
@@ -299,6 +336,7 @@ public class ExportFragment extends Fragment {
                         int tableWidth = 0;
                         for (int w : colWidths)
                             tableWidth += w;
+
                         PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1)
                                 .create();
                         PdfDocument.Page page = pdfDocument.startPage(pageInfo);
@@ -306,6 +344,8 @@ public class ExportFragment extends Fragment {
                         canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
                         int x = margin;
                         int headerY = margin + textSize + 20;
+
+                        // Draw headers
                         for (int i = 0; i < colCount; i++) {
                             String header = headers[i];
                             int colCenter = x + colWidths[i] / 2;
@@ -329,11 +369,13 @@ public class ExportFragment extends Fragment {
                             }
                             x += colWidths[i];
                         }
+
                         Paint paintHeaderBorder = new Paint();
                         paintHeaderBorder.setStrokeWidth(4);
                         canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight,
                                 paintHeaderBorder);
                         y = margin + headerHeight;
+
                         for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
                             RowData row = rows.get(rowIdx);
                             x = margin;
@@ -393,6 +435,7 @@ public class ExportFragment extends Fragment {
                                 canvas = page.getCanvas();
                                 canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight,
                                         paintHeaderBg);
+
                                 x = margin;
                                 int headerY2 = margin + textSize + 20;
                                 for (int i = 0; i < colCount; i++) {
@@ -434,71 +477,49 @@ public class ExportFragment extends Fragment {
                         pdfDocument.writeTo(fos);
                         fos.close();
                         pdfDocument.close();
+
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(),
-                                getString(R.string.export_pdf_success) + file.getAbsolutePath());
-                        // Mở file PDF
+                        ToastUtils.showLong(context,
+                                context.getString(R.string.export_pdf_success) + file.getAbsolutePath());
                         Intent intent = new Intent(Intent.ACTION_VIEW);
-                        Uri uri = FileProvider.getUriForFile(requireContext(),
-                                requireContext().getPackageName() + ".provider", file);
+                        Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", file);
                         intent.setDataAndType(uri, "application/pdf");
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
-                            startActivity(intent);
+                            context.startActivity(intent);
                         } catch (android.content.ActivityNotFoundException e) {
-                            ToastUtils.showLong(requireContext(), getString(R.string.no_app_for_pdf));
+                            ToastUtils.showLong(context, context.getString(R.string.no_app_for_pdf));
                         }
                     } catch (Exception e) {
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
-                        ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + e.getMessage());
+                        ToastUtils.showLong(context, context.getString(R.string.export_pdf_error) + e.getMessage());
                     }
                 }, err -> {
                     if (progressDialog.isShowing())
                         progressDialog.dismiss();
-                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_payments_error) + err);
+                    ToastUtils.showShort(context, context.getString(R.string.fetch_payments_error) + err);
                 });
             }, err -> {
                 if (progressDialog.isShowing())
                     progressDialog.dismiss();
-                ToastUtils.showShort(requireContext(), getString(R.string.fetch_debts_error) + err);
+                ToastUtils.showShort(context, context.getString(R.string.fetch_debts_error) + err);
             });
         }, err -> {
             if (progressDialog.isShowing())
                 progressDialog.dismiss();
-            ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error_j) + err);
+            ToastUtils.showShort(context, context.getString(R.string.fetch_customers_error_j) + err);
         });
     }
 
-    private AlertDialog showProgressDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setCancelable(false);
-        LinearLayout layout = new LinearLayout(requireContext());
-        layout.setOrientation(LinearLayout.HORIZONTAL);
-        int pad = (int) (16 * getResources().getDisplayMetrics().density);
-        layout.setPadding(pad, pad, pad, pad);
-        ProgressBar progressBar = new ProgressBar(requireContext());
-        TextView textView = new TextView(requireContext());
-        textView.setText(getString(R.string.exporting_file_please_wait));
-        textView.setTextSize(16);
-        textView.setPadding(pad, 0, 0, 0);
-        layout.addView(progressBar);
-        layout.addView(textView);
-        builder.setView(layout);
-        AlertDialog dialog = builder.create();
-        dialog.show();
-        return dialog;
-    }
-
-    private void exportQR() {
-        PreferencesHelper pref = new PreferencesHelper(requireContext());
-        String bankId = pref.getBankId();
-        String accountNo = pref.getAccountNo();
-        String accountName = pref.getAccountName();
+    public void exportQR() {
+        String bankId = preferencesHelper.getBankId();
+        String accountNo = preferencesHelper.getAccountNo();
+        String accountName = preferencesHelper.getAccountName();
 
         if (bankId.isEmpty() || accountNo.isEmpty()) {
-            ToastUtils.showLong(requireContext(), getString(R.string.please_config_bank));
+            ToastUtils.showLong(context, context.getString(R.string.please_config_bank));
             return;
         }
 
@@ -507,8 +528,8 @@ public class ExportFragment extends Fragment {
             String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png?accountName="
                     + encodedAccountName;
 
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-            LayoutInflater inflater = requireActivity().getLayoutInflater();
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            LayoutInflater inflater = LayoutInflater.from(context);
             View dialogView = inflater.inflate(R.layout.dialog_vietqr, null);
 
             ImageView imgQR = dialogView.findViewById(R.id.imgVietQR);
@@ -517,13 +538,12 @@ public class ExportFragment extends Fragment {
             TextView tvInstruction = dialogView.findViewById(R.id.tvVietQRInstruction);
             tvInstruction.setText(R.string.qr_store);
 
-            Glide.with(this).load(qrUrl).into(imgQR);
+            Glide.with(context).load(qrUrl).into(imgQR);
 
             builder.setView(dialogView);
             AlertDialog dialog = builder.create();
             if (dialog.getWindow() != null) {
-                dialog.getWindow().setBackgroundDrawable(
-                        new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             }
 
             btnCloseQR.setOnClickListener(v -> dialog.dismiss());
@@ -531,20 +551,12 @@ public class ExportFragment extends Fragment {
                 Intent shareIntent = new Intent(Intent.ACTION_SEND);
                 shareIntent.setType("text/plain");
                 shareIntent.putExtra(Intent.EXTRA_TEXT, "Mã QR thanh toán cửa hàng: \n" + qrUrl);
-                startActivity(Intent.createChooser(shareIntent, "Chia sẻ QR qua..."));
+                context.startActivity(Intent.createChooser(shareIntent, "Chia sẻ QR qua..."));
             });
 
             dialog.show();
-
         } catch (Exception e) {
-            ToastUtils.showShort(requireContext(), "Lỗi tạo QR: " + e.getMessage());
+            ToastUtils.showShort(context, "Lỗi tạo QR: " + e.getMessage());
         }
-    }
-
-    private String formatDate(Long timestamp) {
-        if (timestamp == null || timestamp == 0)
-            return "";
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        return sdf.format(new Date(timestamp * 1000L));
     }
 }

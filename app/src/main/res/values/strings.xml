@@ -368,4 +368,35 @@
     <string name="qr_store">Mã QR Thanh Toán chung của Cửa hàng</string>
     <string name="utf8">UTF-8</string>
     <string name="export">Export</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_ledger">Sổ nợ</string>
+    <string name="nav_customers">Khách hàng</string>
+    <string name="nav_more">Thêm</string>
+
+    <!-- Dashboard -->
+    <string name="greeting_prefix">Chào</string>
+    <string name="today_label">Hôm nay</string>
+    <string name="features_for_you">Tính năng cho bạn</string>
+    <string name="recent_customers">Khách hàng gần đây</string>
+    <string name="view_all">Xem tất cả</string>
+
+    <!-- Feature Grid -->
+    <string name="feature_customers">Khách hàng</string>
+    <string name="feature_warranty">Bảo hành</string>
+    <string name="feature_reminders">Nhắc nhở</string>
+    <string name="feature_export">Xuất file</string>
+    <string name="feature_settings">Cài đặt</string>
+    <string name="feature_qr">VietQR</string>
+
+    <!-- More Menu -->
+    <string name="more_title">Kho ứng dụng</string>
+    <string name="more_debt_mgmt">Quản lý nợ</string>
+    <string name="more_warranty_mgmt">Bảo hành</string>
+    <string name="more_export_mgmt">Xuất dữ liệu</string>
+    <string name="more_other">Khác</string>
+    <string name="feature_ledger">Sổ nợ</string>
+    <string name="feature_export_excel">Xuất Excel</string>
+    <string name="feature_export_pdf">Xuất PDF</string>
+    <string name="feature_create_warranty">Tạo phiếu BH</string>
 </resources>

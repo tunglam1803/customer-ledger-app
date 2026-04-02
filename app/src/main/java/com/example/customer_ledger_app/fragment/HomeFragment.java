@@ -5,7 +5,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -14,10 +16,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.example.customer_ledger_app.MainActivity;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.activity.CustomerDetailActivity;
+import com.example.customer_ledger_app.activity.LoginActivity;
+import com.example.customer_ledger_app.activity.SettingsActivity;
 import com.example.customer_ledger_app.adapters.CustomerAdapter;
+import com.example.customer_ledger_app.helpers.DataExportManager;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
@@ -26,7 +32,9 @@ import com.example.customer_ledger_app.models.Payment;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.firestore.DocumentSnapshot;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -40,10 +48,12 @@ public class HomeFragment extends Fragment {
     private final Map<String, Long> totalDebtMap = new HashMap<>();
     private final Map<String, Long> totalPaidMap = new HashMap<>();
     private TextView tvTotalDebt, tvPaid, tvRemaining;
+    private TextView tvGreeting, tvDateLabel, tvViewAll;
     private long totalDebt = 0;
     private long totalPaid = 0;
     private FirebaseHelper firebaseHelper;
     private SwipeRefreshLayout swipeRefreshLayout;
+    private PreferencesHelper preferencesHelper;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -55,10 +65,12 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
+        preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
 
         initViews(view);
+        setupHeader(view);
+        setupFeatureGrid(view);
         setupRecyclerView();
         setupFAB();
     }
@@ -70,9 +82,111 @@ public class HomeFragment extends Fragment {
         tvTotalDebt = view.findViewById(R.id.tvTotalDebt);
         tvPaid = view.findViewById(R.id.tvPaid);
         tvRemaining = view.findViewById(R.id.tvRemaining);
+        tvGreeting = view.findViewById(R.id.tvGreeting);
+        tvDateLabel = view.findViewById(R.id.tvDateLabel);
+        tvViewAll = view.findViewById(R.id.tvViewAll);
+
         if (swipeRefreshLayout != null) {
+            swipeRefreshLayout.setColorSchemeColors(
+                    getResources().getColor(R.color.colorPrimary, null));
             swipeRefreshLayout.setOnRefreshListener(this::loadCustomers);
         }
+    }
+
+    private void setupHeader(View view) {
+        // Greeting
+        String userEmail = preferencesHelper.getUserEmail();
+        String displayName = userEmail != null ? userEmail.split("@")[0] : "";
+        tvGreeting.setText(getString(R.string.greeting_prefix) + " " + displayName + " 👋");
+
+        // Date
+        SimpleDateFormat sdf = new SimpleDateFormat("EEEE, dd/MM/yyyy", new Locale("vi"));
+        tvDateLabel.setText(sdf.format(new Date()));
+
+        // View all → switch to customers tab
+        tvViewAll.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).switchToTab(R.id.nav_customers);
+            }
+        });
+
+        // Settings button
+        ImageButton btnSettings = view.findViewById(R.id.btnSettings);
+        if (btnSettings != null) {
+            btnSettings.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), SettingsActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        // Logout button
+        ImageButton btnLogout = view.findViewById(R.id.btnLogout);
+        if (btnLogout != null) {
+            btnLogout.setOnClickListener(v -> {
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(getString(R.string.log_out_action))
+                        .setMessage(getString(R.string.confirm_logout))
+                        .setPositiveButton(getString(R.string.log_out_action), (dialog, which) -> {
+                            preferencesHelper.logout();
+                            Intent intent = new Intent(requireContext(), LoginActivity.class);
+                            startActivity(intent);
+                            requireActivity().finish();
+                        })
+                        .setNegativeButton(getString(R.string.cancel_action_j), null)
+                        .show();
+            });
+        }
+    }
+
+    private void setupFeatureGrid(View view) {
+        // Khách hàng → switch to customers tab
+        view.findViewById(R.id.featureCustomers).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).switchToTab(R.id.nav_customers);
+            }
+        });
+
+        // Bảo hành → switch to more tab (warranties)
+        view.findViewById(R.id.featureWarranty).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).switchToTab(R.id.nav_more);
+            }
+        });
+
+        // Nhắc nhở → open RemindersFragment
+        view.findViewById(R.id.featureReminders).setOnClickListener(v -> {
+            RemindersFragment remindersFragment = new RemindersFragment();
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right, android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+                    .add(R.id.full_screen_container, remindersFragment)
+                    .addToBackStack(null)
+                    .commit();
+        });
+
+        // Xuất file → show dialog choosing Excel or PDF
+        view.findViewById(R.id.featureExport).setOnClickListener(v -> {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle(getString(R.string.export_data))
+                    .setItems(new CharSequence[]{"Excel", "PDF"}, (dialog, which) -> {
+                        if (which == 0) {
+                            new DataExportManager(requireContext()).exportExcel();
+                        } else {
+                            new DataExportManager(requireContext()).exportPDF();
+                        }
+                    })
+                    .show();
+        });
+
+        // Cài đặt
+        view.findViewById(R.id.featureSettings).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), SettingsActivity.class);
+            startActivity(intent);
+        });
+
+        // VietQR
+        view.findViewById(R.id.featureQR).setOnClickListener(v -> {
+            new DataExportManager(requireContext()).exportQR();
+        });
     }
 
     private void setupRecyclerView() {
@@ -140,16 +254,6 @@ public class HomeFragment extends Fragment {
                     }
                     loadDebtsAndPayments();
                     adapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
-                    if (customers.isEmpty()) {
-                        if (getContext() != null) {
-                            ToastUtils.showShort(getContext(), getString(R.string.no_customers));
-                        }
-                    } else {
-                        if (getContext() != null) {
-                            ToastUtils.showShort(getContext(), getString(R.string.load_prefix) + " " + customers.size()
-                                    + " " + getString(R.string.customers_suffix));
-                        }
-                    }
                     if (swipeRefreshLayout != null)
                         swipeRefreshLayout.setRefreshing(false);
                 },
@@ -233,9 +337,9 @@ public class HomeFragment extends Fragment {
         tvRemaining.setText(formatCurrency(remaining));
 
         if (remaining > 0) {
-            tvRemaining.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            tvRemaining.setTextColor(getResources().getColor(R.color.stat_remaining_text, null));
         } else {
-            tvRemaining.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+            tvRemaining.setTextColor(getResources().getColor(R.color.stat_paid_text, null));
         }
     }
 
@@ -246,11 +350,6 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-    }
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
         loadCustomers();
     }
 }

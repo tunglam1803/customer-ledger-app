@@ -1,31 +1,31 @@
 package com.example.customer_ledger_app;
 
-import com.example.customer_ledger_app.R;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.ImageButton;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.fragment.app.Fragment;
 
 import com.example.customer_ledger_app.activity.LoginActivity;
-import com.example.customer_ledger_app.activity.SettingsActivity;
-import com.example.customer_ledger_app.adapters.MainPagerAdapter;
+import com.example.customer_ledger_app.fragment.CustomersFragment;
+import com.example.customer_ledger_app.fragment.HomeFragment;
+import com.example.customer_ledger_app.fragment.MoreFragment;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.helpers.WarrantyNotificationHelper;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.FirebaseApp;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
-    private ViewPager2 viewPager;
-    private TabLayout tabLayout;
-    private ImageButton btnLogout;
-    private ImageButton btnSettings;
+    private BottomNavigationView bottomNavigation;
     private PreferencesHelper preferencesHelper;
+
+    // Keep fragment instances to avoid recreation
+    private final HomeFragment homeFragment = new HomeFragment();
+    private final CustomersFragment customersFragment = new CustomersFragment();
+    private final MoreFragment moreFragment = new MoreFragment();
+    private Fragment activeFragment;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,17 +41,6 @@ public class MainActivity extends AppCompatActivity {
             Log.e(TAG, "Firebase already initialized");
         }
 
-        try {
-            viewPager = findViewById(R.id.viewPager);
-            tabLayout = findViewById(R.id.tabLayout);
-            btnLogout = findViewById(R.id.btnLogout);
-            btnSettings = findViewById(R.id.btnSettings);
-            Log.d(TAG, "Views initialized");
-        } catch (Exception e) {
-            Log.e(TAG, "View init error: " + e.getMessage(), e);
-            return;
-        }
-
         preferencesHelper = new PreferencesHelper(this);
 
         if (!preferencesHelper.isLoggedIn()) {
@@ -61,76 +50,49 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        setupViewPager();
+        bottomNavigation = findViewById(R.id.bottomNavigation);
+        setupBottomNavigation();
 
         WarrantyNotificationHelper.checkAndNotifyExpiringWarranties(this, preferencesHelper.getUserId());
-
-        btnLogout.setOnClickListener(v -> {
-            new AlertDialog.Builder(this)
-                    .setTitle(getString(R.string.log_out_action))
-                    .setMessage(getString(R.string.confirm_logout))
-                    .setPositiveButton(getString(R.string.log_out_action), (dialog, which) -> logout())
-                    .setNegativeButton(getString(R.string.cancel_action_j), null)
-                    .show();
-        });
-
-        btnSettings.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this,
-                    SettingsActivity.class);
-            startActivity(intent);
-        });
     }
 
-    private void setupViewPager() {
-        MainPagerAdapter adapter = new MainPagerAdapter(this);
-        viewPager.setAdapter(adapter);
+    private void setupBottomNavigation() {
+        // Add all fragments but hide non-active ones
+        activeFragment = homeFragment;
 
-        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            switch (position) {
-                case 0:
-                    tab.setText(getString(R.string.tab_home));
-                    break;
-                case 1:
-                    tab.setText(getString(R.string.tab_customers));
-                    break;
-                case 2:
-                    tab.setText(getString(R.string.tab_reminders));
-                    break;
-                case 3:
-                    tab.setText(getString(R.string.tab_warranties));
-                    break;
-                case 4:
-                    tab.setText(getString(R.string.tab_export));
-                    break;
+        getSupportFragmentManager().beginTransaction()
+                .add(R.id.fragment_container, moreFragment, "more").hide(moreFragment)
+                .add(R.id.fragment_container, customersFragment, "customers").hide(customersFragment)
+                .add(R.id.fragment_container, homeFragment, "home")
+                .commit();
+
+        bottomNavigation.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_home) {
+                switchFragment(homeFragment);
+                return true;
+            } else if (itemId == R.id.nav_customers) {
+                switchFragment(customersFragment);
+                return true;
+            } else if (itemId == R.id.nav_more) {
+                switchFragment(moreFragment);
+                return true;
             }
-        }).attach();
+            return false;
+        });
     }
 
-    // private void setupListeners() {
-    // fab.setOnClickListener(v -> {
-    // AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
-    // dialog.setOnCustomerAddedListener(() -> {
-    // Toast.makeText(MainActivity.this, getString(R.string.reloading_data),
-    // Toast.LENGTH_SHORT).show();
-    // // Refresh các fragment
-    // refreshAllFragments();
-    // });
-    // dialog.show(getSupportFragmentManager(), "AddCustomer");
-    // });
-    //
-    // btnLogout.setOnClickListener(v -> {
-    // preferencesHelper.logout();
-    // Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-    // startActivity(intent);
-    // finish();
-    // });
-    // }
-
-    private void logout() {
-        preferencesHelper.logout();
-        Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-        startActivity(intent);
-        finish();
+    private void switchFragment(Fragment target) {
+        if (target == activeFragment) return;
+        getSupportFragmentManager().beginTransaction()
+                .hide(activeFragment)
+                .show(target)
+                .commit();
+        activeFragment = target;
     }
 
+    // Called from MoreFragment to switch to a specific tab
+    public void switchToTab(int navItemId) {
+        bottomNavigation.setSelectedItemId(navItemId);
+    }
 }

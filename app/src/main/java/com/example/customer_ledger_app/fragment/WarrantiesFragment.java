@@ -111,6 +111,11 @@ public class WarrantiesFragment extends Fragment {
         etSearch = view.findViewById(R.id.etWarrantySearch);
         fabAddWarranty = view.findViewById(R.id.fabAddWarranty);
         btnSortWarranty = view.findViewById(R.id.btnSortWarranty);
+        ImageButton btnBack = view.findViewById(R.id.btnBack);
+
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());
+        }
 
         PreferencesHelper prefs = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(prefs.getUserId());

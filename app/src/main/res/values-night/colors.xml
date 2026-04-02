@@ -3,47 +3,86 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Primary colors (M3 Teal - Dark variant) -->
-    <color name="colorPrimary">#51DBC5</color>
-    <color name="colorOnPrimary">#00372F</color>
-    <color name="colorPrimaryContainer">#005045</color>
-    <color name="colorOnPrimaryContainer">#7BF8E4</color>
+    <!-- Primary colors (Green - Dark variant) -->
+    <color name="colorPrimary">#81C784</color>
+    <color name="colorOnPrimary">#003910</color>
+    <color name="colorPrimaryContainer">#1B5E20</color>
+    <color name="colorOnPrimaryContainer">#A5D6A7</color>
+    <color name="colorPrimaryDark">#1B5E20</color>
 
     <!-- Secondary colors -->
-    <color name="colorSecondary">#B1CCC6</color>
-    <color name="colorOnSecondary">#1C3530</color>
-    <color name="colorSecondaryContainer">#334B46</color>
-    <color name="colorOnSecondaryContainer">#CCE8E1</color>
+    <color name="colorSecondary">#A5D6A7</color>
+    <color name="colorOnSecondary">#003910</color>
+    <color name="colorSecondaryContainer">#2E7D32</color>
+    <color name="colorOnSecondaryContainer">#C8E6C9</color>
 
     <!-- Background / Surface -->
-    <color name="colorBackground">#191C1B</color>
-    <color name="colorOnBackground">#E1E3E0</color>
-    <color name="colorSurface">#191C1B</color>
-    <color name="colorOnSurface">#E1E3E0</color>
-    <color name="colorSurfaceVariant">#3F4946</color>
-    <color name="colorOnSurfaceVariant">#BFC9C5</color>
+    <color name="colorBackground">#121212</color>
+    <color name="colorOnBackground">#E0E0E0</color>
+    <color name="colorSurface">#1E1E1E</color>
+    <color name="colorOnSurface">#E0E0E0</color>
+    <color name="colorSurfaceVariant">#2C2C2C</color>
+    <color name="colorOnSurfaceVariant">#BDBDBD</color>
 
     <!-- Error -->
-    <color name="colorError">#FFB4AB</color>
+    <color name="colorError">#EF9A9A</color>
     <color name="colorOnError">#690005</color>
 
     <!-- Outline -->
-    <color name="colorOutline">#89938F</color>
-    
-    <!-- Custom UI Elements for Dark Mode -->
-    <color name="card_bg">#252827</color> <!-- Elevates slightly from Surface -->
+    <color name="colorOutline">#616161</color>
+
+    <!-- Header Gradient (stays green in dark mode too) -->
+    <color name="headerGreenStart">#1B5E20</color>
+    <color name="headerGreenEnd">#2E7D32</color>
+
+    <!-- Stats Card Colors (Dark mode) -->
+    <color name="stat_total_debt_bg">#332200</color>
+    <color name="stat_total_debt_text">#FFB74D</color>
+    <color name="stat_paid_bg">#1B3A1B</color>
+    <color name="stat_paid_text">#81C784</color>
+    <color name="stat_remaining_bg">#3A1B1B</color>
+    <color name="stat_remaining_text">#EF9A9A</color>
+
+    <!-- Feature Icons (Dark mode - brighter for visibility) -->
+    <color name="feature_customers_bg">#1A2840</color>
+    <color name="feature_customers_icon">#64B5F6</color>
+    <color name="feature_warranty_bg">#332200</color>
+    <color name="feature_warranty_icon">#FFB74D</color>
+    <color name="feature_reminder_bg">#3A1A2A</color>
+    <color name="feature_reminder_icon">#F48FB1</color>
+    <color name="feature_export_bg">#1B3A1B</color>
+    <color name="feature_export_icon">#81C784</color>
+    <color name="feature_settings_bg">#2A1A3A</color>
+    <color name="feature_settings_icon">#CE93D8</color>
+    <color name="feature_qr_bg">#1A3338</color>
+    <color name="feature_qr_icon">#4DD0E1</color>
+
+    <!-- Bottom Nav -->
+    <color name="bottom_nav_active">#81C784</color>
+    <color name="bottom_nav_inactive">#757575</color>
+
+    <!-- Card / UI (Dark mode) -->
+    <color name="card_bg">#1E1E1E</color>
+    <color name="card_border">#333333</color>
+    <color name="divider">#333333</color>
+    <color name="text_primary">#E0E0E0</color>
+    <color name="text_secondary">#9E9E9E</color>
+    <color name="text_hint">#616161</color>
     <color name="text_paid">#81C784</color>
-    <color name="text_remaining">#E57373</color>
-    <color name="text_secondary">#9AA09E</color>
-    <color name="bg_pill_red_color">#4A151D</color>
-    <color name="bg_pill_green_color">#0F3B2E</color>
+    <color name="text_remaining">#EF9A9A</color>
+    <color name="bg_pill_red_color">#3A1B1B</color>
+    <color name="bg_pill_green_color">#1B3A1B</color>
+
+    <!-- Overlay -->
+    <color name="scrim">#CC000000</color>
+    <color name="ripple_light">#1FFFFFFF</color>
 
     <!-- Retained legacy colors -->
-    <color name="colorPrimaryVariant">#018786</color>
-    <color name="colorOnET">#424242</color>
-    <color name="teal_700">#03DAC5</color>
-    <color name="teal_200">#66FFF0</color>
+    <color name="colorPrimaryVariant">#1B5E20</color>
+    <color name="colorOnET">#E0E0E0</color>
+    <color name="teal_700">#4DB6AC</color>
+    <color name="teal_200">#80CBC4</color>
     <color name="black_900">#999999</color>
-    <color name="holo_green_dark">#388E3C</color>
+    <color name="holo_green_dark">#66BB6A</color>
     <color name="warning">#FBC02D</color>
 </resources>

@@ -3,43 +3,82 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Primary colors (M3 Teal) -->
-    <color name="colorPrimary">#006B5E</color>
+    <!-- Primary colors (KiotViet Green) -->
+    <color name="colorPrimary">#2E7D32</color>
     <color name="colorOnPrimary">#FFFFFF</color>
-    <color name="colorPrimaryContainer">#7BF8E4</color>
-    <color name="colorOnPrimaryContainer">#00201B</color>
+    <color name="colorPrimaryContainer">#A5D6A7</color>
+    <color name="colorOnPrimaryContainer">#1B5E20</color>
+    <color name="colorPrimaryDark">#1B5E20</color>
 
     <!-- Secondary colors -->
-    <color name="colorSecondary">#4A635E</color>
+    <color name="colorSecondary">#43A047</color>
     <color name="colorOnSecondary">#FFFFFF</color>
-    <color name="colorSecondaryContainer">#CCE8E1</color>
-    <color name="colorOnSecondaryContainer">#05201B</color>
+    <color name="colorSecondaryContainer">#C8E6C9</color>
+    <color name="colorOnSecondaryContainer">#1B5E20</color>
 
     <!-- Background / Surface -->
-    <color name="colorBackground">#FBFDFA</color>
-    <color name="colorOnBackground">#191C1B</color>
-    <color name="colorSurface">#FBFDFA</color>
-    <color name="colorOnSurface">#191C1B</color>
-    <color name="colorSurfaceVariant">#DBE5E1</color>
-    <color name="colorOnSurfaceVariant">#3F4946</color>
+    <color name="colorBackground">#F5F5F5</color>
+    <color name="colorOnBackground">#1C1B1F</color>
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorOnSurface">#1C1B1F</color>
+    <color name="colorSurfaceVariant">#E7E0EC</color>
+    <color name="colorOnSurfaceVariant">#49454F</color>
 
     <!-- Error -->
     <color name="colorError">#BA1A1A</color>
     <color name="colorOnError">#FFFFFF</color>
 
     <!-- Outline -->
-    <color name="colorOutline">#6F7976</color>
-    
-    <!-- Custom UI Elements -->
+    <color name="colorOutline">#79747E</color>
+
+    <!-- Header Gradient -->
+    <color name="headerGreenStart">#2E7D32</color>
+    <color name="headerGreenEnd">#43A047</color>
+
+    <!-- Stats Card Colors -->
+    <color name="stat_total_debt_bg">#FFF3E0</color>
+    <color name="stat_total_debt_text">#E65100</color>
+    <color name="stat_paid_bg">#E8F5E9</color>
+    <color name="stat_paid_text">#2E7D32</color>
+    <color name="stat_remaining_bg">#FFEBEE</color>
+    <color name="stat_remaining_text">#C62828</color>
+
+    <!-- Feature Icons -->
+    <color name="feature_customers_bg">#E3F2FD</color>
+    <color name="feature_customers_icon">#1565C0</color>
+    <color name="feature_warranty_bg">#FFF3E0</color>
+    <color name="feature_warranty_icon">#E65100</color>
+    <color name="feature_reminder_bg">#FCE4EC</color>
+    <color name="feature_reminder_icon">#AD1457</color>
+    <color name="feature_export_bg">#E8F5E9</color>
+    <color name="feature_export_icon">#2E7D32</color>
+    <color name="feature_settings_bg">#F3E5F5</color>
+    <color name="feature_settings_icon">#6A1B9A</color>
+    <color name="feature_qr_bg">#E0F7FA</color>
+    <color name="feature_qr_icon">#00838F</color>
+
+    <!-- Bottom Nav -->
+    <color name="bottom_nav_active">#2E7D32</color>
+    <color name="bottom_nav_inactive">#9E9E9E</color>
+
+    <!-- Card / UI -->
     <color name="card_bg">#FFFFFF</color>
+    <color name="card_border">#E0E0E0</color>
+    <color name="divider">#EEEEEE</color>
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_hint">#BDBDBD</color>
     <color name="text_paid">#2E7D32</color>
     <color name="text_remaining">#D32F2F</color>
-    <color name="text_secondary">#757575</color>
-    <color name="bg_pill_red_color">#FFE8EB</color>
-    <color name="bg_pill_green_color">#E8F8F5</color>
-    
+    <color name="bg_pill_red_color">#FFEBEE</color>
+    <color name="bg_pill_green_color">#E8F5E9</color>
+
+    <!-- Overlay -->
+    <color name="scrim">#80000000</color>
+    <color name="ripple_light">#1F000000</color>
+
     <!-- Retained legacy colors -->
-    <color name="colorPrimaryVariant">#005B4F</color>
+    <color name="colorPrimaryVariant">#1B5E20</color>
     <color name="colorOnET">#FFFFFF</color>
     <color name="teal_700">#00796B</color>
     <color name="teal_200">#03DAC5</color>
