@@ -55,10 +55,12 @@
                             android:textStyle="bold"
                             android:letterSpacing="0.02" />
 
+
                         <ImageButton
                             android:id="@+id/btnSettings"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
+                            android:layout_marginStart="4dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
                             android:contentDescription="@string/setting"
                             android:src="@drawable/ic_settings"
@@ -450,85 +452,7 @@
                             android:gravity="center" />
                     </LinearLayout>
 
-                    <!-- VietQR -->
-                    <LinearLayout
-                        android:id="@+id/featureQR"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="10dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
 
-                        <FrameLayout
-                            android:layout_width="48dp"
-                            android:layout_height="48dp">
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:background="@drawable/bg_icon_circle"
-                                android:backgroundTint="@color/feature_qr_bg"
-                                android:contentDescription="@null" />
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_qr_code"
-                                app:tint="@color/feature_qr_icon"
-                                android:contentDescription="@string/feature_qr" />
-                        </FrameLayout>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="@string/feature_qr"
-                            android:textColor="@color/text_primary"
-                            android:textSize="11sp"
-                            android:gravity="center" />
-                    </LinearLayout>
-
-                    <!-- Thống kê -->
-                    <LinearLayout
-                        android:id="@+id/featureStatistics"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="10dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
-
-                        <FrameLayout
-                            android:layout_width="48dp"
-                            android:layout_height="48dp">
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:background="@drawable/bg_icon_circle"
-                                android:backgroundTint="@color/feature_statistics_bg"
-                                android:contentDescription="@null" />
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_bar_chart"
-                                app:tint="@color/feature_statistics_icon"
-                                android:contentDescription="@string/stats_title" />
-                        </FrameLayout>
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="@string/stats_title"
-                            android:textColor="@color/text_primary"
-                            android:textSize="11sp"
-                            android:gravity="center" />
-                    </LinearLayout>
 
                     <View
                         android:layout_width="0dp"
@@ -588,16 +512,18 @@
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- FAB floating OUTSIDE SwipeRefreshLayout -->
+    <!-- FAB for adding customers -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddCustomer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
-        android:contentDescription="@string/addCus"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="10dp"
         android:src="@android:drawable/ic_input_add"
         app:backgroundTint="@color/colorPrimary"
-        app:tint="@android:color/white" />
+        app:tint="@android:color/white"
+        app:elevation="8dp"
+        android:contentDescription="@string/addCus" />
 
 </FrameLayout>

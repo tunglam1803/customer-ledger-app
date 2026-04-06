@@ -110,6 +110,7 @@ public class HomeFragment extends Fragment {
             }
         });
 
+
         // Settings button
         ImageButton btnSettings = view.findViewById(R.id.btnSettings);
         if (btnSettings != null) {
@@ -186,22 +187,6 @@ public class HomeFragment extends Fragment {
             Intent intent = new Intent(requireContext(), SettingsActivity.class);
             startActivity(intent);
         });
-
-        // VietQR
-        view.findViewById(R.id.featureQR).setOnClickListener(v -> {
-            new DataExportManager(requireContext()).exportQR();
-        });
-
-        // Thống kê → open StatisticsFragment
-        view.findViewById(R.id.featureStatistics).setOnClickListener(v -> {
-            StatisticsFragment statisticsFragment = new StatisticsFragment();
-            requireActivity().getSupportFragmentManager().beginTransaction()
-                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
-                            android.R.anim.slide_in_left, android.R.anim.slide_out_right)
-                    .add(R.id.full_screen_container, statisticsFragment)
-                    .addToBackStack(null)
-                    .commit();
-        });
     }
 
     private void setupRecyclerView() {
@@ -242,12 +227,15 @@ public class HomeFragment extends Fragment {
         rvCustomers.setAdapter(adapter);
     }
 
+
     private void setupFAB() {
-        fabAddCustomer.setOnClickListener(v -> {
-            AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
-            dialog.setOnCustomerAddedListener(this::loadCustomers);
-            dialog.show(getParentFragmentManager(), "AddCustomer");
-        });
+        if (fabAddCustomer != null) {
+            fabAddCustomer.setOnClickListener(v -> {
+                AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
+                dialog.setOnCustomerAddedListener(this::loadCustomers);
+                dialog.show(getParentFragmentManager(), "AddCustomer");
+            });
+        }
     }
 
     private void loadCustomers() {

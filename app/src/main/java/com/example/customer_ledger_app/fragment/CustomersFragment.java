@@ -37,6 +37,7 @@ import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 
 public class CustomersFragment extends Fragment {
@@ -44,6 +45,7 @@ public class CustomersFragment extends Fragment {
     private RecyclerView rvPayments;
     private Button btnFilterAll, btnFilterOwing, btnFilterPaid;
     private TextInputEditText etSearch;
+    private FloatingActionButton fabAddCustomer;
     private final List<Customer> allCustomers = new ArrayList<>();
     private String currentFilter = "all";
     private final List<Payment> payments = new ArrayList<>();
@@ -65,6 +67,7 @@ public class CustomersFragment extends Fragment {
         btnFilterOwing = view.findViewById(R.id.btnFilterOwing);
         btnFilterPaid = view.findViewById(R.id.btnFilterPaid);
         etSearch = view.findViewById(R.id.etSearch);
+        fabAddCustomer = view.findViewById(R.id.fabAddCustomer);
 
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
@@ -72,6 +75,7 @@ public class CustomersFragment extends Fragment {
         setupRecyclerView();
         setupFilterButtons();
         setupSearch();
+        setupFAB();
         loadCustomers();
 
         return view;
@@ -310,6 +314,16 @@ public class CustomersFragment extends Fragment {
                 }
             }
             customerAdapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
+        }
+    }
+
+    private void setupFAB() {
+        if (fabAddCustomer != null) {
+            fabAddCustomer.setOnClickListener(v -> {
+                AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
+                dialog.setOnCustomerAddedListener(this::loadCustomers);
+                dialog.show(getParentFragmentManager(), "AddCustomer");
+            });
         }
     }
 
