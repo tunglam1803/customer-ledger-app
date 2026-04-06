@@ -377,7 +377,7 @@
     <!-- Dashboard -->
     <string name="greeting_prefix">Chào</string>
     <string name="today_label">Hôm nay</string>
-    <string name="features_for_you">Tính năng cho bạn</string>
+    <string name="features_for_you">Tính năng của bạn</string>
     <string name="recent_customers">Khách hàng gần đây</string>
     <string name="view_all">Xem tất cả</string>
 
