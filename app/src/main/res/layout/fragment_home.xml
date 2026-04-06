@@ -487,10 +487,46 @@
                             android:gravity="center" />
                     </LinearLayout>
 
-                    <View
+                    <!-- Thống kê -->
+                    <LinearLayout
+                        android:id="@+id/featureStatistics"
                         android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="10dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="48dp"
+                            android:layout_height="48dp">
+                            <ImageView
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:background="@drawable/bg_icon_circle"
+                                android:backgroundTint="@color/feature_statistics_bg"
+                                android:contentDescription="@null" />
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_bar_chart"
+                                app:tint="@color/feature_statistics_icon"
+                                android:contentDescription="@string/stats_title" />
+                        </FrameLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:text="@string/stats_title"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11sp"
+                            android:gravity="center" />
+                    </LinearLayout>
+
                     <View
                         android:layout_width="0dp"
                         android:layout_height="1dp"

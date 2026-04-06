@@ -76,6 +76,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -358,9 +359,9 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         try {
-            String encodedName = java.net.URLEncoder.encode("Thanh toan no " + customerName,
-                    String.valueOf(R.string.utf8));
-            String encodedAccountName = java.net.URLEncoder.encode(accountName, String.valueOf(R.string.utf8));
+            String encodedName = URLEncoder.encode("Thanh toan no " + customerName,
+                    "UTF-8");
+            String encodedAccountName = URLEncoder.encode(accountName, "UTF-8");
             String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
                     "?amount=" + amount +
                     "&addInfo=" + encodedName +
@@ -1657,9 +1658,9 @@ public class CustomerDetailFragment extends Fragment {
 
                 if (!bankId.isEmpty() && !accountNo.isEmpty() && uiConNo > 0) {
                     try {
-                        String encodedName = java.net.URLEncoder.encode("Thanh toan no " + custName, "UTF-8")
+                        String encodedName = URLEncoder.encode("Thanh toan no " + custName, "UTF-8")
                                 .replace("+", "%20");
-                        String encodedAccountName = java.net.URLEncoder.encode(accountName, "UTF-8").replace("+",
+                        String encodedAccountName = URLEncoder.encode(accountName, "UTF-8").replace("+",
                                 "%20");
                         String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
                                 "?amount=" + uiConNo +

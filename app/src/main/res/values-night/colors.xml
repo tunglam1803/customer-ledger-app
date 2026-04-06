@@ -56,6 +56,8 @@
     <color name="feature_settings_icon">#CE93D8</color>
     <color name="feature_qr_bg">#1A3338</color>
     <color name="feature_qr_icon">#4DD0E1</color>
+    <color name="feature_statistics_bg">#2A1A3A</color>
+    <color name="feature_statistics_icon">#B39DDB</color>
 
     <!-- Bottom Nav -->
     <color name="bottom_nav_active">#81C784</color>

@@ -390,7 +390,7 @@
     <string name="feature_qr">VietQR</string>
 
     <!-- More Menu -->
-    <string name="more_title">Kho ứng dụng</string>
+    <string name="more_title">Chức năng</string>
     <string name="more_debt_mgmt">Quản lý nợ</string>
     <string name="more_warranty_mgmt">Bảo hành</string>
     <string name="more_export_mgmt">Xuất dữ liệu</string>
@@ -399,4 +399,26 @@
     <string name="feature_export_excel">Xuất Excel</string>
     <string name="feature_export_pdf">Xuất PDF</string>
     <string name="feature_create_warranty">Tạo phiếu BH</string>
+
+    <!-- Statistics -->
+    <string name="feature_statistics">Thống kê</string>
+    <string name="stats_title">Thống kê</string>
+    <string name="stats_total_debt">Tổng nợ phát sinh</string>
+    <string name="stats_total_paid">Đã thu</string>
+    <string name="stats_remaining">Còn nợ</string>
+    <string name="stats_filter_all">Tất cả</string>
+    <string name="stats_filter_this_month">Tháng này</string>
+    <string name="stats_filter_last_month">Tháng trước</string>
+    <string name="stats_filter_custom">Tuỳ chọn</string>
+    <string name="stats_top_debtors">Khách hàng nợ nhiều nhất</string>
+    <string name="stats_monthly_summary">Biểu đồ theo tháng</string>
+    <string name="stats_chart_ratio">Tỷ lệ thu / còn nợ</string>
+    <string name="stats_no_data">Không có dữ liệu</string>
+    <string name="stats_debt_label">Nợ</string>
+    <string name="stats_paid_label">Thu</string>
+    <string name="stats_select_date_range">Chọn khoảng thời gian</string>
+    <string name="stats_from_date">Từ ngày</string>
+    <string name="stats_to_date">Đến ngày</string>
+    <string name="stats_filter_apply">Áp dụng</string>
+    <string name="more_statistics_mgmt">Thống kê \u0026 Báo cáo</string>
 </resources>

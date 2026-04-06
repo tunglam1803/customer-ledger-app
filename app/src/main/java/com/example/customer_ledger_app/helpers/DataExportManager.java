@@ -524,7 +524,7 @@ public class DataExportManager {
         }
 
         try {
-            String encodedAccountName = URLEncoder.encode(accountName, String.valueOf(R.string.utf8));
+            String encodedAccountName = URLEncoder.encode(accountName, "UTF-8");
             String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png?accountName="
                     + encodedAccountName;
 

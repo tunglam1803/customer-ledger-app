@@ -187,6 +187,17 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.featureQR).setOnClickListener(v -> {
             new DataExportManager(requireContext()).exportQR();
         });
+
+        // Thống kê → open StatisticsFragment
+        view.findViewById(R.id.featureStatistics).setOnClickListener(v -> {
+            StatisticsFragment statisticsFragment = new StatisticsFragment();
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
+                            android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+                    .add(R.id.full_screen_container, statisticsFragment)
+                    .addToBackStack(null)
+                    .commit();
+        });
     }
 
     private void setupRecyclerView() {

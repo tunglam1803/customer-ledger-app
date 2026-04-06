@@ -39,6 +39,17 @@ public class MoreFragment extends Fragment {
             }
         });
 
+        // Thống kê → open StatisticsFragment
+        view.findViewById(R.id.moreStatistics).setOnClickListener(v -> {
+            StatisticsFragment statisticsFragment = new StatisticsFragment();
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
+                            android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+                    .add(R.id.full_screen_container, statisticsFragment)
+                    .addToBackStack(null)
+                    .commit();
+        });
+
         // Nhắc nhở → open RemindersFragment
         view.findViewById(R.id.moreReminders).setOnClickListener(v -> {
             RemindersFragment remindersFragment = new RemindersFragment();
