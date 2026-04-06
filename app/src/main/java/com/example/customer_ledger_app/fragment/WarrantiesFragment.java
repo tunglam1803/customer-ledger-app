@@ -323,9 +323,25 @@ public class WarrantiesFragment extends Fragment {
         Button btnPickImage = dialogView.findViewById(R.id.btnGlobalPickWarrantyImage);
         Button btnSave = dialogView.findViewById(R.id.btnGlobalSaveWarranty);
         Button btnCancel = dialogView.findViewById(R.id.btnGlobalCancelWarranty);
+        android.widget.ImageButton btnScan = dialogView.findViewById(R.id.btnScanProductCode);
 
         final String[] uploadedImageUrl = { null };
         final Uri[] selectedImageUri = { null };
+
+        // Scan mã vạch → điền tên sản phẩm
+        if (btnScan != null) {
+            btnScan.setOnClickListener(v -> {
+                BarcodeScannerFragment scanner = BarcodeScannerFragment.newInstance((rawValue, format) -> {
+                    requireActivity().runOnUiThread(() -> etProductName.setText(rawValue));
+                });
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
+                                android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+                        .add(R.id.full_screen_container, scanner)
+                        .addToBackStack(null)
+                        .commit();
+            });
+        }
 
         List<String> customerDisplayNames = new ArrayList<>();
         for (Customer c : customerList) {

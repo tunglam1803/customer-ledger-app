@@ -146,11 +146,15 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        // Bảo hành → switch to more tab (warranties)
+        // Bảo hành → open WarrantiesFragment directly
         view.findViewById(R.id.featureWarranty).setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).switchToTab(R.id.nav_more);
-            }
+            WarrantiesFragment warrantiesFragment = new WarrantiesFragment();
+            requireActivity().getSupportFragmentManager().beginTransaction()
+                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
+                            android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+                    .add(R.id.full_screen_container, warrantiesFragment)
+                    .addToBackStack(null)
+                    .commit();
         });
 
         // Nhắc nhở → open RemindersFragment
