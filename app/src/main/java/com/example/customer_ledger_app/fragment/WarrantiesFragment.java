@@ -174,6 +174,7 @@ public class WarrantiesFragment extends Fragment {
 
     private void loadAllWarranties() {
         firebaseHelper.getCustomers(customersSnapshot -> {
+            if (!isAdded()) return;
             customerNameMap.clear();
             customerPhoneMap.clear();
             customerList.clear();
@@ -198,6 +199,7 @@ public class WarrantiesFragment extends Fragment {
                     .whereEqualTo("user_id", userId)
                     .get()
                     .addOnSuccessListener(querySnapshot -> {
+                        if (!isAdded()) return;
                         List<Warranty> list = new ArrayList<>();
                         if (querySnapshot != null) {
                             for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
@@ -414,6 +416,7 @@ public class WarrantiesFragment extends Fragment {
                 uploadImageToSupabase(selectedImageUri[0], new OnImageUploadListener() {
                     @Override
                     public void onSuccess(String url) {
+                        if (getActivity() == null || !isAdded()) return;
                         requireActivity().runOnUiThread(() -> {
                             uploadedImageUrl[0] = url;
                             ToastUtils.showShort(getContext(), getString(R.string.upload_success));
@@ -425,6 +428,7 @@ public class WarrantiesFragment extends Fragment {
 
                     @Override
                     public void onFailure(String error) {
+                        if (getActivity() == null || !isAdded()) return;
                         requireActivity().runOnUiThread(() -> {
                             ToastUtils.showShort(getContext(), getString(R.string.upload_failed_prefix) + error);
                             btnPickImage.setText(getString(R.string.reselect_image));
@@ -471,6 +475,7 @@ public class WarrantiesFragment extends Fragment {
 
             firebaseHelper.addWarranty(warranty,
                     () -> {
+                        if (!isAdded()) return;
                         ToastUtils.showShort(getContext(), getString(R.string.warranty_created));
                         loadAllWarranties();
                         dialog.dismiss();

@@ -147,12 +147,17 @@ public class CustomersFragment extends Fragment {
                             .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
                                 firebaseHelper.deleteCustomer(customer.id,
                                         () -> {
-                                            ToastUtils.showShort(requireContext(),
+                                            if (!isAdded()) return;
+                                            ToastUtils.showShort(getContext(),
                                                     getString(R.string.customer_deleted));
                                             loadCustomers();
                                         },
-                                        error -> ToastUtils.showShort(requireContext(),
-                                                getString(R.string.delete_error_prefix) + error));
+                                        error -> {
+                                            if (getContext() != null) {
+                                                ToastUtils.showShort(getContext(),
+                                                        getString(R.string.delete_error_prefix) + error);
+                                            }
+                                        });
                             })
                             .setNegativeButton(getString(R.string.cancel_action_j), null)
                             .show();
@@ -171,6 +176,7 @@ public class CustomersFragment extends Fragment {
     private void loadCustomers() {
         firebaseHelper.getCustomers(
                 (querySnapshot) -> {
+                    if (!isAdded()) return;
                     allCustomers.clear();
                     customerMap.clear();
                     if (querySnapshot != null) {
@@ -184,7 +190,9 @@ public class CustomersFragment extends Fragment {
                     loadDebtsAndPayments();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error) + error);
+                    if (getContext() != null) {
+                        ToastUtils.showShort(getContext(), getString(R.string.fetch_customers_error) + error);
+                    }
                 });
     }
 
@@ -242,6 +250,7 @@ public class CustomersFragment extends Fragment {
         payments.clear();
         firebaseHelper.getAllDebts(
                 debtsSnapshot -> {
+                    if (!isAdded()) return;
                     if (debtsSnapshot != null) {
                         debtsSnapshot.forEach(doc -> {
                             Debt debt = doc.toObject(Debt.class);

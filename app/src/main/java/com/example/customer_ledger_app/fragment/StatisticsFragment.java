@@ -357,6 +357,7 @@ public class StatisticsFragment extends Fragment {
 
     private void loadAllData() {
         firebaseHelper.getCustomers(customersSnap -> {
+            if (!isAdded()) return;
             customerMap.clear();
             for (DocumentSnapshot doc : customersSnap) {
                 Customer c = doc.toObject(Customer.class);
@@ -366,6 +367,7 @@ public class StatisticsFragment extends Fragment {
                 }
             }
             firebaseHelper.getAllDebts(debtsSnap -> {
+                if (!isAdded()) return;
                 allDebts.clear();
                 for (DocumentSnapshot doc : debtsSnap) {
                     Debt d = doc.toObject(Debt.class);
@@ -375,6 +377,7 @@ public class StatisticsFragment extends Fragment {
                     }
                 }
                 firebaseHelper.getAllPayments(paymentsSnap -> {
+                    if (!isAdded()) return;
                     allPayments.clear();
                     for (DocumentSnapshot doc : paymentsSnap) {
                         Payment p = doc.toObject(Payment.class);
@@ -390,7 +393,7 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void showError(String msg) {
-        if (getContext() != null) ToastUtils.showShort(requireContext(), msg);
+        if (getContext() != null) ToastUtils.showShort(getContext(), msg);
     }
 
     private void processData() {

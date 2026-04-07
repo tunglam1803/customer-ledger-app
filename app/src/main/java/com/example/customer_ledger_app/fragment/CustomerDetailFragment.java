@@ -288,6 +288,7 @@ public class CustomerDetailFragment extends Fragment {
                 }
                 firebaseHelper.updateCustomer(customerId, updates,
                         () -> {
+                            if (!isAdded()) return;
                             if (etCustomerName != null)
                                 etCustomerName.setEnabled(false);
                             if (etCustomerAddress != null)
@@ -424,6 +425,7 @@ public class CustomerDetailFragment extends Fragment {
     private void loadPayments() {
         payments.clear();
         firebaseHelper.getAllPayments(paymentsSnapshot -> {
+            if (!isAdded()) return;
             if (paymentsSnapshot != null) {
                 for (DocumentSnapshot doc : paymentsSnapshot) {
                     Payment payment = doc.toObject(Payment.class);
@@ -1079,14 +1081,19 @@ public class CustomerDetailFragment extends Fragment {
                             .document(debt.getId())
                             .delete()
                             .addOnSuccessListener(aVoid -> {
+                                if (!isAdded()) return;
                                 loadDebts();
                                 ToastUtils.showShort(
-                                        requireContext(),
+                                        getContext(),
                                         getString(R.string.debt_receipt_deleted));
                             })
-                            .addOnFailureListener(e -> ToastUtils.showShort(
-                                    requireContext(),
-                                    getString(R.string.delete_error_prefix) + e.getMessage()));
+                            .addOnFailureListener(e -> {
+                                if (getContext() != null) {
+                                    ToastUtils.showShort(
+                                            getContext(),
+                                            getString(R.string.delete_error_prefix) + e.getMessage());
+                                }
+                            });
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
                 .show();
@@ -1094,6 +1101,7 @@ public class CustomerDetailFragment extends Fragment {
 
     private void loadCustomerData() {
         firebaseHelper.getCustomers(querySnapshot -> {
+            if (!isAdded()) return;
             if (querySnapshot != null && !querySnapshot.isEmpty()) {
                 for (DocumentSnapshot doc : querySnapshot) {
                     if (doc.getId().equals(customerId)) {
@@ -1140,6 +1148,7 @@ public class CustomerDetailFragment extends Fragment {
         final boolean[] paymentsLoaded = { false };
 
         firebaseHelper.getDebts(customerId, debtsSnapshot -> {
+            if (!isAdded()) return;
             if (debtsSnapshot != null) {
                 for (DocumentSnapshot doc : debtsSnapshot) {
                     Debt debt = doc.toObject(Debt.class);
@@ -1160,6 +1169,7 @@ public class CustomerDetailFragment extends Fragment {
         });
 
         firebaseHelper.getAllPayments(paymentsSnapshot -> {
+            if (!isAdded()) return;
             if (paymentsSnapshot != null) {
                 for (DocumentSnapshot doc : paymentsSnapshot) {
                     Payment payment = doc.toObject(Payment.class);
@@ -1199,6 +1209,7 @@ public class CustomerDetailFragment extends Fragment {
     private void loadDebts() {
         firebaseHelper.getDebts(customerId,
                 querySnapshot -> {
+                    if (!isAdded()) return;
                     debts.clear();
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
@@ -1214,7 +1225,9 @@ public class CustomerDetailFragment extends Fragment {
                     updateStats();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.error_prefix_j) + error);
+                    if (getContext() != null) {
+                        ToastUtils.showShort(getContext(), getString(R.string.error_prefix_j) + error);
+                    }
                 });
     }
 

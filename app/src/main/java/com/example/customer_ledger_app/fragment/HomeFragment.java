@@ -233,6 +233,7 @@ public class HomeFragment extends Fragment {
         }
         firebaseHelper.getCustomers(
                 querySnapshot -> {
+                    if (!isAdded()) return;
                     customers.clear();
                     if (querySnapshot != null) {
                         querySnapshot.forEach(doc -> {
@@ -266,6 +267,7 @@ public class HomeFragment extends Fragment {
 
         firebaseHelper.getAllDebts(
                 debtsSnapshot -> {
+                    if (!isAdded()) return;
                     if (debtsSnapshot != null) {
                         for (DocumentSnapshot doc : debtsSnapshot) {
                             Debt debt = doc.toObject(Debt.class);
@@ -279,6 +281,7 @@ public class HomeFragment extends Fragment {
 
                     firebaseHelper.getAllPayments(
                             paymentsSnapshot -> {
+                                if (!isAdded()) return;
                                 if (paymentsSnapshot != null) {
                                     for (DocumentSnapshot doc : paymentsSnapshot) {
                                         Payment payment = doc.toObject(Payment.class);
