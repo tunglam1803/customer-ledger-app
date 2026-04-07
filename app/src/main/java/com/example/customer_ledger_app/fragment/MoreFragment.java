@@ -15,6 +15,7 @@ import com.example.customer_ledger_app.MainActivity;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.activity.LoginActivity;
 import com.example.customer_ledger_app.activity.SettingsActivity;
+import com.example.customer_ledger_app.helpers.DataExportManager;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 
 public class MoreFragment extends Fragment {
@@ -32,14 +33,12 @@ public class MoreFragment extends Fragment {
     }
 
     private void setupClickListeners(View view) {
-        // Sổ nợ → go to home tab
         view.findViewById(R.id.moreLedger).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).switchToTab(R.id.nav_home);
             }
         });
 
-        // Thống kê → open StatisticsFragment
         view.findViewById(R.id.moreStatistics).setOnClickListener(v -> {
             StatisticsFragment statisticsFragment = new StatisticsFragment();
             requireActivity().getSupportFragmentManager().beginTransaction()
@@ -50,7 +49,6 @@ public class MoreFragment extends Fragment {
                     .commit();
         });
 
-        // Nhắc nhở → open RemindersFragment
         view.findViewById(R.id.moreReminders).setOnClickListener(v -> {
             RemindersFragment remindersFragment = new RemindersFragment();
             requireActivity().getSupportFragmentManager().beginTransaction()
@@ -61,14 +59,12 @@ public class MoreFragment extends Fragment {
                     .commit();
         });
 
-        // Khách hàng → go to customers tab
         view.findViewById(R.id.moreCustomers).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).switchToTab(R.id.nav_customers);
             }
         });
 
-        // Bảo hành → open WarrantiesFragment
         view.findViewById(R.id.moreWarranty).setOnClickListener(v -> {
             WarrantiesFragment warrantiesFragment = new WarrantiesFragment();
             requireActivity().getSupportFragmentManager().beginTransaction()
@@ -79,28 +75,23 @@ public class MoreFragment extends Fragment {
                     .commit();
         });
 
-        // Xuất Excel
         view.findViewById(R.id.moreExportExcel).setOnClickListener(v -> {
-            new com.example.customer_ledger_app.helpers.DataExportManager(requireContext()).exportExcel();
+            new DataExportManager(requireContext()).exportExcel();
         });
 
-        // Xuất PDF
         view.findViewById(R.id.moreExportPDF).setOnClickListener(v -> {
-            new com.example.customer_ledger_app.helpers.DataExportManager(requireContext()).exportPDF();
+            new DataExportManager(requireContext()).exportPDF();
         });
 
-        // VietQR
         view.findViewById(R.id.moreQR).setOnClickListener(v -> {
-            new com.example.customer_ledger_app.helpers.DataExportManager(requireContext()).exportQR();
+            new DataExportManager(requireContext()).exportQR();
         });
 
-        // Cài đặt
         view.findViewById(R.id.moreSettings).setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), SettingsActivity.class);
             startActivity(intent);
         });
 
-        // Đăng xuất
         view.findViewById(R.id.moreLogout).setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle(getString(R.string.log_out_action))

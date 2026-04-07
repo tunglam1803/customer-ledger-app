@@ -1,11 +1,13 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -244,7 +246,6 @@ public class WarrantiesFragment extends Fragment {
         updateEmptyState();
     }
 
-    // 0 = sắp hết hạn (ưu tiên cao), 1 = còn hạn, 2 = hết hạn
     private int getStatusOrder(long endDate, long now) {
         long diff = endDate - now;
         if (diff < 0)
@@ -393,13 +394,13 @@ public class WarrantiesFragment extends Fragment {
         });
 
         btnPickImage.setOnClickListener(v -> {
-            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+            Intent intent = new Intent(Intent.ACTION_PICK);
             intent.setType("image/*");
             imagePickerLauncher.launch(intent);
         });
 
         activityResultCallback = result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                     && result.getData().getData() != null) {
                 selectedImageUri[0] = result.getData().getData();
                 if (imgPreview != null) {
@@ -489,7 +490,7 @@ public class WarrantiesFragment extends Fragment {
         EditText etDesc = dialogView.findViewById(R.id.etDetailDescription);
         EditText etStartDate = dialogView.findViewById(R.id.etDetailStartDate);
         EditText etEndDate = dialogView.findViewById(R.id.etDetailEndDate);
-        android.widget.TextView tvStatus = dialogView.findViewById(R.id.tvDetailStatus);
+        TextView tvStatus = dialogView.findViewById(R.id.tvDetailStatus);
         ImageView imgPreview = dialogView.findViewById(R.id.imgDetailWarrantyPreview);
         Button btnPickImage = dialogView.findViewById(R.id.btnDetailPickWarrantyImage);
         Button btnDelete = dialogView.findViewById(R.id.btnDeleteWarranty);
@@ -511,14 +512,14 @@ public class WarrantiesFragment extends Fragment {
         long diff = warranty.getEnd_date() - now;
         if (diff < 0) {
             tvStatus.setText(getString(R.string.expired_j));
-            tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#F44336"));
+            tvStatus.setBackgroundColor(Color.parseColor("#F44336"));
         } else if (diff <= 7 * 24 * 3600) {
             tvStatus.setText(
                     getString(R.string.expiring_soon_prefix) + (diff / 86400) + getString(R.string.days_suffix));
-            tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#FF9800"));
+            tvStatus.setBackgroundColor(Color.parseColor("#FF9800"));
         } else {
             tvStatus.setText(getString(R.string.valid_j));
-            tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#4CAF50"));
+            tvStatus.setBackgroundColor(Color.parseColor("#4CAF50"));
         }
 
         final long[] startSeconds = { warranty.getStart_date() };
@@ -562,7 +563,7 @@ public class WarrantiesFragment extends Fragment {
                 });
 
                 activityResultCallback = result -> {
-                    if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                             && result.getData().getData() != null) {
                         selectedImageUri[0] = result.getData().getData();
                         imgPreview.setVisibility(View.VISIBLE);

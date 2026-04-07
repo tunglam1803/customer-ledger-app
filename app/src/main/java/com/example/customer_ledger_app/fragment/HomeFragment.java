@@ -94,24 +94,19 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupHeader(View view) {
-        // Greeting
         String userEmail = preferencesHelper.getUserEmail();
         String displayName = userEmail != null ? userEmail.split("@")[0] : "";
         tvGreeting.setText(getString(R.string.greeting_prefix) + " " + displayName + " 👋");
 
-        // Date
         SimpleDateFormat sdf = new SimpleDateFormat("EEEE, dd/MM/yyyy", new Locale("vi"));
         tvDateLabel.setText(sdf.format(new Date()));
 
-        // View all → switch to customers tab
         tvViewAll.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).switchToTab(R.id.nav_customers);
             }
         });
 
-
-        // Settings button
         ImageButton btnSettings = view.findViewById(R.id.btnSettings);
         if (btnSettings != null) {
             btnSettings.setOnClickListener(v -> {
@@ -120,7 +115,6 @@ public class HomeFragment extends Fragment {
             });
         }
 
-        // Logout button
         ImageButton btnLogout = view.findViewById(R.id.btnLogout);
         if (btnLogout != null) {
             btnLogout.setOnClickListener(v -> {
@@ -140,14 +134,12 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupFeatureGrid(View view) {
-        // Khách hàng → switch to customers tab
         view.findViewById(R.id.featureCustomers).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).switchToTab(R.id.nav_customers);
             }
         });
 
-        // Bảo hành → open WarrantiesFragment directly
         view.findViewById(R.id.featureWarranty).setOnClickListener(v -> {
             WarrantiesFragment warrantiesFragment = new WarrantiesFragment();
             requireActivity().getSupportFragmentManager().beginTransaction()
@@ -158,7 +150,6 @@ public class HomeFragment extends Fragment {
                     .commit();
         });
 
-        // Nhắc nhở → open RemindersFragment
         view.findViewById(R.id.featureReminders).setOnClickListener(v -> {
             RemindersFragment remindersFragment = new RemindersFragment();
             requireActivity().getSupportFragmentManager().beginTransaction()
@@ -168,7 +159,6 @@ public class HomeFragment extends Fragment {
                     .commit();
         });
 
-        // Xuất file → show dialog choosing Excel or PDF
         view.findViewById(R.id.featureExport).setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle(getString(R.string.export_data))
@@ -182,7 +172,6 @@ public class HomeFragment extends Fragment {
                     .show();
         });
 
-        // Cài đặt
         view.findViewById(R.id.featureSettings).setOnClickListener(v -> {
             Intent intent = new Intent(requireContext(), SettingsActivity.class);
             startActivity(intent);

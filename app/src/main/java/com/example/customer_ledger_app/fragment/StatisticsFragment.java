@@ -53,26 +53,18 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class StatisticsFragment extends Fragment {
-
-    // Views
     private TextView tvStatTotalDebt, tvStatTotalPaid, tvStatRemaining;
     private TextView tvNoDebtors, tvNoMonthly, tvDateRangeLabel;
     private ChipGroup chipGroupFilter;
     private RecyclerView rvTopDebtors;
     private PieChart pieChart;
     private BarChart barChart;
-
-    // Data
     private FirebaseHelper firebaseHelper;
     private final List<Debt> allDebts = new ArrayList<>();
     private final List<Payment> allPayments = new ArrayList<>();
     private final Map<String, Customer> customerMap = new HashMap<>();
-
-    // Filter
     private Long filterStart = null;
     private Long filterEnd = null;
-
-    // Adapter
     private TopDebtorAdapter topDebtorAdapter;
 
     @Override
@@ -105,10 +97,8 @@ public class StatisticsFragment extends Fragment {
         pieChart = view.findViewById(R.id.pieChart);
         barChart = view.findViewById(R.id.barChart);
 
-        // Nhấn vào dòng ngày → mở lại dialog chọn ngày
         tvDateRangeLabel.setOnClickListener(v -> showDateRangePicker());
 
-        // Nhấn lại chip "Tuỳ chọn" khi đang chọn → vẫn mở dialog
         view.findViewById(R.id.chipCustom).setOnClickListener(v -> {
             if (chipGroupFilter.getCheckedChipId() == R.id.chipCustom) {
                 showDateRangePicker();
@@ -123,8 +113,6 @@ public class StatisticsFragment extends Fragment {
         setupPieChart();
         setupBarChart();
     }
-
-    // ===== CHART SETUP =====
 
     private boolean isDarkMode() {
         int nightModeFlags = requireContext().getResources().getConfiguration().uiMode
@@ -227,7 +215,6 @@ public class StatisticsFragment extends Fragment {
         List<BarEntry> paidEntries = new ArrayList<>();
         List<String> labels = new ArrayList<>();
 
-        // Lấy tối đa 6 tháng, đảo lại để cũ → mới (trái → phải)
         List<Map.Entry<String, long[]>> entries = new ArrayList<>(monthlyMap.entrySet());
         Collections.reverse(entries);
         if (entries.size() > 6) entries = entries.subList(entries.size() - 6, entries.size());
@@ -273,8 +260,6 @@ public class StatisticsFragment extends Fragment {
         barChart.invalidate();
         barChart.animateY(600);
     }
-
-    // ===== FILTER LOGIC =====
 
     private void setupFilterChips() {
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
@@ -370,8 +355,6 @@ public class StatisticsFragment extends Fragment {
         builder.show();
     }
 
-    // ===== DATA LOADING =====
-
     private void loadAllData() {
         firebaseHelper.getCustomers(customersSnap -> {
             customerMap.clear();
@@ -409,8 +392,6 @@ public class StatisticsFragment extends Fragment {
     private void showError(String msg) {
         if (getContext() != null) ToastUtils.showShort(requireContext(), msg);
     }
-
-    // ===== DATA PROCESSING =====
 
     private void processData() {
         long totalDebt = 0;
@@ -452,11 +433,9 @@ public class StatisticsFragment extends Fragment {
         tvStatTotalPaid.setText(formatCurrency(totalPaid));
         tvStatRemaining.setText(formatCurrency(remaining));
 
-        // Charts
         updatePieChart(totalPaid, remaining > 0 ? remaining : 0);
         updateBarChart(monthlyMap);
 
-        // Top debtors
         Map<String, Long> remainByCustomer = new HashMap<>();
         for (String cid : debtByCustomer.keySet()) {
             long rem = debtByCustomer.getOrDefault(cid, 0L) - paidByCustomer.getOrDefault(cid, 0L);
@@ -483,8 +462,6 @@ public class StatisticsFragment extends Fragment {
     private static String formatCurrency(long amount) {
         return String.format(Locale.getDefault(), "%,dđ", amount);
     }
-
-    // ===== INNER CLASSES =====
 
     private static class TopDebtorItem {
         final int rank;

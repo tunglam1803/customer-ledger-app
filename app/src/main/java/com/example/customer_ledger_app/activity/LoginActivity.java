@@ -14,6 +14,8 @@ import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.google.firebase.auth.FirebaseAuth;
 
+import java.util.Objects;
+
 public class LoginActivity extends AppCompatActivity {
 
     private static final String TAG = "LoginActivity";
@@ -71,7 +73,6 @@ public class LoginActivity extends AppCompatActivity {
         Log.d(TAG, "Login button clicked");
         Log.d(TAG, "Email: " + email + ", Password length: " + password.length());
 
-        // Validation
         if (email.isEmpty()) {
             etEmail.setError(getString(R.string.please_enter_email));
             etEmail.requestFocus();
@@ -90,17 +91,14 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // Show loading
         btnLogin.setEnabled(false);
         btnLogin.setText(getString(R.string.logging_in));
 
-        // Firebase Sign In
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(authResult -> {
                     Log.d(TAG, "Login successful");
-                    String userId = authResult.getUser().getUid();
+                    String userId = Objects.requireNonNull(authResult.getUser()).getUid();
 
-                    // Save login info
                     preferencesHelper.saveLogin(userId, email);
 
                     ToastUtils.showShort(LoginActivity.this, getString(R.string.login_success));
@@ -127,7 +125,6 @@ public class LoginActivity extends AppCompatActivity {
                 });
     }
 
-    // Option: Demo login nếu Firebase chưa setup
     private void demoLogin() {
         String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString().trim();
@@ -136,7 +133,6 @@ public class LoginActivity extends AppCompatActivity {
             Log.d(TAG, "Demo login successful");
             ToastUtils.showShort(LoginActivity.this, getString(R.string.login_success_demo));
 
-            // Save demo user
             preferencesHelper.saveLogin("demo_user_123", email);
 
             Intent intent = new Intent(LoginActivity.this, MainActivity.class);

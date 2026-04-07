@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.adapters;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,10 +20,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
-/**
- * Adapter hiển thị TẤT CẢ bảo hành (mọi khách hàng) kèm tên KH và SĐT.
- */
 public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlobalAdapter.ViewHolder> {
 
     public interface OnItemClickListener {
@@ -30,9 +29,9 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
     }
 
     private final List<Warranty> allWarranties = new ArrayList<>();
-    private List<Warranty> filteredList = new ArrayList<>();
-    private Map<String, String> customerNameMap; // customerId -> name
-    private Map<String, String> customerPhoneMap; // customerId -> phone
+    private final List<Warranty> filteredList = new ArrayList<>();
+    private final Map<String, String> customerNameMap;
+    private final Map<String, String> customerPhoneMap;
     private final OnItemClickListener listener;
 
     public WarrantiesGlobalAdapter(Map<String, String> customerNameMap,
@@ -55,12 +54,12 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
         } else {
             String q = query.toLowerCase(Locale.getDefault()).trim();
             for (Warranty w : allWarranties) {
-                String name = customerNameMap.getOrDefault(w.getCustomer_id(), "")
-                        .toLowerCase(java.util.Locale.getDefault());
-                String phone = customerPhoneMap.getOrDefault(w.getCustomer_id(), "")
-                        .toLowerCase(java.util.Locale.getDefault());
+                String name = Objects.requireNonNull(customerNameMap.getOrDefault(w.getCustomer_id(), ""))
+                        .toLowerCase(Locale.getDefault());
+                String phone = Objects.requireNonNull(customerPhoneMap.getOrDefault(w.getCustomer_id(), ""))
+                        .toLowerCase(Locale.getDefault());
                 String product = w.getProduct_name() != null
-                        ? w.getProduct_name().toLowerCase(java.util.Locale.getDefault())
+                        ? w.getProduct_name().toLowerCase(Locale.getDefault())
                         : "";
                 if (name.contains(q) || phone.contains(q) || product.contains(q)) {
                     newList.add(w);
@@ -116,7 +115,7 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Warranty w = filteredList.get(position);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        android.content.Context context = holder.itemView.getContext();
+        Context context = holder.itemView.getContext();
 
         String customerId = w.getCustomer_id();
         String customerName = customerNameMap.getOrDefault(customerId, context.getString(R.string.unknown));
@@ -133,7 +132,6 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
                 : context.getString(R.string.dash);
         holder.tvDateRange.setText(String.format(Locale.getDefault(), "%s  →  %s", startStr, endStr));
 
-        // Ghi chú
         String desc = w.getDescription();
         if (desc != null && !desc.trim().isEmpty()) {
             holder.tvNote.setVisibility(View.VISIBLE);
@@ -142,7 +140,6 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
             holder.tvNote.setVisibility(View.GONE);
         }
 
-        // Badge trạng thái
         long now = System.currentTimeMillis() / 1000L;
         long diff = w.getEnd_date() - now;
         if (w.getEnd_date() <= 0 || diff < 0) {
@@ -167,7 +164,6 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
         return filteredList.size();
     }
 
-    /** Đếm theo trạng thái để cập nhật stat cards */
     public int countActive() {
         long now = System.currentTimeMillis() / 1000L;
         int c = 0;

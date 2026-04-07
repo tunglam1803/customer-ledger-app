@@ -139,7 +139,7 @@ public class CustomerDetailFragment extends Fragment {
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     imgAvatar.setImageURI(avatarUri);
-                                    imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
+                                    imgAvatar.setTag(url);
                                     ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
                                 });
                             }
@@ -326,7 +326,7 @@ public class CustomerDetailFragment extends Fragment {
         ImageButton btnBack = view.findViewById(R.id.btnBack);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> {
-                android.view.View containerView2 = requireActivity().findViewById(R.id.fragment_container);
+                View containerView2 = requireActivity().findViewById(R.id.fragment_container);
                 if (containerView2 != null)
                     containerView2.setVisibility(android.view.View.GONE);
                 requireActivity().onBackPressed();
@@ -386,7 +386,6 @@ public class CustomerDetailFragment extends Fragment {
 
             btnCloseQR.setOnClickListener(v -> dialog.dismiss());
             btnShareQR.setOnClickListener(v -> {
-                // Feature that shares the QR link or the image
                 Intent shareIntent = new Intent(Intent.ACTION_SEND);
                 shareIntent.setType("text/plain");
                 shareIntent.putExtra(Intent.EXTRA_TEXT, "Mã QR thanh toán công nợ: \n" + qrUrl);
@@ -408,7 +407,7 @@ public class CustomerDetailFragment extends Fragment {
         EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
         EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
 
-        etPaymentAmount.setText(String.format(java.util.Locale.getDefault(), "%,d", payment.getAmount()));
+        etPaymentAmount.setText(String.format(Locale.getDefault(), "%,d", payment.getAmount()));
         etPaymentDate.setText(formatDate(payment.getPaidDate()));
         etPaymentNote.setText(payment.getNote() != null ? payment.getNote() : "");
 
@@ -462,7 +461,7 @@ public class CustomerDetailFragment extends Fragment {
             addDebtBtnUpload.setEnabled(false);
 
         activityResultCallback = result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                     && result.getData().getData() != null) {
                 selectedImageUri = result.getData().getData();
                 if (addDebtImgPreview != null) {
@@ -540,7 +539,7 @@ public class CustomerDetailFragment extends Fragment {
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
         });
 
-        etAmount.addTextChangedListener(new android.text.TextWatcher() {
+        etAmount.addTextChangedListener(new TextWatcher() {
             private String current = "";
 
             @Override
@@ -552,7 +551,7 @@ public class CustomerDetailFragment extends Fragment {
             }
 
             @Override
-            public void afterTextChanged(android.text.Editable s) {
+            public void afterTextChanged(Editable s) {
                 if (!s.toString().equals(current)) {
                     etAmount.removeTextChangedListener(this);
                     String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
@@ -612,7 +611,7 @@ public class CustomerDetailFragment extends Fragment {
         String uploadUrl = SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + fileName;
 
         try {
-            InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+            InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             int nRead;
             byte[] data = new byte[4096];
@@ -687,7 +686,7 @@ public class CustomerDetailFragment extends Fragment {
                 AppCompatButton btnCancelPayment = payView.findViewById(R.id.btnCancel);
 
                 Calendar cal = Calendar.getInstance();
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
                 etPaymentDate.setText(sdf.format(cal.getTime()));
                 final long[] paidDateSeconds = { cal.getTimeInMillis() / 1000L };
                 etPaymentDate.setOnClickListener(dateV -> {
@@ -983,94 +982,93 @@ public class CustomerDetailFragment extends Fragment {
         });
     }
 
-    // private void showEditDebtDialog(Debt debt) {
-    // AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-    // builder.setTitle(getString(R.string.edit_debt_receipt));
-    // LayoutInflater inflater = LayoutInflater.from(getContext());
-    // View dialogView = inflater.inflate(R.layout.dialog_debt, null);
-    // final EditText etAmount = dialogView.findViewById(R.id.etAmount);
-    // final EditText etDesc = dialogView.findViewById(R.id.etDesc);
-    // final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
-    // // Format số tiền khi nhập: 1.000.000
-    // etAmount.addTextChangedListener(new TextWatcher() {
-    // private String current = "";
-    // @Override
-    // public void beforeTextChanged(CharSequence s, int start, int count, int
-    // after) {}
-    // @Override
-    // public void onTextChanged(CharSequence s, int start, int before, int count)
-    // {}
-    // @Override
-    // public void afterTextChanged(Editable s) {
-    // if (!s.toString().equals(current)) {
-    // etAmount.removeTextChangedListener(this);
-    // String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]",
-    // "");
-    // if (!cleanString.isEmpty()) {
-    // long parsed = Long.parseLong(cleanString);
-    // String formatted = String.format(getDefault(), "%,d", parsed).replace(',',
-    // '.');
-    // current = formatted;
-    // etAmount.setText(formatted);
-    // etAmount.setSelection(formatted.length());
-    // } else {
-    // current = "";
-    // etAmount.setText("");
-    // }
-    // etAmount.addTextChangedListener(this);
-    // }
-    // }
-    // });
-    // etAmount.setText(String.format(getDefault(), "%,d",
-    // debt.getAmount()).replace(',', '.'));
-    // etDesc.setText(debt.getDescription());
-    // final long[] dueDateSeconds = {debt.getDue_date()};
-    // if (debt.getDue_date() > 0) {
-    // SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy",
-    // java.util.Locale.getDefault());
-    // etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
-    // }
-    // etDueDate.setOnClickListener(v -> {
-    // Calendar calendar = Calendar.getInstance();
-    // if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] *
-    // 1000L);
-    // new android.app.DatePickerDialog(getContext(), (view, year, month,
-    // dayOfMonth) -> {
-    // calendar.set(year, month, dayOfMonth, 0, 0, 0);
-    // calendar.set(Calendar.MILLISECOND, 0);
-    // long millis = calendar.getTimeInMillis();
-    // dueDateSeconds[0] = millis / 1000L;
-    // SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy",
-    // java.util.Locale.getDefault());
-    // etDueDate.setText(sdf.format(calendar.getTime()));
-    // }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
-    // calendar.get(Calendar.DAY_OF_MONTH)).show();
-    // });
-    // builder.setView(dialogView);
-    // builder.setPositiveButton(getString(R.string.save), (dialog, which) -> {
-    // long amount = 0;
-    // try {
-    // String amountStr = etAmount.getText().toString().replace(".",
-    // "").replace(",", "").replaceAll("[^\\d]", "");
-    // amount = Long.parseLong(amountStr);
-    // } catch (Exception ignored) {}
-    // String desc = etDesc.getText().toString();
-    // long dueDate = dueDateSeconds[0];
-    // Map<String, Object> updates = new HashMap<>();
-    // updates.put("amount", amount);
-    // updates.put("description", desc);
-    // updates.put("due_date", dueDate);
-    // updates.put("updated_at", System.currentTimeMillis()/1000);
-    // FirebaseFirestore.getInstance().collection("debts")
-    // .document(debt.getId())
-    // .update(updates)
-    // .addOnSuccessListener(aVoid -> loadDebts())
-    // .addOnFailureListener(e -> ToastUtils.showShort(getContext(), "Lỗi cập nhật:
-    // " + e.getMessage()));
-    // });
-    // builder.setNegativeButton(getString(R.string.cancel), null);
-    // builder.show();
-    // }
+//    private void showEditDebtDialog(Debt debt) {
+//     AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+//     builder.setTitle(getString(R.string.edit_debt_receipt));
+//     LayoutInflater inflater = LayoutInflater.from(getContext());
+//     View dialogView = inflater.inflate(R.layout.dialog_debt, null);
+//     final EditText etAmount = dialogView.findViewById(R.id.etAmount);
+//     final EditText etDesc = dialogView.findViewById(R.id.etDesc);
+//     final EditText etDueDate = dialogView.findViewById(R.id.etDueDate);
+//     etAmount.addTextChangedListener(new TextWatcher() {
+//     private String current = "";
+//     @Override
+//     public void beforeTextChanged(CharSequence s, int start, int count, int
+//     after) {}
+//     @Override
+//     public void onTextChanged(CharSequence s, int start, int before, int count)
+//     {}
+//     @Override
+//     public void afterTextChanged(Editable s) {
+//     if (!s.toString().equals(current)) {
+//     etAmount.removeTextChangedListener(this);
+//     String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]",
+//     "");
+//     if (!cleanString.isEmpty()) {
+//     long parsed = Long.parseLong(cleanString);
+//     String formatted = String.format(getDefault(), "%,d", parsed).replace(',',
+//     '.');
+//     current = formatted;
+//     etAmount.setText(formatted);
+//     etAmount.setSelection(formatted.length());
+//     } else {
+//     current = "";
+//     etAmount.setText("");
+//     }
+//     etAmount.addTextChangedListener(this);
+//     }
+//     }
+//     });
+//     etAmount.setText(String.format(getDefault(), "%,d",
+//     debt.getAmount()).replace(',', '.'));
+//     etDesc.setText(debt.getDescription());
+//     final long[] dueDateSeconds = {debt.getDue_date()};
+//     if (debt.getDue_date() > 0) {
+//     SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy",
+//     Locale.getDefault());
+//     etDueDate.setText(sdf.format(new Date(debt.getDue_date() * 1000L)));
+//     }
+//     etDueDate.setOnClickListener(v -> {
+//     Calendar calendar = Calendar.getInstance();
+//     if (dueDateSeconds[0] > 0) calendar.setTimeInMillis(dueDateSeconds[0] *
+//     1000L);
+//     new DatePickerDialog(getContext(), (view, year, month,
+//     dayOfMonth) -> {
+//     calendar.set(year, month, dayOfMonth, 0, 0, 0);
+//     calendar.set(Calendar.MILLISECOND, 0);
+//     long millis = calendar.getTimeInMillis();
+//     dueDateSeconds[0] = millis / 1000L;
+//     SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy",
+//     Locale.getDefault());
+//     etDueDate.setText(sdf.format(calendar.getTime()));
+//     }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
+//     calendar.get(Calendar.DAY_OF_MONTH)).show();
+//     });
+//     builder.setView(dialogView);
+//     builder.setPositiveButton(getString(R.string.save), (dialog, which) -> {
+//     long amount = 0;
+//     try {
+//     String amountStr = etAmount.getText().toString().replace(".",
+//     "").replace(",", "").replaceAll("[^\\d]", "");
+//     amount = Long.parseLong(amountStr);
+//     } catch (Exception ignored) {}
+//     String desc = etDesc.getText().toString();
+//     long dueDate = dueDateSeconds[0];
+//     Map<String, Object> updates = new HashMap<>();
+//     updates.put("amount", amount);
+//     updates.put("description", desc);
+//     updates.put("due_date", dueDate);
+//     updates.put("updated_at", System.currentTimeMillis()/1000);
+//     FirebaseFirestore.getInstance().collection("debts")
+//     .document(debt.getId())
+//     .update(updates)
+//     .addOnSuccessListener(aVoid -> loadDebts())
+//     .addOnFailureListener(e -> ToastUtils.showShort(getContext(), "Lỗi cập nhật:
+//     " + e.getMessage()));
+//     });
+//     builder.setNegativeButton(getString(R.string.cancel), null);
+//     builder.show();
+//     }
 
     private void confirmDeleteDebt(Debt debt) {
         new AlertDialog.Builder(getContext())
@@ -1333,7 +1331,6 @@ public class CustomerDetailFragment extends Fragment {
                                     .update(updates);
                         }
                     }
-                    // Tạo payment
                     Payment payment = new Payment();
                     payment.setCustomerId(customerId);
                     payment.setAmount(amount);
@@ -1524,7 +1521,6 @@ public class CustomerDetailFragment extends Fragment {
                     if (progressDialog.isShowing())
                         progressDialog.dismiss();
                     ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + msg);
-                    // Restore export button state on error
                     if (btnExport != null) {
                         btnExport.setEnabled(true);
                         btnExport.setText(R.string.export);
@@ -1667,7 +1663,7 @@ public class CustomerDetailFragment extends Fragment {
                                 "&addInfo=" + encodedName +
                                 "&accountName=" + encodedAccountName;
 
-                        android.graphics.Bitmap qrBitmap = com.bumptech.glide.Glide.with(requireContext())
+                        Bitmap qrBitmap = Glide.with(requireContext())
                                 .asBitmap()
                                 .load(qrUrl)
                                 .submit(400, 400)
@@ -1676,15 +1672,15 @@ public class CustomerDetailFragment extends Fragment {
                         if (qrBitmap != null) {
                             int desiredWidth = 140;
                             int desiredHeight = (qrBitmap.getHeight() * desiredWidth) / qrBitmap.getWidth();
-                            android.graphics.Bitmap scaledQr = android.graphics.Bitmap.createScaledBitmap(qrBitmap,
+                            Bitmap scaledQr = Bitmap.createScaledBitmap(qrBitmap,
                                     desiredWidth, desiredHeight, true);
                             int qrX = pageWidth - margin - desiredWidth;
                             canvas.drawBitmap(scaledQr, qrX, totalsStartY - 10, null);
                         }
                     } catch (Exception e) {
-                        android.util.Log.e("PDF", "Failed to fetch QR via Glide", e);
-                        android.graphics.Paint errPaint = new android.graphics.Paint();
-                        errPaint.setColor(android.graphics.Color.RED);
+                        Log.e("PDF", "Failed to fetch QR via Glide", e);
+                        Paint errPaint = new Paint();
+                        errPaint.setColor(Color.RED);
                         errPaint.setTextSize(8f);
                         String errName = "QR ERR: " + e.getClass().getSimpleName();
                         String errMsg = e.getMessage() != null ? e.getMessage() : "null";

@@ -49,16 +49,12 @@ public class BarcodeScannerFragment extends Fragment {
     private MaterialCardView cardScanResult;
     private TextView tvResultValue;
     private View laserLine;
-
     private ExecutorService cameraExecutor;
     private Camera camera;
     private boolean flashOn = false;
     private boolean scanPaused = false;
-
     private OnScanResultListener listener;
     private String lastResult = null;
-
-    // Animation for laser line
     private ObjectAnimator laserAnimator;
 
     public static BarcodeScannerFragment newInstance(OnScanResultListener listener) {
@@ -146,11 +142,9 @@ public class BarcodeScannerFragment extends Fragment {
 
         CameraSelector selector = CameraSelector.DEFAULT_BACK_CAMERA;
 
-        // Preview
         Preview preview = new Preview.Builder().build();
         preview.setSurfaceProvider(cameraPreview.getSurfaceProvider());
 
-        // Image Analysis for barcode scanning
         ImageAnalysis imageAnalysis = new ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build();

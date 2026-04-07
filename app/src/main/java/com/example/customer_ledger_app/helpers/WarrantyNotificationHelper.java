@@ -43,7 +43,7 @@ public class WarrantyNotificationHelper {
     }
 
     /**
-     * Kiểm tra tất cả bảo hành của user và gửi thông báo nếu có bảo hành sắp hết /
+     * Kiểm tra tất cả bảo hành của user và gửi thông báo nếu có bảo hành sắp hết hoặc
      * đã hết hạn.
      */
     public static void checkAndNotifyExpiringWarranties(Context context, String userId) {
@@ -80,11 +80,9 @@ public class WarrantyNotificationHelper {
                         String message = null;
 
                         if (diff < 0) {
-                            // Đã hết hạn
                             title = context.getString(R.string.warranty_expired_alert);
                             message = productName + context.getString(R.string.warranty_expired_on) + endDateStr;
                         } else if (diff <= EXPIRY_THRESHOLD_SECONDS) {
-                            // Sắp hết hạn
                             long daysLeft = diff / 86400;
                             title = context.getString(R.string.warranty_expiring_soon_alert);
                             message = productName + " " + context.getString(R.string.remaining_mid) + " " + daysLeft
@@ -110,7 +108,6 @@ public class WarrantyNotificationHelper {
 
             NotificationManagerCompat.from(context).notify(notifId, builder.build());
         } catch (SecurityException ignored) {
-            // Người dùng chưa cấp quyền POST_NOTIFICATIONS (Android 13+)
         }
     }
 }

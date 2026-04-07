@@ -286,7 +286,7 @@ public class CustomersFragment extends Fragment {
 
     private void filterAndDisplayCustomers() {
         String keyword = etSearch.getText() != null
-                ? etSearch.getText().toString().trim().toLowerCase(java.util.Locale.getDefault())
+                ? etSearch.getText().toString().trim().toLowerCase(Locale.getDefault())
                 : "";
         if (currentFilter.equals("paid")) {
             rvCustomers.setVisibility(View.GONE);
@@ -306,9 +306,9 @@ public class CustomersFragment extends Fragment {
                 boolean matchFilter = currentFilter.equals("all")
                         || (currentFilter.equals("owing") && owing)
                         || (currentFilter.equals("paid") && paid);
-                boolean matchSearch = customer.getName().toLowerCase(java.util.Locale.getDefault()).contains(keyword)
+                boolean matchSearch = customer.getName().toLowerCase(Locale.getDefault()).contains(keyword)
                         || (customer.getPhone() != null
-                                && customer.getPhone().toLowerCase(java.util.Locale.getDefault()).contains(keyword));
+                                && customer.getPhone().toLowerCase(Locale.getDefault()).contains(keyword));
                 if (matchFilter && matchSearch) {
                     customers.add(customer);
                 }

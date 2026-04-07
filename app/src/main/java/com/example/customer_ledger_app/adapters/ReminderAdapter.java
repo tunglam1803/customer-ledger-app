@@ -3,6 +3,7 @@ package com.example.customer_ledger_app.adapters;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,8 +26,10 @@ import com.example.customer_ledger_app.models.Debt;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,9 +47,9 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
 
     public ReminderAdapter(List<Debt> reminders, Map<String, String> customerNameMap,
             OnReminderActionListener listener) {
-        this.reminders = new java.util.ArrayList<>(reminders != null ? reminders : new java.util.ArrayList<>());
-        this.customerNameMap = customerNameMap != null ? new java.util.HashMap<>(customerNameMap)
-                : new java.util.HashMap<>();
+        this.reminders = new ArrayList<>(reminders != null ? reminders : new ArrayList<>());
+        this.customerNameMap = customerNameMap != null ? new HashMap<>(customerNameMap)
+                : new HashMap<>();
         this.listener = listener;
     }
 
@@ -77,11 +80,9 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         });
         this.reminders.clear();
         this.reminders.addAll(newReminders);
-        if (this.customerNameMap != null) {
-            this.customerNameMap.clear();
-            if (newCustomerNameMap != null) {
-                this.customerNameMap.putAll(newCustomerNameMap);
-            }
+        this.customerNameMap.clear();
+        if (newCustomerNameMap != null) {
+            this.customerNameMap.putAll(newCustomerNameMap);
         }
         diffResult.dispatchUpdatesTo(this);
     }
@@ -98,10 +99,10 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
     public void onBindViewHolder(ViewHolder holder, int position) {
         Debt debt = reminders.get(position);
         String customerId = debt.getCustomer_id();
-        android.content.Context context = holder.itemView.getContext();
-        String customerName = customerNameMap != null && customerNameMap.containsKey(customerId)
+        Context context = holder.itemView.getContext();
+        String customerName = customerNameMap.containsKey(customerId)
                 ? customerNameMap.get(customerId)
-                : (context.getString(R.string.customer_hash) + customerId.substring(0, 4));
+                : context.getString(R.string.customer_hash) + customerId.substring(0, 4);
         holder.tvCustomerName.setText(customerName);
         holder.tvDebtAmount.setText(formatCurrency(debt.getAmount()));
         holder.tvDueDate.setText(formatDate(debt.getDue_date()));
@@ -199,7 +200,7 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
         LinearLayout badgeStatus;
         Button btnPayNow, btnViewDetail;
 
-        public ViewHolder(android.view.View itemView) {
+        public ViewHolder(View itemView) {
             super(itemView);
             tvCustomerName = itemView.findViewById(R.id.tvCustomerName);
             tvCustomerPhone = itemView.findViewById(R.id.tvCustomerPhone);

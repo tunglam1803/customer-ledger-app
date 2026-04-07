@@ -23,8 +23,6 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private BottomNavigationView bottomNavigation;
     private PreferencesHelper preferencesHelper;
-
-    // Keep fragment instances to avoid recreation
     private final HomeFragment homeFragment = new HomeFragment();
     private final CustomersFragment customersFragment = new CustomersFragment();
     private final StatisticsFragment statisticsFragment = new StatisticsFragment();
@@ -62,7 +60,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-        // Add all fragments but hide non-active ones
         activeFragment = homeFragment;
 
         getSupportFragmentManager().beginTransaction()
@@ -106,8 +103,6 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.fabScan).setOnClickListener(scanListener);
         findViewById(R.id.containerScan).setOnClickListener(scanListener);
-        
-        // Ensure the full screen container doesn't block touches when empty
         findViewById(R.id.full_screen_container).setClickable(false);
         findViewById(R.id.full_screen_container).setFocusable(false);
     }
@@ -121,7 +116,6 @@ public class MainActivity extends AppCompatActivity {
         activeFragment = target;
     }
 
-    // Called from MoreFragment to switch to a specific tab
     public void switchToTab(int navItemId) {
         bottomNavigation.setSelectedItemId(navItemId);
     }
