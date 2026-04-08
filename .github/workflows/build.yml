@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - main-06-04-26
   # Cho phép chạy thủ công từ tab Actions
   workflow_dispatch:
 
