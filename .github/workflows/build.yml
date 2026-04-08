@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - main-06-04-26
   # Cho phép chạy thủ công từ tab Actions
   workflow_dispatch:
 
@@ -42,12 +43,26 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+      - name: Decode Keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/customer-ledger-app.bin
 
-      - name: Upload APK as artifact
+      - name: Build APKs
+        run: ./gradlew assembleDebug assembleRelease
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-${{ github.run_number }}
           path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-${{ github.run_number }}
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 7

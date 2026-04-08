@@ -1,0 +1,69 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Top Left Corner -->
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="2dp" android:height="20dp" />
+            <solid android:color="#2E7D32" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <size android:width="20dp" android:height="2dp" />
+            <solid android:color="#2E7D32" />
+        </shape>
+    </item>
+
+    <!-- Top Right Corner -->
+    <item>
+        <inset android:insetLeft="220dp">
+            <shape android:shape="rectangle">
+                <size android:width="20dp" android:height="2dp" />
+                <solid android:color="#2E7D32" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:insetLeft="238dp">
+            <shape android:shape="rectangle">
+                <size android:width="2dp" android:height="20dp" />
+                <solid android:color="#2E7D32" />
+            </shape>
+        </inset>
+    </item>
+
+    <!-- Bottom Left Corner -->
+    <item>
+        <inset android:insetTop="220dp">
+            <shape android:shape="rectangle">
+                <size android:width="2dp" android:height="20dp" />
+                <solid android:color="#2E7D32" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:insetTop="238dp">
+            <shape android:shape="rectangle">
+                <size android:width="20dp" android:height="2dp" />
+                <solid android:color="#2E7D32" />
+            </shape>
+        </inset>
+    </item>
+
+    <!-- Bottom Right Corner -->
+    <item>
+        <inset android:insetLeft="220dp" android:insetTop="238dp">
+            <shape android:shape="rectangle">
+                <size android:width="20dp" android:height="2dp" />
+                <solid android:color="#2E7D32" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset android:insetLeft="238dp" android:insetTop="220dp">
+            <shape android:shape="rectangle">
+                <size android:width="2dp" android:height="20dp" />
+                <solid android:color="#2E7D32" />
+            </shape>
+        </inset>
+    </item>
+</layer-list>

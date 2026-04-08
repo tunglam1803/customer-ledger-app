@@ -34,6 +34,42 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Central PREMIUM SCAN FAB with Label -->
+    <LinearLayout
+        android:id="@+id/containerScan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:elevation="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginBottom="12dp">
+
+        <ImageButton
+            android:id="@+id/fabScan"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_fab_ring"
+            android:elevation="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_qr_code"
+            app:tint="@android:color/white"
+            android:padding="16dp"
+            android:contentDescription="@string/scan_qr_barcode" />
+
+        <TextView
+            android:id="@+id/tvScanLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Quét mã"
+            android:textColor="@color/teal_700"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <!-- Full Screen Container for sub-fragments -->
     <FrameLayout
         android:id="@+id/full_screen_container"

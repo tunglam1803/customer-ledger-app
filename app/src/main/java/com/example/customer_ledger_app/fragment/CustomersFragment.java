@@ -37,6 +37,7 @@ import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 
 public class CustomersFragment extends Fragment {
@@ -44,6 +45,7 @@ public class CustomersFragment extends Fragment {
     private RecyclerView rvPayments;
     private Button btnFilterAll, btnFilterOwing, btnFilterPaid;
     private TextInputEditText etSearch;
+    private FloatingActionButton fabAddCustomer;
     private final List<Customer> allCustomers = new ArrayList<>();
     private String currentFilter = "all";
     private final List<Payment> payments = new ArrayList<>();
@@ -65,6 +67,7 @@ public class CustomersFragment extends Fragment {
         btnFilterOwing = view.findViewById(R.id.btnFilterOwing);
         btnFilterPaid = view.findViewById(R.id.btnFilterPaid);
         etSearch = view.findViewById(R.id.etSearch);
+        fabAddCustomer = view.findViewById(R.id.fabAddCustomer);
 
         PreferencesHelper preferencesHelper = new PreferencesHelper(requireContext());
         firebaseHelper = new FirebaseHelper(preferencesHelper.getUserId());
@@ -72,6 +75,7 @@ public class CustomersFragment extends Fragment {
         setupRecyclerView();
         setupFilterButtons();
         setupSearch();
+        setupFAB();
         loadCustomers();
 
         return view;
@@ -143,12 +147,17 @@ public class CustomersFragment extends Fragment {
                             .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
                                 firebaseHelper.deleteCustomer(customer.id,
                                         () -> {
-                                            ToastUtils.showShort(requireContext(),
+                                            if (!isAdded()) return;
+                                            ToastUtils.showShort(getContext(),
                                                     getString(R.string.customer_deleted));
                                             loadCustomers();
                                         },
-                                        error -> ToastUtils.showShort(requireContext(),
-                                                getString(R.string.delete_error_prefix) + error));
+                                        error -> {
+                                            if (getContext() != null) {
+                                                ToastUtils.showShort(getContext(),
+                                                        getString(R.string.delete_error_prefix) + error);
+                                            }
+                                        });
                             })
                             .setNegativeButton(getString(R.string.cancel_action_j), null)
                             .show();
@@ -167,6 +176,7 @@ public class CustomersFragment extends Fragment {
     private void loadCustomers() {
         firebaseHelper.getCustomers(
                 (querySnapshot) -> {
+                    if (!isAdded()) return;
                     allCustomers.clear();
                     customerMap.clear();
                     if (querySnapshot != null) {
@@ -180,7 +190,9 @@ public class CustomersFragment extends Fragment {
                     loadDebtsAndPayments();
                 },
                 error -> {
-                    ToastUtils.showShort(requireContext(), getString(R.string.fetch_customers_error) + error);
+                    if (getContext() != null) {
+                        ToastUtils.showShort(getContext(), getString(R.string.fetch_customers_error) + error);
+                    }
                 });
     }
 
@@ -238,6 +250,7 @@ public class CustomersFragment extends Fragment {
         payments.clear();
         firebaseHelper.getAllDebts(
                 debtsSnapshot -> {
+                    if (!isAdded()) return;
                     if (debtsSnapshot != null) {
                         debtsSnapshot.forEach(doc -> {
                             Debt debt = doc.toObject(Debt.class);
@@ -282,7 +295,7 @@ public class CustomersFragment extends Fragment {
 
     private void filterAndDisplayCustomers() {
         String keyword = etSearch.getText() != null
-                ? etSearch.getText().toString().trim().toLowerCase(java.util.Locale.getDefault())
+                ? etSearch.getText().toString().trim().toLowerCase(Locale.getDefault())
                 : "";
         if (currentFilter.equals("paid")) {
             rvCustomers.setVisibility(View.GONE);
@@ -302,14 +315,24 @@ public class CustomersFragment extends Fragment {
                 boolean matchFilter = currentFilter.equals("all")
                         || (currentFilter.equals("owing") && owing)
                         || (currentFilter.equals("paid") && paid);
-                boolean matchSearch = customer.getName().toLowerCase(java.util.Locale.getDefault()).contains(keyword)
+                boolean matchSearch = customer.getName().toLowerCase(Locale.getDefault()).contains(keyword)
                         || (customer.getPhone() != null
-                                && customer.getPhone().toLowerCase(java.util.Locale.getDefault()).contains(keyword));
+                                && customer.getPhone().toLowerCase(Locale.getDefault()).contains(keyword));
                 if (matchFilter && matchSearch) {
                     customers.add(customer);
                 }
             }
             customerAdapter.updateData(new ArrayList<>(customers), totalDebtMap, totalPaidMap);
+        }
+    }
+
+    private void setupFAB() {
+        if (fabAddCustomer != null) {
+            fabAddCustomer.setOnClickListener(v -> {
+                AddCustomerDialogFragment dialog = new AddCustomerDialogFragment();
+                dialog.setOnCustomerAddedListener(this::loadCustomers);
+                dialog.show(getParentFragmentManager(), "AddCustomer");
+            });
         }
     }
 

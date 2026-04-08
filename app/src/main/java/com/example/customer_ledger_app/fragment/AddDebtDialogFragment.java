@@ -23,9 +23,15 @@ import java.util.Locale;
 
 public class AddDebtDialogFragment extends DialogFragment {
     private EditText etAmount, etDueDate;
-    private Button btnAdd, btnCancel;
+    private final Button btnAdd;
+    private final Button btnCancel;
     private FirebaseHelper firebaseHelper;
     private String customerId;
+
+    public AddDebtDialogFragment(Button btnAdd, Button btnCancel) {
+        this.btnAdd = btnAdd;
+        this.btnCancel = btnCancel;
+    }
 
     @NonNull
     @Override

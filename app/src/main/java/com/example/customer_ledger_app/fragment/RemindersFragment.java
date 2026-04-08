@@ -78,11 +78,16 @@ public class RemindersFragment extends Fragment {
                                 payment.setPaidDate(paidAt);
                                 firebaseHelper.addPayment(payment,
                                         () -> {
+                                            if (!isAdded()) return;
                                             ToastUtils.showShort(getContext(), getString(R.string.payment_success));
                                             loadReminders();
                                         },
-                                        err -> ToastUtils.showShort(getContext(),
-                                                getString(R.string.payment_error_prefix) + err));
+                                        err -> {
+                                            if (getContext() != null) {
+                                                ToastUtils.showShort(getContext(),
+                                                        getString(R.string.payment_error_prefix) + err);
+                                            }
+                                        });
                             }
                         });
                         dialog.show(getParentFragmentManager(), "PaymentDialog");
@@ -100,6 +105,7 @@ public class RemindersFragment extends Fragment {
     private void loadReminders() {
         firebaseHelper.getCustomers(
                 customersSnapshot -> {
+                    if (!isAdded()) return;
                     customerNameMap.clear();
                     if (customersSnapshot != null) {
                         customersSnapshot.forEach(doc -> {
@@ -109,6 +115,7 @@ public class RemindersFragment extends Fragment {
                     }
                     firebaseHelper.getAllDebts(
                             debtsSnapshot -> {
+                                if (!isAdded()) return;
                                 Map<String, Long> totalDebtMap = new HashMap<>();
                                 Map<String, Long> latestDueDateMap = new HashMap<>();
                                 Map<String, Integer> debtCountMap = new HashMap<>();
@@ -131,6 +138,7 @@ public class RemindersFragment extends Fragment {
                                 }
                                 firebaseHelper.getAllPayments(
                                         paymentsSnapshot -> {
+                                            if (!isAdded()) return;
                                             Map<String, Long> paidMap = new HashMap<>();
                                             if (paymentsSnapshot != null) {
                                                 paymentsSnapshot.forEach(doc -> {
@@ -164,12 +172,16 @@ public class RemindersFragment extends Fragment {
                                             updateStats();
                                         },
                                         error -> {
-                                            ToastUtils.showShort(getContext(),
-                                                    getString(R.string.load_receipts_error) + error);
+                                            if (getContext() != null) {
+                                                ToastUtils.showShort(getContext(),
+                                                        getString(R.string.load_receipts_error) + error);
+                                            }
                                         });
                             },
                             error -> {
-                                ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
+                                if (getContext() != null) {
+                                    ToastUtils.showShort(getContext(), getString(R.string.load_customers_error) + error);
+                                }
                             });
                 },
                 error -> {

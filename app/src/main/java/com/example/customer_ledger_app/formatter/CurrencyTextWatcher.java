@@ -27,10 +27,8 @@ public class CurrencyTextWatcher implements TextWatcher {
 
         isUpdating = true;
 
-        // Xóa tất cả dấu .
         String str = s.toString().replace(".", "");
 
-        // Format lại với dấu .
         if (!str.isEmpty()) {
             StringBuilder formatted = new StringBuilder();
             int count = 0;

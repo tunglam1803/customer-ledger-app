@@ -11,7 +11,6 @@ public class Customer implements Serializable {
     public String description;
     public Long created_at;
     public Long updated_at;
-
     private String avatar;
 
     public Customer() {

@@ -1,6 +1,7 @@
 package com.example.customer_ledger_app.helpers;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
@@ -194,7 +195,7 @@ public class DataExportManager {
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
                             context.startActivity(intent);
-                        } catch (android.content.ActivityNotFoundException e) {
+                        } catch (ActivityNotFoundException e) {
                             ToastUtils.showLong(context, context.getString(R.string.no_app_for_excel));
                         }
                     } catch (Exception e) {
@@ -307,7 +308,6 @@ public class DataExportManager {
                             }));
                         }
 
-                        // PDF rendering logic
                         int pageWidth = 2400;
                         int pageHeight = 1600;
                         int margin = 40;
@@ -345,7 +345,6 @@ public class DataExportManager {
                         int x = margin;
                         int headerY = margin + textSize + 20;
 
-                        // Draw headers
                         for (int i = 0; i < colCount; i++) {
                             String header = headers[i];
                             int colCenter = x + colWidths[i] / 2;
@@ -488,7 +487,7 @@ public class DataExportManager {
                         intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         try {
                             context.startActivity(intent);
-                        } catch (android.content.ActivityNotFoundException e) {
+                        } catch (ActivityNotFoundException e) {
                             ToastUtils.showLong(context, context.getString(R.string.no_app_for_pdf));
                         }
                     } catch (Exception e) {
