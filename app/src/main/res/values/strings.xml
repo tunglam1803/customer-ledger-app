@@ -431,4 +431,6 @@
     <string name="flash">Đèn flash</string>
     <string name="camera_permission_denied">Cần quyền Camera để quét mã</string>
     <string name="camera_error">Không thể mở camera</string>
+    <string name="gallery">Thư viện ảnh</string>
+    <string name="no_barcode_found">Không tìm thấy mã nào trong ảnh</string>
 </resources>

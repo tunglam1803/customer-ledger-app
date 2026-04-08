@@ -105,6 +105,16 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- Gallery Pick -->
+        <ImageButton
+            android:id="@+id/btnPickGallery"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/gallery"
+            android:src="@drawable/ic_image_gallery"
+            app:tint="@android:color/white" />
+
         <!-- Flash toggle -->
         <ImageButton
             android:id="@+id/btnFlashToggle"

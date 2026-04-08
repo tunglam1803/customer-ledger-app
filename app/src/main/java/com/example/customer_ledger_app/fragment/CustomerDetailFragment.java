@@ -603,6 +603,11 @@ public class CustomerDetailFragment extends Fragment {
     private void uploadImageToSupabase(Uri uri, OnImageUploadListener listener, Boolean isDebt) {
         String SUPABASE_URL = BuildConfig.SUPABASE_URL;
         String SUPABASE_ANON_KEY = BuildConfig.SUPABASE_ANON_KEY;
+
+        if (SUPABASE_URL == null || SUPABASE_URL.isEmpty() || !SUPABASE_URL.startsWith("http")) {
+            listener.onFailure("Lỗi: Chưa cấu hình SUPABASE_URL hợp lệ (thiếu https://)");
+            return;
+        }
         String BUCKET = "uploads";
         String fileName;
         if (isDebt) {

@@ -35,9 +35,14 @@ import com.google.mlkit.vision.barcode.BarcodeScanning;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 
+import java.io.IOException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import android.net.Uri;
 
 public class BarcodeScannerFragment extends Fragment {
 
@@ -59,11 +64,23 @@ public class BarcodeScannerFragment extends Fragment {
     private OnScanResultListener listener;
     private String lastResult = null;
     private ObjectAnimator laserAnimator;
+    private ActivityResultLauncher<String> pickImageLauncher;
+    private BarcodeScanner scanner;
 
     public static BarcodeScannerFragment newInstance(OnScanResultListener listener) {
         BarcodeScannerFragment f = new BarcodeScannerFragment();
         f.listener = listener;
         return f;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        pickImageLauncher = registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            if (uri != null) {
+                processImageFromUri(uri);
+            }
+        });
     }
 
     @Override
@@ -78,6 +95,7 @@ public class BarcodeScannerFragment extends Fragment {
         cameraPreview = view.findViewById(R.id.cameraPreview);
         btnClose = view.findViewById(R.id.btnScanClose);
         btnFlash = view.findViewById(R.id.btnFlashToggle);
+        ImageButton btnGallery = view.findViewById(R.id.btnPickGallery);
         cardScanResult = view.findViewById(R.id.cardScanResult);
         tvResultValue = view.findViewById(R.id.tvResultValue);
         laserLine = view.findViewById(R.id.laserLine);
@@ -93,6 +111,8 @@ public class BarcodeScannerFragment extends Fragment {
             }
             btnFlash.setImageResource(flashOn ? R.drawable.ic_flash_on : R.drawable.ic_flash_off);
         });
+
+        btnGallery.setOnClickListener(v -> pickImageLauncher.launch("image/*"));
 
         view.findViewById(R.id.btnScanAgain).setOnClickListener(v -> resumeScanning());
 
@@ -166,7 +186,7 @@ public class BarcodeScannerFragment extends Fragment {
                 )
                 .build();
 
-        BarcodeScanner scanner = BarcodeScanning.getClient(options);
+        scanner = BarcodeScanning.getClient(options);
 
         imageAnalysis.setAnalyzer(cameraExecutor, imageProxy -> {
             if (scanPaused) {
@@ -207,6 +227,41 @@ public class BarcodeScannerFragment extends Fragment {
         tvResultValue.setText(value);
         cardScanResult.setVisibility(View.VISIBLE);
         stopLaserAnimation();
+    }
+
+    private void processImageFromUri(Uri uri) {
+        try {
+            InputImage image = InputImage.fromFilePath(requireContext(), uri);
+            if (scanner == null) {
+                BarcodeScannerOptions options = new BarcodeScannerOptions.Builder()
+                        .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
+                        .build();
+                scanner = BarcodeScanning.getClient(options);
+            }
+            
+            scanner.process(image)
+                    .addOnSuccessListener(barcodes -> {
+                        if (barcodes.isEmpty()) {
+                            Toast.makeText(requireContext(), R.string.no_barcode_found, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        for (Barcode barcode : barcodes) {
+                            String raw = barcode.getRawValue();
+                            if (raw != null && !raw.isEmpty()) {
+                                scanPaused = true;
+                                lastResult = raw;
+                                if (listener != null) listener.onScanResult(raw, barcode.getFormat());
+                                showResult(raw);
+                                break;
+                            }
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        Toast.makeText(requireContext(), "Lỗi xử lý ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    });
+        } catch (IOException e) {
+            Toast.makeText(requireContext(), "Lỗi đọc file ảnh", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void resumeScanning() {
