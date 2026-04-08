@@ -217,12 +217,19 @@ public class BarcodeScannerFragment extends Fragment {
     }
 
     private void startLaserAnimation() {
-        if (laserLine == null) return;
-        laserAnimator = ObjectAnimator.ofFloat(laserLine, "translationY", 0f, 600f);
-        laserAnimator.setDuration(1800);
-        laserAnimator.setRepeatCount(ValueAnimator.INFINITE);
-        laserAnimator.setRepeatMode(ValueAnimator.REVERSE);
-        laserAnimator.start();
+        if (laserLine == null || laserAnimator != null && laserAnimator.isRunning()) return;
+        
+        // Cần đợi View được layout xong để lấy chiều cao chính xác
+        laserLine.post(() -> {
+            ViewGroup scannerBox = (ViewGroup) laserLine.getParent();
+            float height = scannerBox.getHeight();
+            
+            laserAnimator = ObjectAnimator.ofFloat(laserLine, "translationY", 0f, height);
+            laserAnimator.setDuration(2000);
+            laserAnimator.setRepeatCount(ValueAnimator.INFINITE);
+            laserAnimator.setRepeatMode(ValueAnimator.REVERSE);
+            laserAnimator.start();
+        });
     }
 
     private void stopLaserAnimation() {
