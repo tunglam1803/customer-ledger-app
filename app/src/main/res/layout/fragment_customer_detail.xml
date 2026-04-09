@@ -86,72 +86,82 @@
                         app:strokeColor="?attr/colorSurfaceVariant"
                         app:strokeWidth="1dp" />
 
+                    <!-- Tên Khách Hàng -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:layout_marginTop="16dp">
                         <TextView
-                            android:id="@+id/tvCustomerName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/prefix_customer_name"
                             android:textColor="@color/teal_700"
-                            android:textSize="14sp" />
-
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="4dp" />
                         <EditText
                             android:id="@+id/etCustomerName"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:padding="5dp"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
                             android:inputType="text"
-                            android:textSize="14sp"
+                            android:textSize="16sp"
                             android:background="@drawable/edit_text_primary"
                             android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
-
                     </LinearLayout>
 
+                    <!-- Địa chỉ -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:layout_marginTop="12dp">
                         <TextView
-                            android:id="@+id/tvCustomerAddressLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/prefix_address"
                             android:textColor="@color/teal_700"
-                            android:textSize="14sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="4dp" />
                         <EditText
                             android:id="@+id/etCustomerAddress"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:padding="5dp"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
                             android:inputType="text"
-                            android:textSize="14sp"
+                            android:textSize="16sp"
                             android:background="@drawable/edit_text_primary"
                             android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
                     </LinearLayout>
 
+                    <!-- Ghi chú -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:layout_marginTop="12dp">
                         <TextView
-                            android:id="@+id/tvCustomerDescLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/prefix_note"
                             android:textColor="@color/teal_700"
-                            android:textSize="14sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="4dp" />
                         <EditText
                             android:id="@+id/etCustomerDesc"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:padding="5dp"
-                            android:inputType="text"
-                            android:textSize="14sp"
+                            android:padding="12dp"
+                            android:inputType="textMultiLine"
+                            android:minLines="2"
+                            android:textSize="16sp"
                             android:background="@drawable/edit_text_primary"
                             android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
@@ -199,44 +209,55 @@
                             android:enabled="false" />
                     </LinearLayout>
 
+                    <!-- Số điện thoại 1 -->
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
+                        android:orientation="vertical"
+                        android:layout_marginTop="12dp">
                         <TextView
-                            android:id="@+id/tvCustomerPhoneLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/prefix_phone"
                             android:textColor="@color/teal_700"
-                            android:textSize="14sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="4dp" />
                         <EditText
                             android:id="@+id/etCustomerPhone"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:padding="5dp"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
                             android:inputType="phone"
-                            android:textSize="14sp"
+                            android:textSize="16sp"
                             android:background="@drawable/edit_text_primary"
                             android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
+                    </LinearLayout>
 
+                    <!-- Số điện thoại 2 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginTop="12dp">
                         <TextView
-                            android:id="@+id/tvCustomerPhoneLabel2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/prefix_phone2"
                             android:textColor="@color/teal_700"
-                            android:layout_marginLeft="20dp"
-                            android:textSize="14sp" />
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="4dp" />
                         <EditText
                             android:id="@+id/etCustomerPhone2"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:padding="5dp"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
                             android:inputType="phone"
-                            android:textSize="14sp"
+                            android:textSize="16sp"
                             android:background="@drawable/edit_text_primary"
                             android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />

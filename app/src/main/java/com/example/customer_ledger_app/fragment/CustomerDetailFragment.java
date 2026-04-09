@@ -269,6 +269,8 @@ public class CustomerDetailFragment extends Fragment {
                     etCustomerDesc.setEnabled(true);
                 if (etCustomerPhone != null)
                     etCustomerPhone.setEnabled(true);
+                if (etCustomerPhone2 != null)
+                    etCustomerPhone2.setEnabled(true);
                 if (etCreatedAt != null)
                     etCreatedAt.setEnabled(false);
                 btnEditCustomer.setText(getString(R.string.save_customer_info));
