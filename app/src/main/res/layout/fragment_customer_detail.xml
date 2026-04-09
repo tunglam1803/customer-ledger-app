@@ -221,6 +221,25 @@
                             android:background="@drawable/edit_text_primary"
                             android:textColor="?attr/colorOnBackground"
                             android:enabled="false" />
+
+                        <TextView
+                            android:id="@+id/tvCustomerPhoneLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/prefix_phone2"
+                            android:textColor="@color/teal_700"
+                            android:layout_marginLeft="20dp"
+                            android:textSize="14sp" />
+                        <EditText
+                            android:id="@+id/etCustomerPhone2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:padding="5dp"
+                            android:inputType="phone"
+                            android:textSize="14sp"
+                            android:background="@drawable/edit_text_primary"
+                            android:textColor="?attr/colorOnBackground"
+                            android:enabled="false" />
                     </LinearLayout>
 
                     <!-- Tổng Nợ của KH -->

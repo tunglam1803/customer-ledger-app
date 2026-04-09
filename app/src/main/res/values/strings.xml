@@ -139,6 +139,9 @@
     <string name="filter_owing">Còn nợ</string>
     <string name="filter_paid">Đã TT</string>
     <string name="emoji_confused">😕</string>
+    <string name="no_barcode_found">Không tìm thấy mã nào trong ảnh</string>
+    <string name="phone_number_2">Số điện thoại 2 (Tùy chọn)</string>
+    <string name="phone_must_be_10_digits_2">Số điện thoại 2 phải có 10 chữ số</string>
     <string name="no_customers_found">Không có khách hàng</string>
     <string name="prefix_customer_name">Tên Khách Hàng: </string>
     <string name="prefix_address">Địa chỉ: </string>
@@ -146,6 +149,7 @@
     <string name="prefix_created_date">Ngày tạo: </string>
     <string name="prefix_updated">Cập nhật: </string>
     <string name="prefix_phone">Điện thoại: </string>
+    <string name="prefix_phone2">Điện thoại 2: </string>
     <string name="prefix_total_debt">Tổng Nợ: </string>
     <string name="zero_vnd">0 VNĐ</string>
     <string name="prefix_total_paid">Đã Thu: </string>
