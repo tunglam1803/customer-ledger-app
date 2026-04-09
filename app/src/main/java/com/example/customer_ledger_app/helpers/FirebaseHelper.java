@@ -23,12 +23,13 @@ public class FirebaseHelper {
         this.userId = userId;
     }
 
-    public void addCustomer(String name, String phone, String address, String description, String avatar,
+    public void addCustomer(String name, String phone, String phone2, String address, String description, String avatar,
             OnAddCustomerIdListener listener, OnFailureListener failureListener) {
         Map<String, Object> customer = new HashMap<>();
         customer.put("user_id", userId);
         customer.put("name", name);
         customer.put("phone", phone);
+        customer.put("phone2", phone2);
         customer.put("address", address);
         customer.put("created_at", System.currentTimeMillis() / 1000);
         customer.put("updated_at", System.currentTimeMillis() / 1000);

@@ -30,7 +30,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public class AddCustomerDialogFragment extends DialogFragment {
-    private EditText etName, etPhone, etAddress, etDescription;
+    private EditText etName, etPhone, etPhone2, etAddress, etDescription;
     private Button btnAdd, btnCancel, btnPickAvatar;
     private ImageView imgAvatar;
     private FirebaseHelper firebaseHelper;
@@ -63,6 +63,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
         etName = view.findViewById(R.id.etName);
         etPhone = view.findViewById(R.id.etPhone);
+        etPhone2 = view.findViewById(R.id.etPhone2);
         etAddress = view.findViewById(R.id.etAddress);
         etDescription = view.findViewById(R.id.etDescription);
         btnAdd = view.findViewById(R.id.btnAdd);
@@ -150,6 +151,13 @@ public class AddCustomerDialogFragment extends DialogFragment {
             etPhone.requestFocus();
             return;
         }
+
+        String phone2 = etPhone2.getText().toString().trim();
+        if (!phone2.isEmpty() && !phone2.matches("^\\d{10}$")) {
+            etPhone2.setError(getString(R.string.phone_must_be_10_digits_2));
+            etPhone2.requestFocus();
+            return;
+        }
         if (address.isEmpty()) {
             etAddress.setError(getString(R.string.please_enter_address));
             return;
@@ -166,9 +174,20 @@ public class AddCustomerDialogFragment extends DialogFragment {
             if (querySnapshot != null) {
                 for (DocumentSnapshot doc : querySnapshot) {
                     Customer c = doc.toObject(Customer.class);
-                    if (c != null && phone.equals(c.getPhone())) {
-                        existed = true;
-                        break;
+                    if (c != null) {
+                        String existingP1 = c.getPhone();
+                        String existingP2 = c.getPhone2();
+                        
+                        // Kiểm tra nếu Số 1 mới trùng với bất kỳ số nào cũ
+                        boolean matchP1 = (phone.equals(existingP1) || (existingP2 != null && phone.equals(existingP2)));
+                        
+                        // Kiểm tra nếu Số 2 mới trùng với bất kỳ số nào cũ
+                        boolean matchP2 = (!phone2.isEmpty() && (phone2.equals(existingP1) || (existingP2 != null && phone2.equals(existingP2))));
+                        
+                        if (matchP1 || matchP2) {
+                            existed = true;
+                            break;
+                        }
                     }
                 }
             }
@@ -179,7 +198,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
             } else {
                 btnAdd.setText(getString(R.string.saving));
                 firebaseHelper.addCustomer(
-                        name, phone, address, description, uploadedAvatarUrl,
+                        name, phone, phone2, address, description, uploadedAvatarUrl,
                         (customerId) -> {
                             ToastUtils.showShort(getContext(), getString(R.string.add_success));
                             if (listener != null)

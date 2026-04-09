@@ -76,6 +76,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -106,7 +107,7 @@ public class CustomerDetailFragment extends Fragment {
     }
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone,
-            etDescription;
+            etDescription, etCustomerPhone2;
     private EditText etDebt, etPaidAmount, etRemainDebt;
     private TextView tvDescription;
     private Button btnEditCustomer, btnExport, btnAddDebt, btnAddPayment;
@@ -189,6 +190,7 @@ public class CustomerDetailFragment extends Fragment {
         etCreatedAt = view.findViewById(R.id.etCreatedAt);
         etUpdatedAt = view.findViewById(R.id.etUpdatedAt);
         etCustomerPhone = view.findViewById(R.id.etCustomerPhone);
+        etCustomerPhone2 = view.findViewById(R.id.etCustomerPhone2);
         btnEditCustomer = view.findViewById(R.id.btnEditCustomer);
         btnAddPayment = view.findViewById(R.id.btnAddPayment);
         btnExport = view.findViewById(R.id.btnExport);
@@ -275,11 +277,13 @@ public class CustomerDetailFragment extends Fragment {
                 String address = etCustomerAddress.getText().toString().trim();
                 String desc = etCustomerDesc.getText().toString().trim();
                 String phone = etCustomerPhone.getText().toString().trim();
+                String phone2 = etCustomerPhone2.getText().toString().trim();
                 Map<String, Object> updates = new HashMap<>();
                 updates.put("name", name);
                 updates.put("address", address);
                 updates.put("description", desc);
                 updates.put("phone", phone);
+                updates.put("phone2", phone2);
                 updates.put("updated_at", System.currentTimeMillis() / 1000);
                 Object avatarTag = imgAvatar.getTag();
                 if (avatarTag instanceof String && !((String) avatarTag).isEmpty()) {
@@ -295,6 +299,8 @@ public class CustomerDetailFragment extends Fragment {
                                 etCustomerDesc.setEnabled(false);
                             if (etCustomerPhone != null)
                                 etCustomerPhone.setEnabled(false);
+                            if (etCustomerPhone2 != null)
+                                etCustomerPhone2.setEnabled(false);
                             if (etCreatedAt != null)
                                 etCreatedAt.setEnabled(false);
                             btnEditCustomer.setText(getString(R.string.edit));
@@ -358,9 +364,9 @@ public class CustomerDetailFragment extends Fragment {
         }
 
         try {
-            String encodedName = java.net.URLEncoder.encode("Thanh toan no " + customerName,
-                    String.valueOf(R.string.utf8));
-            String encodedAccountName = java.net.URLEncoder.encode(accountName, String.valueOf(R.string.utf8));
+            String encodedName = URLEncoder.encode("Thanh toan no " + customerName,
+                    "UTF-8");
+            String encodedAccountName = URLEncoder.encode(accountName, "UTF-8");
             String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
                     "?amount=" + amount +
                     "&addInfo=" + encodedName +
@@ -1102,6 +1108,7 @@ public class CustomerDetailFragment extends Fragment {
                         if (customer != null) {
                             etCustomerName.setText(customer.getName());
                             etCustomerPhone.setText(customer.getPhone());
+                            etCustomerPhone2.setText(customer.getPhone2());
                             etCustomerAddress
                                     .setText(customer.getAddress() != null ? customer.getAddress()
                                             : getString(R.string.no_address));
@@ -1657,9 +1664,9 @@ public class CustomerDetailFragment extends Fragment {
 
                 if (!bankId.isEmpty() && !accountNo.isEmpty() && uiConNo > 0) {
                     try {
-                        String encodedName = java.net.URLEncoder.encode("Thanh toan no " + custName, "UTF-8")
+                        String encodedName = URLEncoder.encode("Thanh toan no " + custName, "UTF-8")
                                 .replace("+", "%20");
-                        String encodedAccountName = java.net.URLEncoder.encode(accountName, "UTF-8").replace("+",
+                        String encodedAccountName = URLEncoder.encode(accountName, "UTF-8").replace("+",
                                 "%20");
                         String qrUrl = "https://img.vietqr.io/image/" + bankId + "-" + accountNo + "-compact2.png" +
                                 "?amount=" + uiConNo +

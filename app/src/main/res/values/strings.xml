@@ -139,6 +139,9 @@
     <string name="filter_owing">Còn nợ</string>
     <string name="filter_paid">Đã TT</string>
     <string name="emoji_confused">😕</string>
+    <string name="no_barcode_found">Không tìm thấy mã nào trong ảnh</string>
+    <string name="phone_number_2">Số điện thoại 2 (Tùy chọn)</string>
+    <string name="phone_must_be_10_digits_2">Số điện thoại 2 phải có 10 chữ số</string>
     <string name="no_customers_found">Không có khách hàng</string>
     <string name="prefix_customer_name">Tên Khách Hàng: </string>
     <string name="prefix_address">Địa chỉ: </string>
@@ -146,6 +149,7 @@
     <string name="prefix_created_date">Ngày tạo: </string>
     <string name="prefix_updated">Cập nhật: </string>
     <string name="prefix_phone">Điện thoại: </string>
+    <string name="prefix_phone2">Điện thoại 2: </string>
     <string name="prefix_total_debt">Tổng Nợ: </string>
     <string name="zero_vnd">0 VNĐ</string>
     <string name="prefix_total_paid">Đã Thu: </string>
@@ -368,4 +372,57 @@
     <string name="qr_store">Mã QR Thanh Toán chung của Cửa hàng</string>
     <string name="utf8">UTF-8</string>
     <string name="export">Export</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_ledger">Sổ nợ</string>
+    <string name="nav_customers">Khách hàng</string>
+    <string name="nav_more">Thêm</string>
+
+    <!-- Dashboard -->
+    <string name="greeting_prefix">Chào</string>
+    <string name="today_label">Hôm nay</string>
+    <string name="features_for_you">Tính năng cho bạn</string>
+    <string name="recent_customers">Khách hàng gần đây</string>
+    <string name="view_all">Xem tất cả</string>
+
+    <!-- Feature Grid -->
+    <string name="feature_customers">Khách hàng</string>
+    <string name="feature_warranty">Bảo hành</string>
+    <string name="feature_reminders">Nhắc nhở</string>
+    <string name="feature_export">Xuất file</string>
+    <string name="feature_settings">Cài đặt</string>
+    <string name="feature_qr">VietQR</string>
+
+    <!-- More Menu -->
+    <string name="more_title">Chức năng</string>
+    <string name="more_debt_mgmt">Quản lý nợ</string>
+    <string name="more_warranty_mgmt">Bảo hành</string>
+    <string name="more_export_mgmt">Xuất dữ liệu</string>
+    <string name="more_other">Khác</string>
+    <string name="feature_ledger">Sổ nợ</string>
+    <string name="feature_export_excel">Xuất Excel</string>
+    <string name="feature_export_pdf">Xuất PDF</string>
+    <string name="feature_create_warranty">Tạo phiếu BH</string>
+
+    <!-- Statistics -->
+    <string name="feature_statistics">Thống kê</string>
+    <string name="stats_title">Thống kê</string>
+    <string name="stats_total_debt">Tổng nợ phát sinh</string>
+    <string name="stats_total_paid">Đã thu</string>
+    <string name="stats_remaining">Còn nợ</string>
+    <string name="stats_filter_all">Tất cả</string>
+    <string name="stats_filter_this_month">Tháng này</string>
+    <string name="stats_filter_last_month">Tháng trước</string>
+    <string name="stats_filter_custom">Tuỳ chọn</string>
+    <string name="stats_top_debtors">Khách hàng nợ nhiều nhất</string>
+    <string name="stats_monthly_summary">Biểu đồ theo tháng</string>
+    <string name="stats_chart_ratio">Tỷ lệ thu / còn nợ</string>
+    <string name="stats_no_data">Không có dữ liệu</string>
+    <string name="stats_debt_label">Nợ</string>
+    <string name="stats_paid_label">Thu</string>
+    <string name="stats_select_date_range">Chọn khoảng thời gian</string>
+    <string name="stats_from_date">Từ ngày</string>
+    <string name="stats_to_date">Đến ngày</string>
+    <string name="stats_filter_apply">Áp dụng</string>
+    <string name="more_statistics_mgmt">Thống kê \u0026 Báo cáo</string>
 </resources>

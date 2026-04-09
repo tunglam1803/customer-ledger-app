@@ -7,6 +7,7 @@ public class Customer implements Serializable {
     public String user_id;
     public String name;
     public String phone;
+    public String phone2;
     public String address;
     public String description;
     public Long created_at;
@@ -23,12 +24,20 @@ public class Customer implements Serializable {
         this.address = address;
     }
 
-    public Customer(String id, String user_id, String name, String phone, String address, String description,
+    public Customer(String name, String phone, String phone2, String address) {
+        this.name = name;
+        this.phone = phone;
+        this.phone2 = phone2;
+        this.address = address;
+    }
+
+    public Customer(String id, String user_id, String name, String phone, String phone2, String address, String description,
             Long created_at, Long updated_at, String avatar) {
         this.id = id;
         this.user_id = user_id;
         this.name = name;
         this.phone = phone;
+        this.phone2 = phone2;
         this.address = address;
         this.description = description;
         this.created_at = created_at;
@@ -74,6 +83,14 @@ public class Customer implements Serializable {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getPhone2() {
+        return phone2;
+    }
+
+    public void setPhone2(String phone2) {
+        this.phone2 = phone2;
     }
 
     public String getAddress() {
