@@ -223,7 +223,7 @@
                             android:enabled="false" />
 
                         <TextView
-                            android:id="@+id/tvCustomerPhoneLabel"
+                            android:id="@+id/tvCustomerPhoneLabel2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/prefix_phone2"
