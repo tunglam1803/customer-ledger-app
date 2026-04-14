@@ -3,12 +3,12 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Primary colors (KiotViet Green) -->
-    <color name="colorPrimary">#2E7D32</color>
+    <!-- Primary colors (Emerald Forest) -->
+    <color name="colorPrimary">#0D4C3E</color>
     <color name="colorOnPrimary">#FFFFFF</color>
-    <color name="colorPrimaryContainer">#A5D6A7</color>
-    <color name="colorOnPrimaryContainer">#1B5E20</color>
-    <color name="colorPrimaryDark">#1B5E20</color>
+    <color name="colorPrimaryContainer">#E0F2F1</color>
+    <color name="colorOnPrimaryContainer">#00201A</color>
+    <color name="colorPrimaryDark">#00251A</color>
 
     <!-- Secondary colors -->
     <color name="colorSecondary">#43A047</color>
@@ -31,9 +31,9 @@
     <!-- Outline -->
     <color name="colorOutline">#79747E</color>
 
-    <!-- Header Gradient -->
-    <color name="headerGreenStart">#2E7D32</color>
-    <color name="headerGreenEnd">#43A047</color>
+    <!-- Header Gradient (Premium Emerald) -->
+    <color name="headerGreenStart">#0D4C3E</color>
+    <color name="headerGreenEnd">#1B5E20</color>
 
     <!-- Stats Card Colors -->
     <color name="stat_total_debt_bg">#FFF3E0</color>

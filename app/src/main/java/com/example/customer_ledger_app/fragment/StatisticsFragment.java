@@ -2,12 +2,14 @@ package com.example.customer_ledger_app.fragment;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import androidx.core.util.Pair;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -34,6 +36,7 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import com.github.mikephil.charting.formatter.LargeValueFormatter;
 import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -50,26 +53,18 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class StatisticsFragment extends Fragment {
-
-    // Views
     private TextView tvStatTotalDebt, tvStatTotalPaid, tvStatRemaining;
     private TextView tvNoDebtors, tvNoMonthly, tvDateRangeLabel;
     private ChipGroup chipGroupFilter;
     private RecyclerView rvTopDebtors;
     private PieChart pieChart;
     private BarChart barChart;
-
-    // Data
     private FirebaseHelper firebaseHelper;
     private final List<Debt> allDebts = new ArrayList<>();
     private final List<Payment> allPayments = new ArrayList<>();
     private final Map<String, Customer> customerMap = new HashMap<>();
-
-    // Filter
     private Long filterStart = null;
     private Long filterEnd = null;
-
-    // Adapter
     private TopDebtorAdapter topDebtorAdapter;
 
     @Override
@@ -102,10 +97,8 @@ public class StatisticsFragment extends Fragment {
         pieChart = view.findViewById(R.id.pieChart);
         barChart = view.findViewById(R.id.barChart);
 
-        // Nhấn vào dòng ngày → mở lại dialog chọn ngày
         tvDateRangeLabel.setOnClickListener(v -> showDateRangePicker());
 
-        // Nhấn lại chip "Tuỳ chọn" khi đang chọn → vẫn mở dialog
         view.findViewById(R.id.chipCustom).setOnClickListener(v -> {
             if (chipGroupFilter.getCheckedChipId() == R.id.chipCustom) {
                 showDateRangePicker();
@@ -121,12 +114,10 @@ public class StatisticsFragment extends Fragment {
         setupBarChart();
     }
 
-    // ===== CHART SETUP =====
-
     private boolean isDarkMode() {
         int nightModeFlags = requireContext().getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-        return nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                & Configuration.UI_MODE_NIGHT_MASK;
+        return nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private int textColor() {
@@ -171,7 +162,7 @@ public class StatisticsFragment extends Fragment {
         barChart.getAxisLeft().setTextColor(textColor());
         barChart.getAxisLeft().setGridColor(isDarkMode() ? Color.parseColor("#333333") : Color.parseColor("#EEEEEE"));
         barChart.getAxisLeft().setAxisMinimum(0f);
-        barChart.getAxisLeft().setValueFormatter(new com.github.mikephil.charting.formatter.LargeValueFormatter());
+        barChart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
         barChart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
         barChart.getXAxis().setTextColor(textColor());
         barChart.getXAxis().setGridColor(Color.TRANSPARENT);
@@ -224,7 +215,6 @@ public class StatisticsFragment extends Fragment {
         List<BarEntry> paidEntries = new ArrayList<>();
         List<String> labels = new ArrayList<>();
 
-        // Lấy tối đa 6 tháng, đảo lại để cũ → mới (trái → phải)
         List<Map.Entry<String, long[]>> entries = new ArrayList<>(monthlyMap.entrySet());
         Collections.reverse(entries);
         if (entries.size() > 6) entries = entries.subList(entries.size() - 6, entries.size());
@@ -271,8 +261,6 @@ public class StatisticsFragment extends Fragment {
         barChart.animateY(600);
     }
 
-    // ===== FILTER LOGIC =====
-
     private void setupFilterChips() {
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
@@ -317,8 +305,8 @@ public class StatisticsFragment extends Fragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_date_range, null);
 
-        android.widget.EditText etFromDate = dialogView.findViewById(R.id.etFromDate);
-        android.widget.EditText etToDate = dialogView.findViewById(R.id.etToDate);
+        EditText etFromDate = dialogView.findViewById(R.id.etFromDate);
+        EditText etToDate = dialogView.findViewById(R.id.etToDate);
 
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         Calendar calFrom = Calendar.getInstance();
@@ -367,10 +355,9 @@ public class StatisticsFragment extends Fragment {
         builder.show();
     }
 
-    // ===== DATA LOADING =====
-
     private void loadAllData() {
         firebaseHelper.getCustomers(customersSnap -> {
+            if (!isAdded()) return;
             customerMap.clear();
             for (DocumentSnapshot doc : customersSnap) {
                 Customer c = doc.toObject(Customer.class);
@@ -380,6 +367,7 @@ public class StatisticsFragment extends Fragment {
                 }
             }
             firebaseHelper.getAllDebts(debtsSnap -> {
+                if (!isAdded()) return;
                 allDebts.clear();
                 for (DocumentSnapshot doc : debtsSnap) {
                     Debt d = doc.toObject(Debt.class);
@@ -389,6 +377,7 @@ public class StatisticsFragment extends Fragment {
                     }
                 }
                 firebaseHelper.getAllPayments(paymentsSnap -> {
+                    if (!isAdded()) return;
                     allPayments.clear();
                     for (DocumentSnapshot doc : paymentsSnap) {
                         Payment p = doc.toObject(Payment.class);
@@ -404,10 +393,8 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void showError(String msg) {
-        if (getContext() != null) ToastUtils.showShort(requireContext(), msg);
+        if (getContext() != null) ToastUtils.showShort(getContext(), msg);
     }
-
-    // ===== DATA PROCESSING =====
 
     private void processData() {
         long totalDebt = 0;
@@ -449,11 +436,9 @@ public class StatisticsFragment extends Fragment {
         tvStatTotalPaid.setText(formatCurrency(totalPaid));
         tvStatRemaining.setText(formatCurrency(remaining));
 
-        // Charts
         updatePieChart(totalPaid, remaining > 0 ? remaining : 0);
         updateBarChart(monthlyMap);
 
-        // Top debtors
         Map<String, Long> remainByCustomer = new HashMap<>();
         for (String cid : debtByCustomer.keySet()) {
             long rem = debtByCustomer.getOrDefault(cid, 0L) - paidByCustomer.getOrDefault(cid, 0L);
@@ -480,8 +465,6 @@ public class StatisticsFragment extends Fragment {
     private static String formatCurrency(long amount) {
         return String.format(Locale.getDefault(), "%,dđ", amount);
     }
-
-    // ===== INNER CLASSES =====
 
     private static class TopDebtorItem {
         final int rank;

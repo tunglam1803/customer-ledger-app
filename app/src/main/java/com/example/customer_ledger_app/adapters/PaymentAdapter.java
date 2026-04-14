@@ -15,6 +15,7 @@ import com.example.customer_ledger_app.models.Customer;
 import com.example.customer_ledger_app.models.Payment;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -34,7 +35,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
 
     public PaymentAdapter(List<Payment> payments, Map<String, Customer> customerMap,
             OnPaymentDeleteListener deleteListener, OnPaymentClickListener clickListener) {
-        this.payments = new java.util.ArrayList<>(payments != null ? payments : new java.util.ArrayList<>());
+        this.payments = new ArrayList<>(payments != null ? payments : new ArrayList<>());
         this.clickListener = clickListener;
     }
 

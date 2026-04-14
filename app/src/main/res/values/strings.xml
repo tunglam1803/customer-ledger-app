@@ -381,7 +381,7 @@
     <!-- Dashboard -->
     <string name="greeting_prefix">Chào</string>
     <string name="today_label">Hôm nay</string>
-    <string name="features_for_you">Tính năng cho bạn</string>
+    <string name="features_for_you">Tính năng của bạn</string>
     <string name="recent_customers">Khách hàng gần đây</string>
     <string name="view_all">Xem tất cả</string>
 
@@ -425,4 +425,14 @@
     <string name="stats_to_date">Đến ngày</string>
     <string name="stats_filter_apply">Áp dụng</string>
     <string name="more_statistics_mgmt">Thống kê \u0026 Báo cáo</string>
+
+    <!-- Barcode Scanner -->
+    <string name="scan_qr_barcode">Quét QR / Mã vạch</string>
+    <string name="scan_instruction">Đặt mã vào khung để quét</string>
+    <string name="scan_result">Kết quả quét</string>
+    <string name="scan_again">Quét lại</string>
+    <string name="scan_use">Dùng kết quả</string>
+    <string name="flash">Đèn flash</string>
+    <string name="camera_permission_denied">Cần quyền Camera để quét mã</string>
+    <string name="camera_error">Không thể mở camera</string>
 </resources>

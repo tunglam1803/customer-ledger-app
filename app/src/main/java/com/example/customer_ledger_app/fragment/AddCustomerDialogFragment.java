@@ -239,7 +239,7 @@ public class AddCustomerDialogFragment extends DialogFragment {
 
             new okhttp3.OkHttpClient().newCall(request).enqueue(new okhttp3.Callback() {
                 @Override
-                public void onFailure(@NonNull okhttp3.Call call, IOException e) {
+                public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
                     listener.onFailure(e.getMessage());
                 }
 

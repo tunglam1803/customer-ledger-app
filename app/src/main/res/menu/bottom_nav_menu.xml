@@ -9,6 +9,15 @@
         android:icon="@drawable/ic_people"
         android:title="@string/nav_customers" />
     <item
+        android:id="@+id/nav_scan_placeholder"
+        android:icon="@drawable/ic_qr_code"
+        android:title=""
+        android:enabled="false" />
+    <item
+        android:id="@+id/nav_statistics"
+        android:icon="@drawable/ic_bar_chart"
+        android:title="@string/stats_title" />
+    <item
         android:id="@+id/nav_more"
         android:icon="@drawable/ic_more_horiz"
         android:title="@string/nav_more" />
