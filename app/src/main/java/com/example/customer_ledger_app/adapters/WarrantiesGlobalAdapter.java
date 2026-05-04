@@ -167,6 +167,10 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
         return filteredList.size();
     }
 
+    public Warranty getItem(int position) {
+        return filteredList.get(position);
+    }
+
     /** Đếm theo trạng thái để cập nhật stat cards */
     public int countActive() {
         long now = System.currentTimeMillis() / 1000L;

@@ -376,6 +376,21 @@ public class FirebaseHelper {
                 });
     }
 
+    public void deletePayment(String paymentId, OnSuccessListener listener, OnFailureListener failureListener) {
+        db.collection("payments")
+                .document(paymentId)
+                .delete()
+                .addOnSuccessListener(aVoid -> {
+                    Log.d(TAG, "✅ Payment deleted: " + paymentId);
+                    if (listener != null)
+                        listener.onSuccess();
+                })
+                .addOnFailureListener(e -> {
+                    if (failureListener != null)
+                        failureListener.onFailure(e.getMessage());
+                });
+    }
+
     // ========== INTERFACES ==========
     public interface OnSuccessListener {
         void onSuccess();

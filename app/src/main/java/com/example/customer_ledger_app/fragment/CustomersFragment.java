@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -162,6 +163,90 @@ public class CustomersFragment extends Fragment {
                 this::showPaymentDetailDialog);
         rvPayments.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvPayments.setAdapter(paymentAdapter);
+
+        // Swipe-to-delete for payments
+        ItemTouchHelper.SimpleCallback swipePayments = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                Payment payment = payments.get(position);
+                paymentAdapter.notifyItemChanged(position);
+                confirmDeletePayment(payment);
+            }
+
+            @Override
+            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c, @androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                    android.view.View itemView = viewHolder.itemView;
+                    android.graphics.Paint paint = new android.graphics.Paint();
+                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(), paint);
+                    android.graphics.Paint textPaint = new android.graphics.Paint();
+                    textPaint.setColor(android.graphics.Color.WHITE);
+                    textPaint.setTextSize(40f);
+                    textPaint.setAntiAlias(true);
+                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    float textX = itemView.getRight() + dX / 2;
+                    float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
+                    c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(swipePayments).attachToRecyclerView(rvPayments);
+
+        // Swipe-to-delete for customers
+        ItemTouchHelper.SimpleCallback swipeCustomers = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                Customer customer = customers.get(position);
+                customerAdapter.notifyItemChanged(position);
+                new android.app.AlertDialog.Builder(requireContext())
+                        .setTitle(getString(R.string.delete_customer_j))
+                        .setMessage(getString(R.string.confirm_delete_customer))
+                        .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
+                            firebaseHelper.deleteCustomer(customer.id,
+                                    () -> {
+                                        ToastUtils.showShort(requireContext(), getString(R.string.customer_deleted));
+                                        loadCustomers();
+                                    },
+                                    error -> ToastUtils.showShort(requireContext(), getString(R.string.delete_error_prefix) + error));
+                        })
+                        .setNegativeButton(getString(R.string.cancel_action_j), null)
+                        .show();
+            }
+
+            @Override
+            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c, @androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                    android.view.View itemView = viewHolder.itemView;
+                    android.graphics.Paint paint = new android.graphics.Paint();
+                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(), paint);
+                    android.graphics.Paint textPaint = new android.graphics.Paint();
+                    textPaint.setColor(android.graphics.Color.WHITE);
+                    textPaint.setTextSize(40f);
+                    textPaint.setAntiAlias(true);
+                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    float textX = itemView.getRight() + dX / 2;
+                    float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
+                    c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(swipeCustomers).attachToRecyclerView(rvCustomers);
     }
 
     private void loadCustomers() {
@@ -185,7 +270,7 @@ public class CustomersFragment extends Fragment {
     }
 
     private void showPaymentDetailDialog(Payment payment, Customer customer) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         View view = inflater.inflate(R.layout.dialog_payment_detail, null);
 
@@ -195,19 +280,19 @@ public class CustomersFragment extends Fragment {
         EditText etPaymentDate = view.findViewById(R.id.etPaymentDate);
         EditText etPaymentNote = view.findViewById(R.id.etPaymentNote);
 
-        String customerName = getString(R.string.unknown_j);
+        String customerNameStr = getString(R.string.unknown_j);
         String customerPhone = "";
         String customerId = payment.getCustomerId();
         if (customerId != null && customerMap.containsKey(customerId)) {
             Customer c = customerMap.get(customerId);
             if (c != null) {
                 if (c.getName() != null && !c.getName().isEmpty())
-                    customerName = c.getName();
+                    customerNameStr = c.getName();
                 if (c.getPhone() != null)
                     customerPhone = c.getPhone();
             }
         }
-        etCustomerName.setText(customerName);
+        etCustomerName.setText(customerNameStr);
         etPhone.setText(customerPhone);
         etPaymentAmount.setText(String.format(Locale.getDefault(), "%,d", payment.getAmount()));
         etPaymentDate.setText(formatDate(payment.getPaidDate()));
@@ -220,9 +305,36 @@ public class CustomersFragment extends Fragment {
         etPaymentNote.setEnabled(false);
 
         builder.setView(view);
-        AlertDialog dialog = builder.create();
+        android.app.AlertDialog dialog = builder.create();
         view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
+
+        View btnDelete = view.findViewById(R.id.btnDeletePayment);
+        if (btnDelete != null) {
+            btnDelete.setOnClickListener(v -> {
+                dialog.dismiss();
+                confirmDeletePayment(payment);
+            });
+        }
+
         dialog.show();
+    }
+
+    private void confirmDeletePayment(Payment payment) {
+        new android.app.AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.delete_payment_title))
+                .setMessage(getString(R.string.confirm_delete_payment))
+                .setPositiveButton(getString(R.string.delete_j), (d, w) -> {
+                    if (payment.getId() != null) {
+                        firebaseHelper.deletePayment(payment.getId(),
+                                () -> {
+                                    ToastUtils.showShort(requireContext(), getString(R.string.payment_deleted));
+                                    loadCustomers();
+                                },
+                                error -> ToastUtils.showShort(requireContext(), getString(R.string.delete_payment_error) + error));
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel_action_j), null)
+                .show();
     }
 
     private String formatDate(long timestamp) {
@@ -252,6 +364,7 @@ public class CustomersFragment extends Fragment {
                                 if (paymentsSnapshot != null) {
                                     paymentsSnapshot.forEach(doc -> {
                                         Payment payment = doc.toObject(Payment.class);
+                                        payment.setId(doc.getId());
                                         String customerId = payment.getCustomerId();
                                         long amount = payment.getAmount();
                                         if (customerId != null) {

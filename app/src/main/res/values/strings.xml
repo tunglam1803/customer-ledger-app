@@ -404,6 +404,12 @@
     <string name="feature_export_pdf">Xuất PDF</string>
     <string name="feature_create_warranty">Tạo phiếu BH</string>
 
+    <!-- Delete Payment -->
+    <string name="delete_payment_title">Xóa thanh toán</string>
+    <string name="confirm_delete_payment">Bạn có chắc chắn muốn xóa phiếu thanh toán này?</string>
+    <string name="payment_deleted">Đã xóa phiếu thanh toán</string>
+    <string name="delete_payment_error">Lỗi xóa thanh toán: </string>
+
     <!-- Statistics -->
     <string name="feature_statistics">Thống kê</string>
     <string name="stats_title">Thống kê</string>
