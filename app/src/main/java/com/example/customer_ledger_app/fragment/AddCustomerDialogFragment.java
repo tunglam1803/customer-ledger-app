@@ -177,13 +177,15 @@ public class AddCustomerDialogFragment extends DialogFragment {
                     if (c != null) {
                         String existingP1 = c.getPhone();
                         String existingP2 = c.getPhone2();
-                        
+
                         // Kiểm tra nếu Số 1 mới trùng với bất kỳ số nào cũ
-                        boolean matchP1 = (phone.equals(existingP1) || (existingP2 != null && phone.equals(existingP2)));
-                        
+                        boolean matchP1 = (phone.equals(existingP1)
+                                || (existingP2 != null && phone.equals(existingP2)));
+
                         // Kiểm tra nếu Số 2 mới trùng với bất kỳ số nào cũ
-                        boolean matchP2 = (!phone2.isEmpty() && (phone2.equals(existingP1) || (existingP2 != null && phone2.equals(existingP2))));
-                        
+                        boolean matchP2 = (!phone2.isEmpty()
+                                && (phone2.equals(existingP1) || (existingP2 != null && phone2.equals(existingP2))));
+
                         if (matchP1 || matchP2) {
                             existed = true;
                             break;
@@ -244,7 +246,8 @@ public class AddCustomerDialogFragment extends DialogFragment {
                 }
 
                 @Override
-                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) throws IOException {
+                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response)
+                        throws IOException {
                     if (response.isSuccessful()) {
                         String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + fileName;
                         listener.onSuccess(publicUrl);

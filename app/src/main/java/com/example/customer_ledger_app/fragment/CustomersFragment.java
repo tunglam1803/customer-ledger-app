@@ -167,7 +167,9 @@ public class CustomersFragment extends Fragment {
         // Swipe-to-delete for payments
         ItemTouchHelper.SimpleCallback swipePayments = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
-            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
+            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView,
+                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder,
+                    @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
                 return false;
             }
 
@@ -180,12 +182,16 @@ public class CustomersFragment extends Fragment {
             }
 
             @Override
-            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c, @androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
+            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c,
+                    @androidx.annotation.NonNull RecyclerView recyclerView,
+                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY,
+                    int actionState, boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
                     android.view.View itemView = viewHolder.itemView;
                     android.graphics.Paint paint = new android.graphics.Paint();
                     paint.setColor(android.graphics.Color.parseColor("#F44336"));
-                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(), paint);
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
+                            paint);
                     android.graphics.Paint textPaint = new android.graphics.Paint();
                     textPaint.setColor(android.graphics.Color.WHITE);
                     textPaint.setTextSize(40f);
@@ -203,7 +209,9 @@ public class CustomersFragment extends Fragment {
         // Swipe-to-delete for customers
         ItemTouchHelper.SimpleCallback swipeCustomers = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
-            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
+            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView,
+                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder,
+                    @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
                 return false;
             }
 
@@ -221,19 +229,24 @@ public class CustomersFragment extends Fragment {
                                         ToastUtils.showShort(requireContext(), getString(R.string.customer_deleted));
                                         loadCustomers();
                                     },
-                                    error -> ToastUtils.showShort(requireContext(), getString(R.string.delete_error_prefix) + error));
+                                    error -> ToastUtils.showShort(requireContext(),
+                                            getString(R.string.delete_error_prefix) + error));
                         })
                         .setNegativeButton(getString(R.string.cancel_action_j), null)
                         .show();
             }
 
             @Override
-            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c, @androidx.annotation.NonNull RecyclerView recyclerView, @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState, boolean isCurrentlyActive) {
+            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c,
+                    @androidx.annotation.NonNull RecyclerView recyclerView,
+                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY,
+                    int actionState, boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
                     android.view.View itemView = viewHolder.itemView;
                     android.graphics.Paint paint = new android.graphics.Paint();
                     paint.setColor(android.graphics.Color.parseColor("#F44336"));
-                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(), paint);
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
+                            paint);
                     android.graphics.Paint textPaint = new android.graphics.Paint();
                     textPaint.setColor(android.graphics.Color.WHITE);
                     textPaint.setTextSize(40f);
@@ -330,7 +343,8 @@ public class CustomersFragment extends Fragment {
                                     ToastUtils.showShort(requireContext(), getString(R.string.payment_deleted));
                                     loadCustomers();
                                 },
-                                error -> ToastUtils.showShort(requireContext(), getString(R.string.delete_payment_error) + error));
+                                error -> ToastUtils.showShort(requireContext(),
+                                        getString(R.string.delete_payment_error) + error));
                     }
                 })
                 .setNegativeButton(getString(R.string.cancel_action_j), null)

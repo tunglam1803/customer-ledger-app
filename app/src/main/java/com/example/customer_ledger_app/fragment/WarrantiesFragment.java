@@ -161,8 +161,8 @@ public class WarrantiesFragment extends Fragment {
 
             @Override
             public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView,
-                                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
-                                    boolean isCurrentlyActive) {
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
+                    boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
                     View itemView = viewHolder.itemView;
                     Paint paint = new Paint();
