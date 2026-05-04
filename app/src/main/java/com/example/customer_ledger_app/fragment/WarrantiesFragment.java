@@ -1,11 +1,15 @@
 package com.example.customer_ledger_app.fragment;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -32,6 +36,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -123,6 +128,60 @@ public class WarrantiesFragment extends Fragment {
         adapter = new WarrantiesGlobalAdapter(customerNameMap, customerPhoneMap, this::showEditWarrantyDialog);
         rvAllWarranties.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvAllWarranties.setAdapter(adapter);
+
+        // Swipe-to-delete for warranties
+        ItemTouchHelper.SimpleCallback swipeWarrantyCallback = new ItemTouchHelper.SimpleCallback(0,
+                ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
+                    @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                Warranty warranty = adapter.getItem(position);
+                adapter.notifyItemChanged(position);
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(getString(R.string.delete_warranty_j))
+                        .setMessage(getString(R.string.del_confirm_warranty))
+                        .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
+                            firebaseHelper.deleteWarranty(warranty.getId(),
+                                    () -> {
+                                        ToastUtils.showShort(requireContext(), getString(R.string.warranty_deleted));
+                                        loadAllWarranties();
+                                    },
+                                    error -> ToastUtils.showShort(requireContext(),
+                                            getString(R.string.delete_error_prefix) + error));
+                        })
+                        .setNegativeButton(getString(R.string.cancel_action_j), null)
+                        .show();
+            }
+
+            @Override
+            public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
+                    boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                    View itemView = viewHolder.itemView;
+                    Paint paint = new Paint();
+                    paint.setColor(Color.parseColor("#F44336"));
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
+                            paint);
+                    Paint textPaint = new Paint();
+                    textPaint.setColor(Color.WHITE);
+                    textPaint.setTextSize(40f);
+                    textPaint.setAntiAlias(true);
+                    textPaint.setTextAlign(Paint.Align.CENTER);
+                    float textX = itemView.getRight() + dX / 2;
+                    float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
+                    c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(swipeWarrantyCallback).attachToRecyclerView(rvAllWarranties);
 
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -287,7 +346,8 @@ public class WarrantiesFragment extends Fragment {
                 }
 
                 @Override
-                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) throws IOException {
+                public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response)
+                        throws IOException {
                     if (response.isSuccessful()) {
                         String publicUrl = SUPABASE_URL + "/storage/v1/object/public/" + BUCKET + "/" + fileName;
                         listener.onSuccess(publicUrl);
@@ -377,13 +437,13 @@ public class WarrantiesFragment extends Fragment {
         });
 
         btnPickImage.setOnClickListener(v -> {
-            android.content.Intent intent = new android.content.Intent(android.content.Intent.ACTION_PICK);
+            Intent intent = new Intent(Intent.ACTION_PICK);
             intent.setType("image/*");
             imagePickerLauncher.launch(intent);
         });
 
         activityResultCallback = result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                     && result.getData().getData() != null) {
                 selectedImageUri[0] = result.getData().getData();
                 if (imgPreview != null) {
@@ -495,14 +555,14 @@ public class WarrantiesFragment extends Fragment {
         long diff = warranty.getEnd_date() - now;
         if (diff < 0) {
             tvStatus.setText(getString(R.string.expired_j));
-            tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#F44336"));
+            tvStatus.setBackgroundColor(Color.parseColor("#F44336"));
         } else if (diff <= 7 * 24 * 3600) {
             tvStatus.setText(
                     getString(R.string.expiring_soon_prefix) + (diff / 86400) + getString(R.string.days_suffix));
-            tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#FF9800"));
+            tvStatus.setBackgroundColor(Color.parseColor("#FF9800"));
         } else {
             tvStatus.setText(getString(R.string.valid_j));
-            tvStatus.setBackgroundColor(android.graphics.Color.parseColor("#4CAF50"));
+            tvStatus.setBackgroundColor(Color.parseColor("#4CAF50"));
         }
 
         final long[] startSeconds = { warranty.getStart_date() };
@@ -546,7 +606,7 @@ public class WarrantiesFragment extends Fragment {
                 });
 
                 activityResultCallback = result -> {
-                    if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                             && result.getData().getData() != null) {
                         selectedImageUri[0] = result.getData().getData();
                         imgPreview.setVisibility(View.VISIBLE);

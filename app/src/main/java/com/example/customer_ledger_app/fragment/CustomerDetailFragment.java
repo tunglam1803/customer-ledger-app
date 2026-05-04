@@ -41,6 +41,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatButton;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.fragment.app.Fragment;
 
 import com.example.customer_ledger_app.BuildConfig;
@@ -206,16 +207,151 @@ public class CustomerDetailFragment extends Fragment {
         rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvDebtHistory.setAdapter(debtAdapter);
 
+        // Swipe-to-delete for debts
+        ItemTouchHelper.SimpleCallback swipeDebtCallback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
+                    @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                Debt debt = debts.get(position);
+                debtAdapter.notifyItemChanged(position);
+                confirmDeleteDebt(debt);
+            }
+
+            @Override
+            public void onChildDraw(@NonNull android.graphics.Canvas c, @NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
+                    boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                    View itemView = viewHolder.itemView;
+                    android.graphics.Paint paint = new android.graphics.Paint();
+                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
+                            paint);
+                    android.graphics.Paint textPaint = new android.graphics.Paint();
+                    textPaint.setColor(android.graphics.Color.WHITE);
+                    textPaint.setTextSize(40f);
+                    textPaint.setAntiAlias(true);
+                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    float textX = itemView.getRight() + dX / 2;
+                    float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
+                    c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(swipeDebtCallback).attachToRecyclerView(rvDebtHistory);
+
         paymentAdapter = new PaymentAdapter(payments, null, null,
                 (payment, customer) -> showPaymentDetailDialog(payment));
         rvPaymentHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvPaymentHistory.setAdapter(paymentAdapter);
         rvPaymentHistory.setVisibility(View.GONE);
 
+        // Swipe-to-delete for payments
+        ItemTouchHelper.SimpleCallback swipeCallback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
+                    @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                Payment payment = payments.get(position);
+                paymentAdapter.notifyItemChanged(position);
+                confirmDeletePayment(payment);
+            }
+
+            @Override
+            public void onChildDraw(@NonNull android.graphics.Canvas c, @NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
+                    boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                    View itemView = viewHolder.itemView;
+                    android.graphics.Paint paint = new android.graphics.Paint();
+                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
+                            paint);
+
+                    android.graphics.Paint textPaint = new android.graphics.Paint();
+                    textPaint.setColor(android.graphics.Color.WHITE);
+                    textPaint.setTextSize(40f);
+                    textPaint.setAntiAlias(true);
+                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    float textX = itemView.getRight() + dX / 2;
+                    float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
+                    c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(swipeCallback).attachToRecyclerView(rvPaymentHistory);
+
         warrantyAdapter = new WarrantyAdapter(warranties, this::showWarrantyDetailDialog);
         rvWarrantyHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvWarrantyHistory.setAdapter(warrantyAdapter);
         rvWarrantyHistory.setVisibility(View.GONE);
+
+        // Swipe-to-delete for warranties
+        ItemTouchHelper.SimpleCallback swipeWarrantyCallback = new ItemTouchHelper.SimpleCallback(0,
+                ItemTouchHelper.LEFT) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
+                    @NonNull RecyclerView.ViewHolder target) {
+                return false;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                int position = viewHolder.getAdapterPosition();
+                Warranty warranty = warranties.get(position);
+                warrantyAdapter.notifyItemChanged(position);
+                new AlertDialog.Builder(getContext())
+                        .setTitle(getString(R.string.delete_warranty_j))
+                        .setMessage(getString(R.string.del_confirm_warranty))
+                        .setPositiveButton(getString(R.string.delete), (dialog, which) -> {
+                            firebaseHelper.deleteWarranty(warranty.getId(),
+                                    () -> {
+                                        ToastUtils.showShort(getContext(), getString(R.string.warranty_deleted));
+                                        loadWarranties();
+                                    },
+                                    error -> ToastUtils.showShort(getContext(),
+                                            getString(R.string.error_prefix_j) + error));
+                        })
+                        .setNegativeButton(getString(R.string.cancel), null)
+                        .show();
+            }
+
+            @Override
+            public void onChildDraw(@NonNull android.graphics.Canvas c, @NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
+                    boolean isCurrentlyActive) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
+                    View itemView = viewHolder.itemView;
+                    android.graphics.Paint paint = new android.graphics.Paint();
+                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
+                            paint);
+                    android.graphics.Paint textPaint = new android.graphics.Paint();
+                    textPaint.setColor(android.graphics.Color.WHITE);
+                    textPaint.setTextSize(40f);
+                    textPaint.setAntiAlias(true);
+                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    float textX = itemView.getRight() + dX / 2;
+                    float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
+                    c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);
+            }
+        };
+        new ItemTouchHelper(swipeWarrantyCallback).attachToRecyclerView(rvWarrantyHistory);
 
         tabHistory.addTab(tabHistory.newTab().setText(getString(R.string.debt_history)));
         tabHistory.addTab(tabHistory.newTab().setText(getString(R.string.payment_history)));
@@ -426,7 +562,37 @@ public class CustomerDetailFragment extends Fragment {
         builder.setView(view);
         AlertDialog dialog = builder.create();
         view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
+
+        View btnDelete = view.findViewById(R.id.btnDeletePayment);
+        if (btnDelete != null) {
+            btnDelete.setOnClickListener(v -> {
+                dialog.dismiss();
+                confirmDeletePayment(payment);
+            });
+        }
+
         dialog.show();
+    }
+
+    private void confirmDeletePayment(Payment payment) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.delete_payment_title))
+                .setMessage(getString(R.string.confirm_delete_payment))
+                .setPositiveButton(getString(R.string.delete_j), (d, w) -> {
+                    if (payment.getId() != null) {
+                        firebaseHelper.deletePayment(payment.getId(),
+                                () -> {
+                                    ToastUtils.showShort(getContext(), getString(R.string.payment_deleted));
+                                    loadPayments();
+                                    loadDebts();
+                                    loadDebtAndPaymentForCustomer(customerId);
+                                },
+                                error -> ToastUtils.showShort(getContext(),
+                                        getString(R.string.delete_payment_error) + error));
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel_action_j), null)
+                .show();
     }
 
     private void loadPayments() {
@@ -436,6 +602,7 @@ public class CustomerDetailFragment extends Fragment {
                 for (DocumentSnapshot doc : paymentsSnapshot) {
                     Payment payment = doc.toObject(Payment.class);
                     if (payment != null && customerId.equals(payment.getCustomerId())) {
+                        payment.setId(doc.getId());
                         payments.add(payment);
                     }
                 }

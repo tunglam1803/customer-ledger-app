@@ -42,7 +42,7 @@ public class RemindersFragment extends Fragment {
         rvReminders = view.findViewById(R.id.rvReminders);
         tvOverdueCount = view.findViewById(R.id.tvOverdueCount);
         tvUpcomingCount = view.findViewById(R.id.tvUpcomingCount);
-        
+
         android.widget.ImageButton btnBack = view.findViewById(R.id.btnBack);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> requireActivity().getSupportFragmentManager().popBackStack());

@@ -157,7 +157,8 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.featureReminders).setOnClickListener(v -> {
             RemindersFragment remindersFragment = new RemindersFragment();
             requireActivity().getSupportFragmentManager().beginTransaction()
-                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right, android.R.anim.slide_in_left, android.R.anim.slide_out_right)
+                    .setCustomAnimations(android.R.anim.slide_in_left, android.R.anim.slide_out_right,
+                            android.R.anim.slide_in_left, android.R.anim.slide_out_right)
                     .add(R.id.full_screen_container, remindersFragment)
                     .addToBackStack(null)
                     .commit();
@@ -167,7 +168,7 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.featureExport).setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle(getString(R.string.export_data))
-                    .setItems(new CharSequence[]{"Excel", "PDF"}, (dialog, which) -> {
+                    .setItems(new CharSequence[] { "Excel", "PDF" }, (dialog, which) -> {
                         if (which == 0) {
                             new DataExportManager(requireContext()).exportExcel();
                         } else {

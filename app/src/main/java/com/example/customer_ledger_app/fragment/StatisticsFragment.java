@@ -186,8 +186,10 @@ public class StatisticsFragment extends Fragment {
         pieChart.setVisibility(View.VISIBLE);
 
         List<PieEntry> entries = new ArrayList<>();
-        if (totalPaid > 0) entries.add(new PieEntry(totalPaid, getString(R.string.stats_total_paid)));
-        if (remaining > 0) entries.add(new PieEntry(remaining, getString(R.string.stats_remaining)));
+        if (totalPaid > 0)
+            entries.add(new PieEntry(totalPaid, getString(R.string.stats_total_paid)));
+        if (remaining > 0)
+            entries.add(new PieEntry(remaining, getString(R.string.stats_remaining)));
 
         int colorPaid = isDarkMode() ? Color.parseColor("#81C784") : Color.parseColor("#2E7D32");
         int colorRemaining = isDarkMode() ? Color.parseColor("#EF9A9A") : Color.parseColor("#C62828");
@@ -227,7 +229,8 @@ public class StatisticsFragment extends Fragment {
         // Lấy tối đa 6 tháng, đảo lại để cũ → mới (trái → phải)
         List<Map.Entry<String, long[]>> entries = new ArrayList<>(monthlyMap.entrySet());
         Collections.reverse(entries);
-        if (entries.size() > 6) entries = entries.subList(entries.size() - 6, entries.size());
+        if (entries.size() > 6)
+            entries = entries.subList(entries.size() - 6, entries.size());
 
         SimpleDateFormat inFmt = new SimpleDateFormat("yyyy-MM", Locale.getDefault());
         SimpleDateFormat outFmt = new SimpleDateFormat("MM/yy", Locale.getDefault());
@@ -266,7 +269,8 @@ public class StatisticsFragment extends Fragment {
         barChart.getXAxis().setLabelCount(labels.size());
         barChart.groupBars(0f, groupSpace, barSpace);
         barChart.getXAxis().setAxisMinimum(0f);
-        barChart.getXAxis().setAxisMaximum(0f + barChart.getBarData().getGroupWidth(groupSpace, barSpace) * labels.size());
+        barChart.getXAxis()
+                .setAxisMaximum(0f + barChart.getBarData().getGroupWidth(groupSpace, barSpace) * labels.size());
         barChart.invalidate();
         barChart.animateY(600);
     }
@@ -275,7 +279,8 @@ public class StatisticsFragment extends Fragment {
 
     private void setupFilterChips() {
         chipGroupFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
+            if (checkedIds.isEmpty())
+                return;
             int id = checkedIds.get(0);
 
             tvDateRangeLabel.setVisibility(View.GONE);
@@ -328,8 +333,8 @@ public class StatisticsFragment extends Fragment {
         etFromDate.setText(sdf.format(calFrom.getTime()));
         etToDate.setText(sdf.format(calTo.getTime()));
 
-        final long[] fromSeconds = {calFrom.getTimeInMillis() / 1000L};
-        final long[] toSeconds = {calTo.getTimeInMillis() / 1000L};
+        final long[] fromSeconds = { calFrom.getTimeInMillis() / 1000L };
+        final long[] toSeconds = { calTo.getTimeInMillis() / 1000L };
 
         etFromDate.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
@@ -404,7 +409,8 @@ public class StatisticsFragment extends Fragment {
     }
 
     private void showError(String msg) {
-        if (getContext() != null) ToastUtils.showShort(requireContext(), msg);
+        if (getContext() != null)
+            ToastUtils.showShort(requireContext(), msg);
     }
 
     // ===== DATA PROCESSING =====
@@ -420,26 +426,28 @@ public class StatisticsFragment extends Fragment {
 
         for (Debt d : allDebts) {
             long ts = d.getCreated_at();
-            if (!isInRange(ts)) continue;
+            if (!isInRange(ts))
+                continue;
             totalDebt += d.getAmount();
             String cid = d.getCustomer_id();
             if (cid != null)
                 debtByCustomer.put(cid, debtByCustomer.getOrDefault(cid, 0L) + d.getAmount());
             String key = monthFmt.format(new Date(ts * 1000L));
-            long[] m = monthlyMap.getOrDefault(key, new long[]{0, 0});
+            long[] m = monthlyMap.getOrDefault(key, new long[] { 0, 0 });
             m[0] += d.getAmount();
             monthlyMap.put(key, m);
         }
 
         for (Payment p : allPayments) {
             long ts = p.getPaidDate();
-            if (!isInRange(ts)) continue;
+            if (!isInRange(ts))
+                continue;
             totalPaid += p.getAmount();
             String cid = p.getCustomerId();
             if (cid != null)
                 paidByCustomer.put(cid, paidByCustomer.getOrDefault(cid, 0L) + p.getAmount());
             String key = monthFmt.format(new Date(ts * 1000L));
-            long[] m = monthlyMap.getOrDefault(key, new long[]{0, 0});
+            long[] m = monthlyMap.getOrDefault(key, new long[] { 0, 0 });
             m[1] += p.getAmount();
             monthlyMap.put(key, m);
         }
@@ -457,7 +465,8 @@ public class StatisticsFragment extends Fragment {
         Map<String, Long> remainByCustomer = new HashMap<>();
         for (String cid : debtByCustomer.keySet()) {
             long rem = debtByCustomer.getOrDefault(cid, 0L) - paidByCustomer.getOrDefault(cid, 0L);
-            if (rem > 0) remainByCustomer.put(cid, rem);
+            if (rem > 0)
+                remainByCustomer.put(cid, rem);
         }
         List<Map.Entry<String, Long>> sorted = new ArrayList<>(remainByCustomer.entrySet());
         sorted.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
@@ -465,7 +474,8 @@ public class StatisticsFragment extends Fragment {
         List<TopDebtorItem> topList = new ArrayList<>();
         for (int i = 0; i < Math.min(5, sorted.size()); i++) {
             Customer c = customerMap.get(sorted.get(i).getKey());
-            if (c != null) topList.add(new TopDebtorItem(i + 1, c.name, c.phone, sorted.get(i).getValue()));
+            if (c != null)
+                topList.add(new TopDebtorItem(i + 1, c.name, c.phone, sorted.get(i).getValue()));
         }
         topDebtorAdapter.setData(topList);
         tvNoDebtors.setVisibility(topList.isEmpty() ? View.VISIBLE : View.GONE);
@@ -473,7 +483,8 @@ public class StatisticsFragment extends Fragment {
     }
 
     private boolean isInRange(long ts) {
-        if (filterStart == null || filterEnd == null) return true;
+        if (filterStart == null || filterEnd == null)
+            return true;
         return ts >= filterStart && ts <= filterEnd;
     }
 
@@ -487,8 +498,12 @@ public class StatisticsFragment extends Fragment {
         final int rank;
         final String name, phone;
         final long debt;
+
         TopDebtorItem(int rank, String name, String phone, long debt) {
-            this.rank = rank; this.name = name; this.phone = phone; this.debt = debt;
+            this.rank = rank;
+            this.name = name;
+            this.phone = phone;
+            this.debt = debt;
         }
     }
 
@@ -496,10 +511,13 @@ public class StatisticsFragment extends Fragment {
         private final List<TopDebtorItem> items = new ArrayList<>();
 
         void setData(List<TopDebtorItem> newItems) {
-            items.clear(); items.addAll(newItems); notifyDataSetChanged();
+            items.clear();
+            items.addAll(newItems);
+            notifyDataSetChanged();
         }
 
-        @NonNull @Override
+        @NonNull
+        @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             return new VH(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_top_debtor, parent, false));
         }
@@ -513,10 +531,14 @@ public class StatisticsFragment extends Fragment {
             h.tvDebt.setText(formatCurrency(item.debt));
         }
 
-        @Override public int getItemCount() { return items.size(); }
+        @Override
+        public int getItemCount() {
+            return items.size();
+        }
 
         class VH extends RecyclerView.ViewHolder {
             TextView tvRank, tvName, tvPhone, tvDebt;
+
             VH(View v) {
                 super(v);
                 tvRank = v.findViewById(R.id.tvRank);

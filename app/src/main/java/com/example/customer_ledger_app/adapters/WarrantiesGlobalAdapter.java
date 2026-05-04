@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.adapters;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -116,7 +117,7 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Warranty w = filteredList.get(position);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        android.content.Context context = holder.itemView.getContext();
+        Context context = holder.itemView.getContext();
 
         String customerId = w.getCustomer_id();
         String customerName = customerNameMap.getOrDefault(customerId, context.getString(R.string.unknown));
@@ -165,6 +166,10 @@ public class WarrantiesGlobalAdapter extends RecyclerView.Adapter<WarrantiesGlob
     @Override
     public int getItemCount() {
         return filteredList.size();
+    }
+
+    public Warranty getItem(int position) {
+        return filteredList.get(position);
     }
 
     /** Đếm theo trạng thái để cập nhật stat cards */

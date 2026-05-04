@@ -83,7 +83,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void switchFragment(Fragment target) {
-        if (target == activeFragment) return;
+        if (target == activeFragment)
+            return;
         getSupportFragmentManager().beginTransaction()
                 .hide(activeFragment)
                 .show(target)

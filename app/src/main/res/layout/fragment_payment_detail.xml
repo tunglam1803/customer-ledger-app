@@ -111,6 +111,16 @@
         android:spacing="8dp">
 
         <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnDeletePayment"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="@string/delete_j"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#F44336"
+            android:layout_marginEnd="8dp" />
+
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnCancel"
             android:layout_width="0dp"
             android:layout_height="48dp"
