@@ -20,8 +20,6 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
     private BottomNavigationView bottomNavigation;
     private PreferencesHelper preferencesHelper;
-
-    // Keep fragment instances to avoid recreation
     private final HomeFragment homeFragment = new HomeFragment();
     private final CustomersFragment customersFragment = new CustomersFragment();
     private final MoreFragment moreFragment = new MoreFragment();
@@ -57,7 +55,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-        // Add all fragments but hide non-active ones
         activeFragment = homeFragment;
 
         getSupportFragmentManager().beginTransaction()
@@ -92,7 +89,6 @@ public class MainActivity extends AppCompatActivity {
         activeFragment = target;
     }
 
-    // Called from MoreFragment to switch to a specific tab
     public void switchToTab(int navItemId) {
         bottomNavigation.setSelectedItemId(navItemId);
     }

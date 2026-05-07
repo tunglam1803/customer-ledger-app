@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.adapters;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.models.Warranty;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -28,7 +30,7 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
     private final OnItemClickListener listener;
 
     public WarrantyAdapter(List<Warranty> warranties, OnItemClickListener listener) {
-        this.warranties = new java.util.ArrayList<>(warranties != null ? warranties : new java.util.ArrayList<>());
+        this.warranties = new ArrayList<>(warranties != null ? warranties : new ArrayList<>());
         this.listener = listener;
     }
 
@@ -76,7 +78,7 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Warranty warranty = warranties.get(position);
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-        android.content.Context context = holder.itemView.getContext();
+        Context context = holder.itemView.getContext();
 
         holder.tvProductName.setText(warranty.getProduct_name() != null ? warranty.getProduct_name() : "");
         holder.tvDescription.setText(warranty.getDescription() != null ? warranty.getDescription() : "");
@@ -87,7 +89,6 @@ public class WarrantyAdapter extends RecyclerView.Adapter<WarrantyAdapter.ViewHo
                 : context.getString(R.string.dash);
         holder.tvDateRange.setText(String.format(Locale.getDefault(), "%s  →  %s", startDate, endDate));
 
-        // Tự tính trạng thái theo ngày hiện tại
         long now = System.currentTimeMillis() / 1000L;
         boolean isExpired = warranty.getEnd_date() > 0 && warranty.getEnd_date() < now;
         boolean expiringSoon = !isExpired && warranty.getEnd_date() > 0

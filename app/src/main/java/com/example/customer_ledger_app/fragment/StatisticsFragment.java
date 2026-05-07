@@ -2,12 +2,14 @@ package com.example.customer_ledger_app.fragment;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import androidx.core.util.Pair;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -34,6 +36,7 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import com.github.mikephil.charting.formatter.LargeValueFormatter;
 import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -125,8 +128,8 @@ public class StatisticsFragment extends Fragment {
 
     private boolean isDarkMode() {
         int nightModeFlags = requireContext().getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-        return nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+                & Configuration.UI_MODE_NIGHT_MASK;
+        return nightModeFlags == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private int textColor() {
@@ -171,7 +174,7 @@ public class StatisticsFragment extends Fragment {
         barChart.getAxisLeft().setTextColor(textColor());
         barChart.getAxisLeft().setGridColor(isDarkMode() ? Color.parseColor("#333333") : Color.parseColor("#EEEEEE"));
         barChart.getAxisLeft().setAxisMinimum(0f);
-        barChart.getAxisLeft().setValueFormatter(new com.github.mikephil.charting.formatter.LargeValueFormatter());
+        barChart.getAxisLeft().setValueFormatter(new LargeValueFormatter());
         barChart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
         barChart.getXAxis().setTextColor(textColor());
         barChart.getXAxis().setGridColor(Color.TRANSPARENT);
@@ -322,8 +325,8 @@ public class StatisticsFragment extends Fragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_date_range, null);
 
-        android.widget.EditText etFromDate = dialogView.findViewById(R.id.etFromDate);
-        android.widget.EditText etToDate = dialogView.findViewById(R.id.etToDate);
+        EditText etFromDate = dialogView.findViewById(R.id.etFromDate);
+        EditText etToDate = dialogView.findViewById(R.id.etToDate);
 
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         Calendar calFrom = Calendar.getInstance();
@@ -372,8 +375,6 @@ public class StatisticsFragment extends Fragment {
         builder.show();
     }
 
-    // ===== DATA LOADING =====
-
     private void loadAllData() {
         firebaseHelper.getCustomers(customersSnap -> {
             customerMap.clear();
@@ -412,8 +413,6 @@ public class StatisticsFragment extends Fragment {
         if (getContext() != null)
             ToastUtils.showShort(requireContext(), msg);
     }
-
-    // ===== DATA PROCESSING =====
 
     private void processData() {
         long totalDebt = 0;
@@ -457,11 +456,9 @@ public class StatisticsFragment extends Fragment {
         tvStatTotalPaid.setText(formatCurrency(totalPaid));
         tvStatRemaining.setText(formatCurrency(remaining));
 
-        // Charts
         updatePieChart(totalPaid, remaining > 0 ? remaining : 0);
         updateBarChart(monthlyMap);
 
-        // Top debtors
         Map<String, Long> remainByCustomer = new HashMap<>();
         for (String cid : debtByCustomer.keySet()) {
             long rem = debtByCustomer.getOrDefault(cid, 0L) - paidByCustomer.getOrDefault(cid, 0L);
@@ -492,8 +489,6 @@ public class StatisticsFragment extends Fragment {
         return String.format(Locale.getDefault(), "%,dđ", amount);
     }
 
-    // ===== INNER CLASSES =====
-
     private static class TopDebtorItem {
         final int rank;
         final String name, phone;
@@ -507,7 +502,7 @@ public class StatisticsFragment extends Fragment {
         }
     }
 
-    private class TopDebtorAdapter extends RecyclerView.Adapter<TopDebtorAdapter.VH> {
+    private static class TopDebtorAdapter extends RecyclerView.Adapter<TopDebtorAdapter.VH> {
         private final List<TopDebtorItem> items = new ArrayList<>();
 
         void setData(List<TopDebtorItem> newItems) {
@@ -536,7 +531,7 @@ public class StatisticsFragment extends Fragment {
             return items.size();
         }
 
-        class VH extends RecyclerView.ViewHolder {
+        static class VH extends RecyclerView.ViewHolder {
             TextView tvRank, tvName, tvPhone, tvDebt;
 
             VH(View v) {

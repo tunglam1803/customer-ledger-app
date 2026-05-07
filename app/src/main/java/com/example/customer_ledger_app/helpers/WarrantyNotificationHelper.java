@@ -16,12 +16,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-
-/**
- * Helper kiểm tra và gửi thông báo cho các bảo hành sắp hết hạn (trong vòng 7
- * ngày).
- * Gọi checkAndNotifyExpiringWarranties() sau khi đăng nhập hoặc khi mở app.
- */
 public class WarrantyNotificationHelper {
 
     private static final String CHANNEL_ID = "warranty_channel";
@@ -42,10 +36,6 @@ public class WarrantyNotificationHelper {
         }
     }
 
-    /**
-     * Kiểm tra tất cả bảo hành của user và gửi thông báo nếu có bảo hành sắp hết /
-     * đã hết hạn.
-     */
     public static void checkAndNotifyExpiringWarranties(Context context, String userId) {
         createNotificationChannel(context);
         FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -80,11 +70,9 @@ public class WarrantyNotificationHelper {
                         String message = null;
 
                         if (diff < 0) {
-                            // Đã hết hạn
                             title = context.getString(R.string.warranty_expired_alert);
                             message = productName + context.getString(R.string.warranty_expired_on) + endDateStr;
                         } else if (diff <= EXPIRY_THRESHOLD_SECONDS) {
-                            // Sắp hết hạn
                             long daysLeft = diff / 86400;
                             title = context.getString(R.string.warranty_expiring_soon_alert);
                             message = productName + " " + context.getString(R.string.remaining_mid) + " " + daysLeft
@@ -109,8 +97,6 @@ public class WarrantyNotificationHelper {
                     .setAutoCancel(true);
 
             NotificationManagerCompat.from(context).notify(notifId, builder.build());
-        } catch (SecurityException ignored) {
-            // Người dùng chưa cấp quyền POST_NOTIFICATIONS (Android 13+)
-        }
+        } catch (SecurityException ignored) {}
     }
 }

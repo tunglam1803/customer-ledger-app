@@ -1,13 +1,16 @@
 package com.example.customer_ledger_app.fragment;
 
-import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -164,17 +167,16 @@ public class CustomersFragment extends Fragment {
         rvPayments.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvPayments.setAdapter(paymentAdapter);
 
-        // Swipe-to-delete for payments
         ItemTouchHelper.SimpleCallback swipePayments = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
-            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView,
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder,
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder,
+                    @NonNull RecyclerView.ViewHolder target) {
                 return false;
             }
 
             @Override
-            public void onSwiped(@androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getAdapterPosition();
                 Payment payment = payments.get(position);
                 paymentAdapter.notifyItemChanged(position);
@@ -182,21 +184,21 @@ public class CustomersFragment extends Fragment {
             }
 
             @Override
-            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c,
-                    @androidx.annotation.NonNull RecyclerView recyclerView,
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY,
+            public void onChildDraw(@NonNull Canvas c,
+                    @NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY,
                     int actionState, boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
-                    android.view.View itemView = viewHolder.itemView;
-                    android.graphics.Paint paint = new android.graphics.Paint();
-                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    View itemView = viewHolder.itemView;
+                    Paint paint = new Paint();
+                    paint.setColor(Color.parseColor("#F44336"));
                     c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
                             paint);
-                    android.graphics.Paint textPaint = new android.graphics.Paint();
-                    textPaint.setColor(android.graphics.Color.WHITE);
+                    Paint textPaint = new Paint();
+                    textPaint.setColor(Color.WHITE);
                     textPaint.setTextSize(40f);
                     textPaint.setAntiAlias(true);
-                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    textPaint.setTextAlign(Paint.Align.CENTER);
                     float textX = itemView.getRight() + dX / 2;
                     float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
                     c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
@@ -206,21 +208,20 @@ public class CustomersFragment extends Fragment {
         };
         new ItemTouchHelper(swipePayments).attachToRecyclerView(rvPayments);
 
-        // Swipe-to-delete for customers
         ItemTouchHelper.SimpleCallback swipeCustomers = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
-            public boolean onMove(@androidx.annotation.NonNull RecyclerView recyclerView,
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder,
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder target) {
+            public boolean onMove(@NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder,
+                    @NonNull RecyclerView.ViewHolder target) {
                 return false;
             }
 
             @Override
-            public void onSwiped(@androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+            public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int position = viewHolder.getAdapterPosition();
                 Customer customer = customers.get(position);
                 customerAdapter.notifyItemChanged(position);
-                new android.app.AlertDialog.Builder(requireContext())
+                new AlertDialog.Builder(requireContext())
                         .setTitle(getString(R.string.delete_customer_j))
                         .setMessage(getString(R.string.confirm_delete_customer))
                         .setPositiveButton(getString(R.string.delete_j), (dialog, which) -> {
@@ -237,21 +238,21 @@ public class CustomersFragment extends Fragment {
             }
 
             @Override
-            public void onChildDraw(@androidx.annotation.NonNull android.graphics.Canvas c,
-                    @androidx.annotation.NonNull RecyclerView recyclerView,
-                    @androidx.annotation.NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY,
+            public void onChildDraw(@NonNull Canvas c,
+                    @NonNull RecyclerView recyclerView,
+                    @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY,
                     int actionState, boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
-                    android.view.View itemView = viewHolder.itemView;
-                    android.graphics.Paint paint = new android.graphics.Paint();
-                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    View itemView = viewHolder.itemView;
+                    Paint paint = new Paint();
+                    paint.setColor(Color.parseColor("#F44336"));
                     c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
                             paint);
-                    android.graphics.Paint textPaint = new android.graphics.Paint();
-                    textPaint.setColor(android.graphics.Color.WHITE);
+                    Paint textPaint = new Paint();
+                    textPaint.setColor(Color.WHITE);
                     textPaint.setTextSize(40f);
                     textPaint.setAntiAlias(true);
-                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    textPaint.setTextAlign(Paint.Align.CENTER);
                     float textX = itemView.getRight() + dX / 2;
                     float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
                     c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
@@ -283,7 +284,7 @@ public class CustomersFragment extends Fragment {
     }
 
     private void showPaymentDetailDialog(Payment payment, Customer customer) {
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(requireContext());
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
         View view = inflater.inflate(R.layout.dialog_payment_detail, null);
 
@@ -318,7 +319,7 @@ public class CustomersFragment extends Fragment {
         etPaymentNote.setEnabled(false);
 
         builder.setView(view);
-        android.app.AlertDialog dialog = builder.create();
+        AlertDialog dialog = builder.create();
         view.findViewById(R.id.btnCancel).setOnClickListener(v -> dialog.dismiss());
 
         View btnDelete = view.findViewById(R.id.btnDeletePayment);
@@ -333,7 +334,7 @@ public class CustomersFragment extends Fragment {
     }
 
     private void confirmDeletePayment(Payment payment) {
-        new android.app.AlertDialog.Builder(requireContext())
+        new AlertDialog.Builder(requireContext())
                 .setTitle(getString(R.string.delete_payment_title))
                 .setMessage(getString(R.string.confirm_delete_payment))
                 .setPositiveButton(getString(R.string.delete_j), (d, w) -> {

@@ -345,7 +345,6 @@ public class DataExportManager {
                         int x = margin;
                         int headerY = margin + textSize + 20;
 
-                        // Draw headers
                         for (int i = 0; i < colCount; i++) {
                             String header = headers[i];
                             int colCenter = x + colWidths[i] / 2;
