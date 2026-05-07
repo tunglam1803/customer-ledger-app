@@ -16,7 +16,7 @@ import java.util.Map;
 
 public class FirebaseHelper {
     private static final String TAG = "FirebaseHelper";
-    private FirebaseFirestore db = FirebaseFirestore.getInstance();
+    private final FirebaseFirestore db = FirebaseFirestore.getInstance();
     private final String userId;
 
     public FirebaseHelper(String userId) {
@@ -54,7 +54,6 @@ public class FirebaseHelper {
         void onSuccess(String customerId);
     }
 
-    // ========== GET CUSTOMERS ==========
     public void getCustomers(OnGetCustomersListener listener,
             OnFailureListener failureListener) {
         db.collection("customers")
@@ -72,7 +71,6 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== ADD DEBT ==========
     public void addDebt(Debt debt, OnSuccessListener listener, OnFailureListener failureListener) {
         Map<String, Object> debtMap = new HashMap<>();
         debtMap.put("customer_id", debt.getCustomer_id());
@@ -99,7 +97,6 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== GET DEBTS ==========
     public void getDebts(String customerId, OnGetDebtsListener listener,
             OnFailureListener failureListener) {
         db.collection("debts")
@@ -117,7 +114,6 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== UPDATE CUSTOMER ==========
     public void updateCustomer(String customerId, Map<String, Object> updates,
             OnSuccessListener listener, OnFailureListener failureListener) {
         db.collection("customers")
@@ -134,10 +130,8 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== DELETE CUSTOMER ==========
     public void deleteCustomer(String customerId, OnSuccessListener listener,
             OnFailureListener failureListener) {
-        // Xóa tất cả debts liên quan
         db.collection("debts")
                 .whereEqualTo("customer_id", customerId)
                 .whereEqualTo("user_id", userId)
@@ -158,7 +152,6 @@ public class FirebaseHelper {
                                         doc.getReference().delete();
                                     }
                                 }
-                                // Xóa tất cả warranties liên quan
                                 db.collection("warranties")
                                         .whereEqualTo("customer_id", customerId)
                                         .whereEqualTo("user_id", userId)
@@ -216,7 +209,6 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== GET PAYMENTS ==========
     public void getAllPayments(OnGetPaymentsListener listener, OnFailureListener failureListener) {
         db.collection("payments")
                 .whereEqualTo("user_id", userId)
@@ -245,14 +237,12 @@ public class FirebaseHelper {
                 .add(paymentMap)
                 .addOnSuccessListener(docRef -> {
                     Log.d(TAG, "✅ Payment added: " + docRef.getId());
-                    // Sau khi thêm payment, kiểm tra các debts của customer theo FIFO
                     db.collection("debts")
                             .whereEqualTo("customer_id", payment.getCustomerId())
                             .whereEqualTo("user_id", userId)
                             .get()
                             .addOnSuccessListener(debtsSnapshot -> {
                                 if (debtsSnapshot != null && !debtsSnapshot.isEmpty()) {
-                                    // Lấy tất cả payments của customer này
                                     db.collection("payments")
                                             .whereEqualTo("customerId", payment.getCustomerId())
                                             .whereEqualTo("user_id", userId)
@@ -266,8 +256,6 @@ public class FirebaseHelper {
                                                             totalPaid += pay.getAmount();
                                                     }
                                                 }
-                                                // Sắp xếp debts theo ngày tạo (giả sử có trường createdDate, nếu không
-                                                // thì theo thứ tự trả về)
                                                 List<DocumentSnapshot> debtDocs = new ArrayList<>();
                                                 for (DocumentSnapshot doc : debtsSnapshot.getDocuments()) {
                                                     Debt debt = doc.toObject(Debt.class);
@@ -301,7 +289,6 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== WARRANTY CRUD ==========
     public void addWarranty(Warranty warranty, OnSuccessListener listener, OnFailureListener failureListener) {
         Map<String, Object> map = new HashMap<>();
         map.put("user_id", userId);
@@ -391,7 +378,6 @@ public class FirebaseHelper {
                 });
     }
 
-    // ========== INTERFACES ==========
     public interface OnSuccessListener {
         void onSuccess();
     }

@@ -1,6 +1,5 @@
 package com.example.customer_ledger_app.adapters;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +15,8 @@ import com.bumptech.glide.Glide;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.models.Customer;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,9 +38,9 @@ public class CustomerAdapter extends RecyclerView.Adapter<CustomerAdapter.ViewHo
 
     public CustomerAdapter(List<Customer> customers, Map<String, Long> totalDebtMap, Map<String, Long> totalPaidMap,
             OnCustomerClickListener listener, OnCustomerDeleteListener deleteListener) {
-        this.customers = new java.util.ArrayList<>(customers != null ? customers : new java.util.ArrayList<>());
-        this.totalDebtMap = totalDebtMap != null ? new java.util.HashMap<>(totalDebtMap) : new java.util.HashMap<>();
-        this.totalPaidMap = totalPaidMap != null ? new java.util.HashMap<>(totalPaidMap) : new java.util.HashMap<>();
+        this.customers = new ArrayList<>(customers != null ? customers : new ArrayList<>());
+        this.totalDebtMap = totalDebtMap != null ? new HashMap<>(totalDebtMap) : new HashMap<>();
+        this.totalPaidMap = totalPaidMap != null ? new HashMap<>(totalPaidMap) : new HashMap<>();
         this.listener = listener;
         this.deleteListener = deleteListener;
     }

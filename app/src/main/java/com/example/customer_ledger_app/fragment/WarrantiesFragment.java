@@ -129,7 +129,6 @@ public class WarrantiesFragment extends Fragment {
         rvAllWarranties.setLayoutManager(new LinearLayoutManager(requireContext()));
         rvAllWarranties.setAdapter(adapter);
 
-        // Swipe-to-delete for warranties
         ItemTouchHelper.SimpleCallback swipeWarrantyCallback = new ItemTouchHelper.SimpleCallback(0,
                 ItemTouchHelper.LEFT) {
             @Override
@@ -303,7 +302,6 @@ public class WarrantiesFragment extends Fragment {
         updateEmptyState();
     }
 
-    // 0 = sắp hết hạn (ưu tiên cao), 1 = còn hạn, 2 = hết hạn
     private int getStatusOrder(long endDate, long now) {
         long diff = endDate - now;
         if (diff < 0)
@@ -533,7 +531,7 @@ public class WarrantiesFragment extends Fragment {
         EditText etDesc = dialogView.findViewById(R.id.etDetailDescription);
         EditText etStartDate = dialogView.findViewById(R.id.etDetailStartDate);
         EditText etEndDate = dialogView.findViewById(R.id.etDetailEndDate);
-        android.widget.TextView tvStatus = dialogView.findViewById(R.id.tvDetailStatus);
+        TextView tvStatus = dialogView.findViewById(R.id.tvDetailStatus);
         ImageView imgPreview = dialogView.findViewById(R.id.imgDetailWarrantyPreview);
         Button btnPickImage = dialogView.findViewById(R.id.btnDetailPickWarrantyImage);
         Button btnDelete = dialogView.findViewById(R.id.btnDeleteWarranty);

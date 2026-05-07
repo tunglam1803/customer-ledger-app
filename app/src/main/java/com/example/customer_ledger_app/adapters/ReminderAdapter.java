@@ -25,8 +25,10 @@ import com.example.customer_ledger_app.models.Debt;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,9 +46,9 @@ public class ReminderAdapter extends RecyclerView.Adapter<ReminderAdapter.ViewHo
 
     public ReminderAdapter(List<Debt> reminders, Map<String, String> customerNameMap,
             OnReminderActionListener listener) {
-        this.reminders = new java.util.ArrayList<>(reminders != null ? reminders : new java.util.ArrayList<>());
-        this.customerNameMap = customerNameMap != null ? new java.util.HashMap<>(customerNameMap)
-                : new java.util.HashMap<>();
+        this.reminders = new ArrayList<>(reminders != null ? reminders : new ArrayList<>());
+        this.customerNameMap = customerNameMap != null ? new HashMap<>(customerNameMap)
+                : new HashMap<>();
         this.listener = listener;
     }
 

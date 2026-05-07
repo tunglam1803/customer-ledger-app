@@ -52,7 +52,6 @@ public class PreferencesHelper {
         editor.apply();
     }
 
-    // Theme helpers
     public void setThemeMode(int mode) {
         SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putInt(KEY_THEME_MODE, mode);
@@ -63,7 +62,6 @@ public class PreferencesHelper {
         return sharedPreferences.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
     }
 
-    // VietQR helpers
     public void saveBankInfo(String bankId, String accountNo, String accountName) {
         SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putString(KEY_BANK_ID, bankId);

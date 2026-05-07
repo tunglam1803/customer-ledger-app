@@ -13,6 +13,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
@@ -140,7 +141,7 @@ public class CustomerDetailFragment extends Fragment {
                             public void onSuccess(String url) {
                                 requireActivity().runOnUiThread(() -> {
                                     imgAvatar.setImageURI(avatarUri);
-                                    imgAvatar.setTag(url); // Lưu tạm url vào tag để cập nhật khi lưu
+                                    imgAvatar.setTag(url);
                                     ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
                                 });
                             }
@@ -207,7 +208,6 @@ public class CustomerDetailFragment extends Fragment {
         rvDebtHistory.setLayoutManager(new LinearLayoutManager(getContext()));
         rvDebtHistory.setAdapter(debtAdapter);
 
-        // Swipe-to-delete for debts
         ItemTouchHelper.SimpleCallback swipeDebtCallback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
             public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
@@ -224,20 +224,20 @@ public class CustomerDetailFragment extends Fragment {
             }
 
             @Override
-            public void onChildDraw(@NonNull android.graphics.Canvas c, @NonNull RecyclerView recyclerView,
+            public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView,
                     @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
                     boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
                     View itemView = viewHolder.itemView;
-                    android.graphics.Paint paint = new android.graphics.Paint();
-                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    Paint paint = new Paint();
+                    paint.setColor(Color.parseColor("#F44336"));
                     c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
                             paint);
-                    android.graphics.Paint textPaint = new android.graphics.Paint();
-                    textPaint.setColor(android.graphics.Color.WHITE);
+                    Paint textPaint = new Paint();
+                    textPaint.setColor(Color.WHITE);
                     textPaint.setTextSize(40f);
                     textPaint.setAntiAlias(true);
-                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    textPaint.setTextAlign(Paint.Align.CENTER);
                     float textX = itemView.getRight() + dX / 2;
                     float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
                     c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
@@ -253,7 +253,6 @@ public class CustomerDetailFragment extends Fragment {
         rvPaymentHistory.setAdapter(paymentAdapter);
         rvPaymentHistory.setVisibility(View.GONE);
 
-        // Swipe-to-delete for payments
         ItemTouchHelper.SimpleCallback swipeCallback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             @Override
             public boolean onMove(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder,
@@ -270,21 +269,21 @@ public class CustomerDetailFragment extends Fragment {
             }
 
             @Override
-            public void onChildDraw(@NonNull android.graphics.Canvas c, @NonNull RecyclerView recyclerView,
+            public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView,
                     @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
                     boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
                     View itemView = viewHolder.itemView;
-                    android.graphics.Paint paint = new android.graphics.Paint();
-                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    Paint paint = new Paint();
+                    paint.setColor(Color.parseColor("#F44336"));
                     c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
                             paint);
 
-                    android.graphics.Paint textPaint = new android.graphics.Paint();
-                    textPaint.setColor(android.graphics.Color.WHITE);
+                    Paint textPaint = new Paint();
+                    textPaint.setColor(Color.WHITE);
                     textPaint.setTextSize(40f);
                     textPaint.setAntiAlias(true);
-                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    textPaint.setTextAlign(Paint.Align.CENTER);
                     float textX = itemView.getRight() + dX / 2;
                     float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
                     c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
@@ -330,20 +329,20 @@ public class CustomerDetailFragment extends Fragment {
             }
 
             @Override
-            public void onChildDraw(@NonNull android.graphics.Canvas c, @NonNull RecyclerView recyclerView,
+            public void onChildDraw(@NonNull Canvas c, @NonNull RecyclerView recyclerView,
                     @NonNull RecyclerView.ViewHolder viewHolder, float dX, float dY, int actionState,
                     boolean isCurrentlyActive) {
                 if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE && dX < 0) {
                     View itemView = viewHolder.itemView;
-                    android.graphics.Paint paint = new android.graphics.Paint();
-                    paint.setColor(android.graphics.Color.parseColor("#F44336"));
+                    Paint paint = new Paint();
+                    paint.setColor(Color.parseColor("#F44336"));
                     c.drawRect(itemView.getRight() + dX, itemView.getTop(), itemView.getRight(), itemView.getBottom(),
                             paint);
-                    android.graphics.Paint textPaint = new android.graphics.Paint();
-                    textPaint.setColor(android.graphics.Color.WHITE);
+                    Paint textPaint = new Paint();
+                    textPaint.setColor(Color.WHITE);
                     textPaint.setTextSize(40f);
                     textPaint.setAntiAlias(true);
-                    textPaint.setTextAlign(android.graphics.Paint.Align.CENTER);
+                    textPaint.setTextAlign(Paint.Align.CENTER);
                     float textX = itemView.getRight() + dX / 2;
                     float textY = itemView.getTop() + (itemView.getHeight() + textPaint.getTextSize()) / 2 - 8;
                     c.drawText(getString(R.string.delete_j), textX, textY, textPaint);
@@ -524,7 +523,7 @@ public class CustomerDetailFragment extends Fragment {
             AlertDialog dialog = builder.create();
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawable(
-                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                        new ColorDrawable(Color.TRANSPARENT));
             }
 
             btnCloseQR.setOnClickListener(v -> dialog.dismiss());
@@ -636,7 +635,7 @@ public class CustomerDetailFragment extends Fragment {
             addDebtBtnUpload.setEnabled(false);
 
         activityResultCallback = result -> {
-            if (result.getResultCode() == android.app.Activity.RESULT_OK && result.getData() != null
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
                     && result.getData().getData() != null) {
                 selectedImageUri = result.getData().getData();
                 if (addDebtImgPreview != null) {
@@ -685,7 +684,7 @@ public class CustomerDetailFragment extends Fragment {
         Calendar calendar = Calendar.getInstance();
         long defaultDateSeconds = calendar.getTimeInMillis() / 1000L;
 
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
         etCreatedDate.setText(sdf.format(calendar.getTime()));
         final long[] createdDateSeconds = { defaultDateSeconds };
 
@@ -714,7 +713,7 @@ public class CustomerDetailFragment extends Fragment {
             }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
         });
 
-        etAmount.addTextChangedListener(new android.text.TextWatcher() {
+        etAmount.addTextChangedListener(new TextWatcher() {
             private String current = "";
 
             @Override
@@ -726,7 +725,7 @@ public class CustomerDetailFragment extends Fragment {
             }
 
             @Override
-            public void afterTextChanged(android.text.Editable s) {
+            public void afterTextChanged(Editable s) {
                 if (!s.toString().equals(current)) {
                     etAmount.removeTextChangedListener(this);
                     String cleanString = s.toString().replaceAll("[.,]", "").replaceAll("[^\\d]", "");
@@ -861,7 +860,7 @@ public class CustomerDetailFragment extends Fragment {
                 AppCompatButton btnCancelPayment = payView.findViewById(R.id.btnCancel);
 
                 Calendar cal = Calendar.getInstance();
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault());
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
                 etPaymentDate.setText(sdf.format(cal.getTime()));
                 final long[] paidDateSeconds = { cal.getTimeInMillis() / 1000L };
                 etPaymentDate.setOnClickListener(dateV -> {
@@ -1842,7 +1841,7 @@ public class CustomerDetailFragment extends Fragment {
                                 "&addInfo=" + encodedName +
                                 "&accountName=" + encodedAccountName;
 
-                        android.graphics.Bitmap qrBitmap = com.bumptech.glide.Glide.with(requireContext())
+                        Bitmap qrBitmap = Glide.with(requireContext())
                                 .asBitmap()
                                 .load(qrUrl)
                                 .submit(400, 400)
@@ -1851,15 +1850,15 @@ public class CustomerDetailFragment extends Fragment {
                         if (qrBitmap != null) {
                             int desiredWidth = 140;
                             int desiredHeight = (qrBitmap.getHeight() * desiredWidth) / qrBitmap.getWidth();
-                            android.graphics.Bitmap scaledQr = android.graphics.Bitmap.createScaledBitmap(qrBitmap,
+                            Bitmap scaledQr = Bitmap.createScaledBitmap(qrBitmap,
                                     desiredWidth, desiredHeight, true);
                             int qrX = pageWidth - margin - desiredWidth;
                             canvas.drawBitmap(scaledQr, qrX, totalsStartY - 10, null);
                         }
                     } catch (Exception e) {
-                        android.util.Log.e("PDF", "Failed to fetch QR via Glide", e);
-                        android.graphics.Paint errPaint = new android.graphics.Paint();
-                        errPaint.setColor(android.graphics.Color.RED);
+                        Log.e("PDF", "Failed to fetch QR via Glide", e);
+                        Paint errPaint = new Paint();
+                        errPaint.setColor(Color.RED);
                         errPaint.setTextSize(8f);
                         String errName = "QR ERR: " + e.getClass().getSimpleName();
                         String errMsg = e.getMessage() != null ? e.getMessage() : "null";

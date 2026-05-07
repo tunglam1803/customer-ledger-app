@@ -1,16 +1,38 @@
 package com.example.customer_ledger_app.activity;
 
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.widget.AppCompatButton;
 
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class SettingsActivity extends AppCompatActivity {
     private PreferencesHelper preferencesHelper;
@@ -51,11 +73,10 @@ public class SettingsActivity extends AppCompatActivity {
         ImageButton btnBack = findViewById(R.id.btnBackSettings);
         btnBack.setOnClickListener(v -> finish());
 
-        // Bank Config Setup
-        android.widget.AutoCompleteTextView etBankId = findViewById(R.id.etBankId);
-        android.widget.EditText etAccountNo = findViewById(R.id.etAccountNo);
-        android.widget.EditText etAccountName = findViewById(R.id.etAccountName);
-        androidx.appcompat.widget.AppCompatButton btnSaveBankConfig = findViewById(R.id.btnSaveBankConfig);
+        AutoCompleteTextView etBankId = findViewById(R.id.etBankId);
+        EditText etAccountNo = findViewById(R.id.etAccountNo);
+        EditText etAccountName = findViewById(R.id.etAccountName);
+        AppCompatButton btnSaveBankConfig = findViewById(R.id.btnSaveBankConfig);
 
         String[] defaultBanks = new String[] {
                 "MB - Ngân hàng Quân Đội", "VCB - Vietcombank", "TCB - Techcombank", "TPB - TPBank",
@@ -63,31 +84,31 @@ public class SettingsActivity extends AppCompatActivity {
                 "STB - Sacombank", "HDB - HDBank", "VIB - VIB", "SHB - SHB", "EIB - Eximbank",
                 "MSB - MSB", "OCB - OCB", "SCB - SCB"
         };
-        java.util.List<String> currentBanks = new java.util.ArrayList<>(java.util.Arrays.asList(defaultBanks));
+        List<String> currentBanks = new ArrayList<>(Arrays.asList(defaultBanks));
 
         etBankId.setFocusable(false);
         etBankId.setClickable(true);
         etBankId.setCursorVisible(false);
         etBankId.setOnClickListener(v -> {
-            androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(
+            AlertDialog.Builder builder = new AlertDialog.Builder(
                     SettingsActivity.this);
-            android.view.View dialogView = getLayoutInflater().inflate(R.layout.dialog_searchable_spinner, null);
+            View dialogView = getLayoutInflater().inflate(R.layout.dialog_searchable_spinner, null);
             builder.setView(dialogView);
-            androidx.appcompat.app.AlertDialog dialog = builder.create();
+            AlertDialog dialog = builder.create();
 
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawable(
-                        new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                        new ColorDrawable(Color.TRANSPARENT));
             }
 
-            android.widget.EditText etSearch = dialogView.findViewById(R.id.etSearch);
-            android.widget.ListView listView = dialogView.findViewById(R.id.listView);
+            EditText etSearch = dialogView.findViewById(R.id.etSearch);
+            ListView listView = dialogView.findViewById(R.id.listView);
 
-            android.widget.ArrayAdapter<String> dialogAdapter = new android.widget.ArrayAdapter<>(SettingsActivity.this,
+            ArrayAdapter<String> dialogAdapter = new ArrayAdapter<>(SettingsActivity.this,
                     android.R.layout.simple_list_item_1, currentBanks);
             listView.setAdapter(dialogAdapter);
 
-            etSearch.addTextChangedListener(new android.text.TextWatcher() {
+            etSearch.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {
                 }
@@ -98,7 +119,7 @@ public class SettingsActivity extends AppCompatActivity {
                 }
 
                 @Override
-                public void afterTextChanged(android.text.Editable s) {
+                public void afterTextChanged(Editable s) {
                 }
             });
 
@@ -110,14 +131,13 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.show();
         });
 
-        // Lấy danh sách toàn bộ ngân hàng từ API chuẩn của VietQR
         new Thread(() -> {
             try {
-                java.net.URL url = new java.net.URL("https://api.vietqr.io/v2/banks");
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                URL url = new URL("https://api.vietqr.io/v2/banks");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
-                java.io.BufferedReader in = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(conn.getInputStream()));
+                BufferedReader in = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream()));
                 String inputLine;
                 StringBuilder content = new StringBuilder();
                 while ((inputLine = in.readLine()) != null) {
@@ -125,11 +145,11 @@ public class SettingsActivity extends AppCompatActivity {
                 }
                 in.close();
 
-                org.json.JSONObject jsonObject = new org.json.JSONObject(content.toString());
-                org.json.JSONArray data = jsonObject.getJSONArray("data");
-                java.util.List<String> apiBanks = new java.util.ArrayList<>();
+                JSONObject jsonObject = new JSONObject(content.toString());
+                JSONArray data = jsonObject.getJSONArray("data");
+                List<String> apiBanks = new ArrayList<>();
                 for (int i = 0; i < data.length(); i++) {
-                    org.json.JSONObject bank = data.getJSONObject(i);
+                    JSONObject bank = data.getJSONObject(i);
                     String shortName = bank.getString("shortName");
                     String fullName = bank.getString("name");
                     apiBanks.add(shortName + " - " + fullName);
@@ -150,8 +170,6 @@ public class SettingsActivity extends AppCompatActivity {
 
         btnSaveBankConfig.setOnClickListener(v -> {
             String bankIdRaw = etBankId.getText().toString().trim();
-            // Lấy mã NH trước dấu "-" nếu người dùng chọ gợi ý (VD: "MB - Ngân hàng Quân
-            // Đội" -> "MB")
             String bankId = bankIdRaw.split(" - ")[0].trim();
 
             String accountNo = etAccountNo.getText().toString().trim();

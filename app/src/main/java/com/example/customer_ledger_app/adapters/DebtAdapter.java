@@ -1,5 +1,6 @@
 package com.example.customer_ledger_app.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +14,7 @@ import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.models.Debt;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -26,7 +28,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
     }
 
     public DebtAdapter(List<Debt> debts, OnDebtClickListener listener) {
-        this.debts = new java.util.ArrayList<>(debts != null ? debts : new java.util.ArrayList<>());
+        this.debts = new ArrayList<>(debts != null ? debts : new ArrayList<>());
         this.listener = listener;
     }
 
@@ -79,7 +81,7 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.ViewHolder> {
             int max = 40;
             shortDesc = desc.length() > max ? desc.substring(0, max).trim() + "..." : desc;
         }
-        android.content.Context context = holder.itemView.getContext();
+        Context context = holder.itemView.getContext();
         String title = context.getString(R.string.debt_receipt) + (!shortDesc.isEmpty() ? ": " + shortDesc : "");
         holder.tvDescription.setText(title);
 
