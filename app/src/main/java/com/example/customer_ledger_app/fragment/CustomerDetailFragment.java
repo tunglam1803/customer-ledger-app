@@ -1382,7 +1382,7 @@ public class CustomerDetailFragment extends Fragment {
                             debt.setId(doc.getId());
                             debts.add(debt);
                         });
-                        debts.sort((d1, d2) -> Long.compare(d2.getDue_date(), d1.getDue_date()));
+                        debts.sort((d1, d2) -> Long.compare(d2.getCreated_at(), d1.getCreated_at()));
                     }
                     if (debtAdapter != null) {
                         debtAdapter.updateData(new ArrayList<>(debts));
