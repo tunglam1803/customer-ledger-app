@@ -46,7 +46,7 @@ jobs:
         run: ./gradlew assembleRelease
 
       - name: Sign Release APK
-        uses: r0adkll/sign-android-release@v1
+        uses: r0adkll/sign-android-release@v1.0.4
         id: sign_app
         with:
           releaseDirectory: app/build/outputs/apk/release
@@ -54,7 +54,7 @@ jobs:
           alias: ${{ secrets.KEY_ALIAS }}
           keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
           keyPassword: ${{ secrets.KEY_PASSWORD }}
-          buildToolsVersion: "34.0.0"
+          buildToolsVersion: "35.0.0"
 
 
       - name: Upload APK as artifact
