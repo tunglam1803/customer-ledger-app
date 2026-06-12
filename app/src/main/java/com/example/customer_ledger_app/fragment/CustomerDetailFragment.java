@@ -20,6 +20,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import androidx.core.content.FileProvider;
+
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.DisplayMetrics;
@@ -102,11 +104,12 @@ public class CustomerDetailFragment extends Fragment {
                     activityResultCallback.onResult(result);
                 }
             });
-    private ActivityResultLauncher<Intent> avatarPickerLauncher;
+    private Uri cameraPhotoUri = null;
 
     private interface ActivityResultCallback {
         void onResult(ActivityResult result);
     }
+
 
     private EditText etCustomerName, etCustomerAddress, etCustomerDesc, etCreatedAt, etUpdatedAt, etCustomerPhone,
             etDescription, etCustomerPhone2;
@@ -128,33 +131,6 @@ public class CustomerDetailFragment extends Fragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        avatarPickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(),
-                result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
-                            && result.getData().getData() != null) {
-                        Uri avatarUri = result.getData().getData();
-                        imgAvatar.setImageURI(avatarUri);
-                        ToastUtils.showShort(getContext(), getString(R.string.uploading_avatar));
-                        uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
-                            @Override
-                            public void onSuccess(String url) {
-                                requireActivity().runOnUiThread(() -> {
-                                    imgAvatar.setImageURI(avatarUri);
-                                    imgAvatar.setTag(url);
-                                    ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
-                                });
-                            }
-
-                            @Override
-                            public void onFailure(String error) {
-                                requireActivity().runOnUiThread(() -> {
-                                    ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_failed));
-                                });
-                            }
-                        }, true);
-                    }
-                });
         View view = inflater.inflate(R.layout.fragment_customer_detail, container, false);
 
         imgAvatar = view.findViewById(R.id.imgAvatar);
@@ -163,9 +139,31 @@ public class CustomerDetailFragment extends Fragment {
         if (imgAvatar != null && btnEditCustomer != null) {
             imgAvatar.setOnClickListener(v -> {
                 if (btnEditCustomer.getText().toString().equals(getString(R.string.save_customer_info))) {
-                    Intent intent = new Intent(Intent.ACTION_PICK);
-                    intent.setType("image/*");
-                    avatarPickerLauncher.launch(intent);
+                    openImagePicker(result -> {
+                        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
+                                && result.getData().getData() != null) {
+                            Uri avatarUri = result.getData().getData();
+                            imgAvatar.setImageURI(avatarUri);
+                            ToastUtils.showShort(getContext(), getString(R.string.uploading_avatar));
+                            uploadImageToSupabase(avatarUri, new OnImageUploadListener() {
+                                @Override
+                                public void onSuccess(String url) {
+                                    requireActivity().runOnUiThread(() -> {
+                                        imgAvatar.setImageURI(avatarUri);
+                                        imgAvatar.setTag(url);
+                                        ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_success));
+                                    });
+                                }
+
+                                @Override
+                                public void onFailure(String error) {
+                                    requireActivity().runOnUiThread(() -> {
+                                        ToastUtils.showShort(getContext(), getString(R.string.upload_avatar_failed));
+                                    });
+                                }
+                            }, true);
+                        }
+                    });
                 } else {
                     Object tag = imgAvatar.getTag();
                     String url = null;
@@ -178,6 +176,7 @@ public class CustomerDetailFragment extends Fragment {
                 }
             });
         }
+
 
         View containerView = requireActivity().findViewById(R.id.fragment_container);
         if (containerView != null)
@@ -675,11 +674,10 @@ public class CustomerDetailFragment extends Fragment {
 
         if (addDebtBtnPickImage != null) {
             addDebtBtnPickImage.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_PICK);
-                intent.setType("image/*");
-                imagePickerLauncher.launch(intent);
+                openImagePicker(activityResultCallback);
             });
         }
+
 
         Calendar calendar = Calendar.getInstance();
         long defaultDateSeconds = calendar.getTimeInMillis() / 1000L;
@@ -1026,11 +1024,10 @@ public class CustomerDetailFragment extends Fragment {
         final Uri[] newSelectedImageUri = { null };
         if (btnPickImage != null) {
             btnPickImage.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_PICK);
-                intent.setType("image/*");
-                imagePickerLauncher.launch(intent);
+                openImagePicker(activityResultCallback);
             });
         }
+
         if (btnUpload != null) {
             btnUpload.setOnClickListener(v -> {
                 if (newSelectedImageUri[0] == null) {
@@ -2213,10 +2210,9 @@ public class CustomerDetailFragment extends Fragment {
         });
 
         btnPickImage.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK);
-            intent.setType("image/*");
-            imagePickerLauncher.launch(intent);
+            openImagePicker(activityResultCallback);
         });
+
 
         activityResultCallback = result -> {
             if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
@@ -2365,10 +2361,9 @@ public class CustomerDetailFragment extends Fragment {
                 btnEdit.setText(getString(R.string.save));
 
                 btnPickImage.setOnClickListener(pv -> {
-                    Intent intent = new Intent(Intent.ACTION_PICK);
-                    intent.setType("image/*");
-                    imagePickerLauncher.launch(intent);
+                    openImagePicker(activityResultCallback);
                 });
+
 
                 activityResultCallback = result -> {
                     if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
@@ -2503,4 +2498,38 @@ public class CustomerDetailFragment extends Fragment {
         dialog.show();
     }
 
+    private void openImagePicker(ActivityResultCallback callback) {
+        String[] options = {getString(R.string.take_photo), getString(R.string.choose_from_gallery)};
+        new AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.choose_image_source))
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        try {
+                            File photoFile = new File(requireContext().getCacheDir(), "temp_camera_" + System.currentTimeMillis() + ".jpg");
+                            cameraPhotoUri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", photoFile);
+                            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                            intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
+                            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                            
+                            this.activityResultCallback = result -> {
+                                if (result.getResultCode() == Activity.RESULT_OK) {
+                                    Intent dataIntent = new Intent();
+                                    dataIntent.setData(cameraPhotoUri);
+                                    ActivityResult customResult = new ActivityResult(Activity.RESULT_OK, dataIntent);
+                                    callback.onResult(customResult);
+                                }
+                            };
+                            imagePickerLauncher.launch(intent);
+                        } catch (Exception e) {
+                            ToastUtils.showShort(requireContext(), "Lỗi camera: " + e.getMessage());
+                        }
+                    } else {
+                        Intent intent = new Intent(Intent.ACTION_PICK);
+                        intent.setType("image/*");
+                        this.activityResultCallback = callback;
+                        imagePickerLauncher.launch(intent);
+                    }
+                })
+                .show();
+    }
 }

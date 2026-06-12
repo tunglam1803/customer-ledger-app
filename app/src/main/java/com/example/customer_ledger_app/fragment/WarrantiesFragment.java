@@ -28,8 +28,11 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-
+import android.provider.MediaStore;
+import androidx.core.content.FileProvider;
+import java.io.File;
 import androidx.activity.result.ActivityResult;
+
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -87,6 +90,8 @@ public class WarrantiesFragment extends Fragment {
 
     private ActivityResultLauncher<Intent> imagePickerLauncher;
     private ActivityResultCallback<ActivityResult> activityResultCallback;
+    private Uri cameraPhotoUri = null;
+
 
     @Nullable
     @Override
@@ -435,10 +440,9 @@ public class WarrantiesFragment extends Fragment {
         });
 
         btnPickImage.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK);
-            intent.setType("image/*");
-            imagePickerLauncher.launch(intent);
+            openImagePicker(activityResultCallback);
         });
+
 
         activityResultCallback = result -> {
             if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
@@ -598,10 +602,9 @@ public class WarrantiesFragment extends Fragment {
                 btnEdit.setText(getString(R.string.save));
 
                 btnPickImage.setOnClickListener(pv -> {
-                    Intent intent = new Intent(Intent.ACTION_PICK);
-                    intent.setType("image/*");
-                    imagePickerLauncher.launch(intent);
+                    openImagePicker(activityResultCallback);
                 });
+
 
                 activityResultCallback = result -> {
                     if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null
@@ -832,4 +835,40 @@ public class WarrantiesFragment extends Fragment {
     private void updateEmptyState() {
         tvEmpty.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
     }
+
+    private void openImagePicker(ActivityResultCallback<ActivityResult> callback) {
+        String[] options = {getString(R.string.take_photo), getString(R.string.choose_from_gallery)};
+        new AlertDialog.Builder(requireContext())
+                .setTitle(getString(R.string.choose_image_source))
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        try {
+                            File photoFile = new File(requireContext().getCacheDir(), "temp_camera_" + System.currentTimeMillis() + ".jpg");
+                            cameraPhotoUri = FileProvider.getUriForFile(requireContext(), requireContext().getPackageName() + ".provider", photoFile);
+                            Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                            intent.putExtra(MediaStore.EXTRA_OUTPUT, cameraPhotoUri);
+                            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                            
+                            this.activityResultCallback = result -> {
+                                if (result.getResultCode() == Activity.RESULT_OK) {
+                                    Intent dataIntent = new Intent();
+                                    dataIntent.setData(cameraPhotoUri);
+                                    ActivityResult customResult = new ActivityResult(Activity.RESULT_OK, dataIntent);
+                                    callback.onActivityResult(customResult);
+                                }
+                            };
+                            imagePickerLauncher.launch(intent);
+                        } catch (Exception e) {
+                            ToastUtils.showShort(requireContext(), "Lỗi camera: " + e.getMessage());
+                        }
+                    } else {
+                        Intent intent = new Intent(Intent.ACTION_PICK);
+                        intent.setType("image/*");
+                        this.activityResultCallback = callback;
+                        imagePickerLauncher.launch(intent);
+                    }
+                })
+                .show();
+    }
 }
+

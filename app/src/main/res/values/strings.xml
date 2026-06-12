@@ -431,4 +431,7 @@
     <string name="stats_to_date">Đến ngày</string>
     <string name="stats_filter_apply">Áp dụng</string>
     <string name="more_statistics_mgmt">Thống kê \u0026 Báo cáo</string>
+    <string name="choose_image_source">Chọn nguồn ảnh</string>
+    <string name="take_photo">Chụp ảnh</string>
+    <string name="choose_from_gallery">Chọn từ thư viện</string>
 </resources>
