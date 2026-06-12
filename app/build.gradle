@@ -29,6 +29,22 @@ android {
         buildConfigField "String", "SUPABASE_ANON_KEY", "\"${secrets.getProperty('SUPABASE_ANON_KEY', '')}\""
     }
 
+    // Signing config for release builds (CI uses environment variables)
+    signingConfigs {
+        release {
+            def keystoreBase64 = System.getenv("KEYSTORE_BASE64")
+            if (keystoreBase64 != null && !keystoreBase64.isEmpty()) {
+                def keystoreFile = file("${rootProject.buildDir}/keystore.jks")
+                keystoreFile.parentFile.mkdirs()
+                keystoreFile.bytes = Base64.decoder.decode(keystoreBase64)
+                storeFile keystoreFile
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildFeatures {
         buildConfig true
     }
@@ -37,6 +53,11 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Only apply signing config if keystore is available (CI)
+            def keystoreBase64 = System.getenv("KEYSTORE_BASE64")
+            if (keystoreBase64 != null && !keystoreBase64.isEmpty()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
