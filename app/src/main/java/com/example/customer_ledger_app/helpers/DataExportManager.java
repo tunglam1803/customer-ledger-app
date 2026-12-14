@@ -8,8 +8,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.pdf.PdfDocument;
-import android.net.Uri;
-import android.os.Environment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -17,8 +15,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-
-import androidx.core.content.FileProvider;
 
 import com.bumptech.glide.Glide;
 import com.example.customer_ledger_app.R;
@@ -173,30 +169,20 @@ public class DataExportManager {
                             row.createCell(col++).setCellValue(formatMoney(conThieu));
                             row.createCell(col++).setCellValue(formatDate(hanTraLauNhat));
                         }
-                        String fileName = "export_"
-                                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date())
-                                + ".xlsx";
-                        File downloadsDir = Environment
-                                .getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                        File file = new File(downloadsDir, fileName);
-                        FileOutputStream fos = new FileOutputStream(file);
-                        workbook.write(fos);
-                        fos.close();
-                        workbook.close();
+                        String fileName = "DanhSachCongNo_" + ExportFileHelper.buildTimestamp() + ".xlsx";
+                        File tempFile = ExportFileHelper.createTempExportFile(context, fileName);
+                        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                            workbook.write(fos);
+                        } finally {
+                            workbook.close();
+                        }
+                        ExportFileHelper.SavedExport saved = ExportFileHelper.publishToDownloads(
+                                context, tempFile, fileName, ExportFileHelper.MIME_EXCEL);
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
                         ToastUtils.showLong(context,
-                                context.getString(R.string.export_excel_success) + file.getAbsolutePath());
-                        Intent intent = new Intent(Intent.ACTION_VIEW);
-                        Uri uri = FileProvider.getUriForFile(context,
-                                context.getPackageName() + ".provider", file);
-                        intent.setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-                        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        try {
-                            context.startActivity(intent);
-                        } catch (android.content.ActivityNotFoundException e) {
-                            ToastUtils.showLong(context, context.getString(R.string.no_app_for_excel));
-                        }
+                                context.getString(R.string.export_excel_success) + saved.displayPath);
+                        ExportFileHelper.showExportSuccessDialog(context, saved, ExportFileHelper.MIME_EXCEL);
                     } catch (Exception e) {
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
@@ -466,30 +452,21 @@ public class DataExportManager {
                             }
                         }
                         pdfDocument.finishPage(page);
-                        String fileName = "export_"
-                                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date())
-                                + ".pdf";
-                        File downloadsDir = Environment
-                                .getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                        File file = new File(downloadsDir, fileName);
-                        FileOutputStream fos = new FileOutputStream(file);
-                        pdfDocument.writeTo(fos);
-                        fos.close();
-                        pdfDocument.close();
+                        String fileName = "DanhSachCongNo_" + ExportFileHelper.buildTimestamp() + ".pdf";
+                        File tempFile = ExportFileHelper.createTempExportFile(context, fileName);
+                        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                            pdfDocument.writeTo(fos);
+                        } finally {
+                            pdfDocument.close();
+                        }
+                        ExportFileHelper.SavedExport saved = ExportFileHelper.publishToDownloads(
+                                context, tempFile, fileName, ExportFileHelper.MIME_PDF);
 
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();
                         ToastUtils.showLong(context,
-                                context.getString(R.string.export_pdf_success) + file.getAbsolutePath());
-                        Intent intent = new Intent(Intent.ACTION_VIEW);
-                        Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".provider", file);
-                        intent.setDataAndType(uri, "application/pdf");
-                        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        try {
-                            context.startActivity(intent);
-                        } catch (android.content.ActivityNotFoundException e) {
-                            ToastUtils.showLong(context, context.getString(R.string.no_app_for_pdf));
-                        }
+                                context.getString(R.string.export_pdf_success) + saved.displayPath);
+                        ExportFileHelper.showExportSuccessDialog(context, saved, ExportFileHelper.MIME_PDF);
                     } catch (Exception e) {
                         if (progressDialog.isShowing())
                             progressDialog.dismiss();

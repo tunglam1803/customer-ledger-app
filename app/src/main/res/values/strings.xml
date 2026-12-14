@@ -434,4 +434,9 @@
     <string name="choose_image_source">Chọn nguồn ảnh</string>
     <string name="take_photo">Chụp ảnh</string>
     <string name="choose_from_gallery">Chọn từ thư viện</string>
+    <string name="export_success_title">Xuất file thành công</string>
+    <string name="export_success_message">Tên file: %1$s\nThư mục: %2$s</string>
+    <string name="share_file_action">Gửi / Chia sẻ (Zalo…)</string>
+    <string name="open_file_action">Xem file</string>
+    <string name="share_exported_file_chooser">Gửi file qua…</string>
 </resources>

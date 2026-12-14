@@ -59,6 +59,7 @@ import com.example.customer_ledger_app.ToastUtils;
 import com.example.customer_ledger_app.adapters.DebtAdapter;
 import com.example.customer_ledger_app.adapters.PaymentAdapter;
 import com.example.customer_ledger_app.adapters.WarrantyAdapter;
+import com.example.customer_ledger_app.helpers.ExportFileHelper;
 import com.example.customer_ledger_app.helpers.FirebaseHelper;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 import com.example.customer_ledger_app.models.Customer;
@@ -1566,11 +1567,11 @@ public class CustomerDetailFragment extends Fragment {
         long uiTongNo = parseMoneyString(etDebt != null ? etDebt.getText().toString() : "");
         long uiDaThu = parseMoneyString(etPaidAmount != null ? etPaidAmount.getText().toString() : "");
         long uiConNo = parseMoneyString(etRemainDebt != null ? etRemainDebt.getText().toString() : "");
+        final android.content.Context appContext = requireContext().getApplicationContext();
 
         new Thread(() -> {
             Workbook workbook = null;
             FileOutputStream fos = null;
-            String savedPath = null;
             try {
                 String[] headers = { "STT", getString(R.string.customer_name_j), getString(R.string.address_j),
                         getString(R.string.debt_receipt_note), getString(R.string.account_created_date),
@@ -1669,40 +1670,55 @@ public class CustomerDetailFragment extends Fragment {
                 paySummaryRow.createCell(1).setCellValue(getString(R.string.total_collected_upper));
                 paySummaryRow.createCell(2).setCellValue(formatMoney(totalPayments));
 
-                // Lưu file
-                String fileName = "ThongTinKhachHang_" + customer.getName().replaceAll("\\s+", "_") + ".xlsx";
-                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                File file = new File(downloadsDir, fileName);
-                fos = new FileOutputStream(file);
+                // Lưu file vào Download/SoNoKhachHang qua MediaStore + mở hộp thoại chia sẻ
+                String safeName = ExportFileHelper.sanitizeNamePart(customer.getName());
+                String fileName = "ThongTinKhachHang_" + safeName + "_" + ExportFileHelper.buildTimestamp() + ".xlsx";
+                File tempFile = ExportFileHelper.createTempExportFile(appContext, fileName);
+                fos = new FileOutputStream(tempFile);
                 workbook.write(fos);
-                savedPath = file.getAbsolutePath();
+                fos.flush();
+                fos.close();
+                fos = null;
 
-                final String finalPath = savedPath;
-                requireActivity().runOnUiThread(() -> {
-                    if (progressDialog.isShowing())
-                        progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + finalPath);
-                    if (btnExport != null) {
-                        btnExport.setEnabled(true);
-                        btnExport.setText(R.string.export);
-                        btnExport.setAlpha(1f);
-                    }
-                    isExporting = false;
-                });
+                final ExportFileHelper.SavedExport saved = ExportFileHelper.publishToDownloads(
+                        appContext, tempFile, fileName, ExportFileHelper.MIME_EXCEL);
+
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.runOnUiThread(() -> {
+                        if (!isAdded())
+                            return;
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + saved.displayPath);
+                        if (btnExport != null) {
+                            btnExport.setEnabled(true);
+                            btnExport.setText(R.string.export);
+                            btnExport.setAlpha(1f);
+                        }
+                        isExporting = false;
+                        ExportFileHelper.showExportSuccessDialog(requireContext(), saved, ExportFileHelper.MIME_EXCEL);
+                    });
+                }
             } catch (Exception e) {
                 final String msg = e.getMessage();
-                requireActivity().runOnUiThread(() -> {
-                    if (progressDialog.isShowing())
-                        progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + msg);
-                    // Restore export button state on error
-                    if (btnExport != null) {
-                        btnExport.setEnabled(true);
-                        btnExport.setText(R.string.export);
-                        btnExport.setAlpha(1f);
-                    }
-                    isExporting = false;
-                });
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.runOnUiThread(() -> {
+                        if (!isAdded())
+                            return;
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), getString(R.string.export_excel_error) + msg);
+                        // Restore export button state on error
+                        if (btnExport != null) {
+                            btnExport.setEnabled(true);
+                            btnExport.setText(R.string.export);
+                            btnExport.setAlpha(1f);
+                        }
+                        isExporting = false;
+                    });
+                }
             } finally {
                 try {
                     if (fos != null)
@@ -1732,11 +1748,11 @@ public class CustomerDetailFragment extends Fragment {
         long uiTongNo = parseMoneyString(etDebt != null ? etDebt.getText().toString() : "");
         long uiDaThu = parseMoneyString(etPaidAmount != null ? etPaidAmount.getText().toString() : "");
         long uiConNo = parseMoneyString(etRemainDebt != null ? etRemainDebt.getText().toString() : "");
+        final android.content.Context appContext = requireContext().getApplicationContext();
 
         new Thread(() -> {
             PdfDocument document = null;
             FileOutputStream fos = null;
-            String savedPath = null;
             try {
                 final int pageWidth = 595;
                 final int pageHeight = 842;
@@ -1905,39 +1921,53 @@ public class CustomerDetailFragment extends Fragment {
                         headerPaint);
                 document.finishPage(page);
 
-                String fileName = "ThongTinKhachHang_"
-                        + custName.replaceAll("\\s+", "_") + ".pdf";
-                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                File file = new File(downloadsDir, fileName);
-                fos = new FileOutputStream(file);
+                String safeName = ExportFileHelper.sanitizeNamePart(custName);
+                String fileName = "ThongTinKhachHang_" + safeName + "_" + ExportFileHelper.buildTimestamp() + ".pdf";
+                File tempFile = ExportFileHelper.createTempExportFile(appContext, fileName);
+                fos = new FileOutputStream(tempFile);
                 document.writeTo(fos);
-                savedPath = file.getAbsolutePath();
+                fos.flush();
+                fos.close();
+                fos = null;
 
-                final String finalPath = savedPath;
-                requireActivity().runOnUiThread(() -> {
-                    if (progressDialog.isShowing())
-                        progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + finalPath);
-                    if (btnExport != null) {
-                        btnExport.setEnabled(true);
-                        btnExport.setText("Export");
-                        btnExport.setAlpha(1f);
-                    }
-                    isExporting = false;
-                });
+                final ExportFileHelper.SavedExport saved = ExportFileHelper.publishToDownloads(
+                        appContext, tempFile, fileName, ExportFileHelper.MIME_PDF);
+
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.runOnUiThread(() -> {
+                        if (!isAdded())
+                            return;
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), getString(R.string.file_exported) + saved.displayPath);
+                        if (btnExport != null) {
+                            btnExport.setEnabled(true);
+                            btnExport.setText(R.string.export);
+                            btnExport.setAlpha(1f);
+                        }
+                        isExporting = false;
+                        ExportFileHelper.showExportSuccessDialog(requireContext(), saved, ExportFileHelper.MIME_PDF);
+                    });
+                }
             } catch (Exception e) {
                 final String msg = e.getMessage();
-                requireActivity().runOnUiThread(() -> {
-                    if (progressDialog.isShowing())
-                        progressDialog.dismiss();
-                    ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + msg);
-                    if (btnExport != null) {
-                        btnExport.setEnabled(true);
-                        btnExport.setText(R.string.export);
-                        btnExport.setAlpha(1f);
-                    }
-                    isExporting = false;
-                });
+                Activity activity = getActivity();
+                if (activity != null) {
+                    activity.runOnUiThread(() -> {
+                        if (!isAdded())
+                            return;
+                        if (progressDialog.isShowing())
+                            progressDialog.dismiss();
+                        ToastUtils.showLong(requireContext(), getString(R.string.export_pdf_error) + msg);
+                        if (btnExport != null) {
+                            btnExport.setEnabled(true);
+                            btnExport.setText(R.string.export);
+                            btnExport.setAlpha(1f);
+                        }
+                        isExporting = false;
+                    });
+                }
             } finally {
                 try {
                     if (fos != null)
