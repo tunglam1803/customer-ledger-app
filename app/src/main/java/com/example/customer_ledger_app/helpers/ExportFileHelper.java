@@ -35,6 +35,7 @@ public class ExportFileHelper {
     public static final String MIME_EXCEL =
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public static final String MIME_PDF = "application/pdf";
+    public static final String MIME_JSON = "application/json";
     public static final String EXPORT_SUBFOLDER = "SoNoKhachHang";
 
     private static final long CACHE_MAX_AGE_MS = 24L * 60L * 60L * 1000L;

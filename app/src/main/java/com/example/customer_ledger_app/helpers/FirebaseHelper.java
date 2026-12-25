@@ -315,6 +315,22 @@ public class FirebaseHelper {
                 });
     }
 
+    public void getAllWarranties(OnGetWarrantiesListener listener, OnFailureListener failureListener) {
+        db.collection("warranties")
+                .whereEqualTo("user_id", userId)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    Log.d(TAG, "✅ Fetched " + querySnapshot.size() + " warranties (all)");
+                    if (listener != null)
+                        listener.onSuccess(querySnapshot);
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "❌ Error: " + e.getMessage());
+                    if (failureListener != null)
+                        failureListener.onFailure(e.getMessage());
+                });
+    }
+
     public void getWarranties(String customerId, OnGetWarrantiesListener listener, OnFailureListener failureListener) {
         db.collection("warranties")
                 .whereEqualTo("customer_id", customerId)

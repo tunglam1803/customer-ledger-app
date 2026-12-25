@@ -80,7 +80,30 @@ public class DataExportManager {
         return dialog;
     }
 
+    private void showExportScopeDialog(boolean isPdf) {
+        String[] options = new String[] {
+                context.getString(R.string.export_scope_only_owing),
+                context.getString(R.string.export_scope_all)
+        };
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.export_scope_title)
+                .setItems(options, (dialog, which) -> {
+                    boolean onlyOwing = (which == 0);
+                    if (isPdf) {
+                        exportPDF(onlyOwing);
+                    } else {
+                        exportExcel(onlyOwing);
+                    }
+                })
+                .setNegativeButton(R.string.cancel_action_j, null)
+                .show();
+    }
+
     public void exportExcel() {
+        showExportScopeDialog(false);
+    }
+
+    public void exportExcel(boolean onlyOwing) {
         AlertDialog progressDialog = showProgressDialog();
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
@@ -154,6 +177,8 @@ public class DataExportManager {
                             conThieu = tongNo - tongDaTra;
                             if (tongNo == 0 && tongDaTra == 0)
                                 continue;
+                            if (onlyOwing && conThieu <= 0)
+                                continue;
                             Row row = sheet.createRow(rowIdx++);
                             int col = 0;
                             row.createCell(col++).setCellValue(stt++);
@@ -169,7 +194,16 @@ public class DataExportManager {
                             row.createCell(col++).setCellValue(formatMoney(conThieu));
                             row.createCell(col++).setCellValue(formatDate(hanTraLauNhat));
                         }
-                        String fileName = "DanhSachCongNo_" + ExportFileHelper.buildTimestamp() + ".xlsx";
+                        if (rowIdx == 1) {
+                            workbook.close();
+                            if (progressDialog.isShowing())
+                                progressDialog.dismiss();
+                            ToastUtils.showLong(context, context.getString(
+                                    onlyOwing ? R.string.export_no_owing_customers : R.string.export_no_data));
+                            return;
+                        }
+                        String prefix = onlyOwing ? "DanhSachKhachConNo_" : "DanhSachCongNo_";
+                        String fileName = prefix + ExportFileHelper.buildTimestamp() + ".xlsx";
                         File tempFile = ExportFileHelper.createTempExportFile(context, fileName);
                         try (FileOutputStream fos = new FileOutputStream(tempFile)) {
                             workbook.write(fos);
@@ -206,6 +240,10 @@ public class DataExportManager {
     }
 
     public void exportPDF() {
+        showExportScopeDialog(true);
+    }
+
+    public void exportPDF(boolean onlyOwing) {
         AlertDialog progressDialog = showProgressDialog();
         firebaseHelper.getCustomers(customersSnapshot -> {
             firebaseHelper.getAllDebts(debtsSnapshot -> {
@@ -277,6 +315,8 @@ public class DataExportManager {
                             conThieu = tongNo - tongDaTra;
                             if (tongNo == 0 && tongDaTra == 0)
                                 continue;
+                            if (onlyOwing && conThieu <= 0)
+                                continue;
                             rows.add(new RowData(new String[] {
                                     String.valueOf(stt++),
                                     customer.getName(),
@@ -291,6 +331,14 @@ public class DataExportManager {
                                     formatMoney(conThieu),
                                     formatDate(hanTraLauNhat)
                             }));
+                        }
+
+                        if (rows.isEmpty()) {
+                            if (progressDialog.isShowing())
+                                progressDialog.dismiss();
+                            ToastUtils.showLong(context, context.getString(
+                                    onlyOwing ? R.string.export_no_owing_customers : R.string.export_no_data));
+                            return;
                         }
 
                         // PDF rendering logic
@@ -427,7 +475,8 @@ public class DataExportManager {
                             y += actualRowHeight;
                         }
                         pdfDocument.finishPage(page);
-                        String fileName = "DanhSachCongNo_" + ExportFileHelper.buildTimestamp() + ".pdf";
+                        String prefix = onlyOwing ? "DanhSachKhachConNo_" : "DanhSachCongNo_";
+                        String fileName = prefix + ExportFileHelper.buildTimestamp() + ".pdf";
                         File tempFile = ExportFileHelper.createTempExportFile(context, fileName);
                         try (FileOutputStream fos = new FileOutputStream(tempFile)) {
                             pdfDocument.writeTo(fos);
