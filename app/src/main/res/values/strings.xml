@@ -439,6 +439,11 @@
     <string name="share_file_action">Gửi / Chia sẻ (Zalo…)</string>
     <string name="open_file_action">Xem file</string>
     <string name="share_exported_file_chooser">Gửi file qua…</string>
+    <string name="export_scope_title">Chọn phạm vi xuất file</string>
+    <string name="export_scope_only_owing">Chỉ khách hàng còn nợ</string>
+    <string name="export_scope_all">Tất cả khách hàng có phát sinh</string>
+    <string name="export_no_owing_customers">Không có khách hàng nào đang còn nợ để xuất.</string>
+    <string name="export_no_data">Không có dữ liệu công nợ nào để xuất.</string>
 
     <!-- Backup & Restore -->
     <string name="more_backup_restore">Sao lưu \u0026 Khôi phục</string>
