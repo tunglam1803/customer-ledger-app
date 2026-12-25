@@ -6,6 +6,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -15,10 +17,18 @@ import com.example.customer_ledger_app.MainActivity;
 import com.example.customer_ledger_app.R;
 import com.example.customer_ledger_app.activity.LoginActivity;
 import com.example.customer_ledger_app.activity.SettingsActivity;
+import com.example.customer_ledger_app.helpers.BackupRestoreManager;
 import com.example.customer_ledger_app.helpers.DataExportManager;
 import com.example.customer_ledger_app.helpers.PreferencesHelper;
 
 public class MoreFragment extends Fragment {
+
+    private final ActivityResultLauncher<String[]> restoreFilePickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null && isAdded()) {
+                    new BackupRestoreManager(requireContext()).restoreFromUri(uri);
+                }
+            });
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -85,6 +95,19 @@ public class MoreFragment extends Fragment {
 
         view.findViewById(R.id.moreQR).setOnClickListener(v -> {
             new DataExportManager(requireContext()).exportQR();
+        });
+
+        view.findViewById(R.id.moreBackupData).setOnClickListener(v -> {
+            new BackupRestoreManager(requireContext()).backupToDevice();
+        });
+
+        view.findViewById(R.id.moreRestoreData).setOnClickListener(v -> {
+            restoreFilePickerLauncher.launch(new String[] {
+                    "application/json",
+                    "text/plain",
+                    "application/octet-stream",
+                    "*/*"
+            });
         });
 
         view.findViewById(R.id.moreSettings).setOnClickListener(v -> {

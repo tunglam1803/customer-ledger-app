@@ -439,4 +439,33 @@
     <string name="share_file_action">Gửi / Chia sẻ (Zalo…)</string>
     <string name="open_file_action">Xem file</string>
     <string name="share_exported_file_chooser">Gửi file qua…</string>
+
+    <!-- Backup & Restore -->
+    <string name="more_backup_restore">Sao lưu \u0026 Khôi phục</string>
+    <string name="feature_backup_data">Sao lưu</string>
+    <string name="feature_restore_data">Khôi phục</string>
+    <string name="backup_not_logged_in">Vui lòng đăng nhập trước khi sao lưu hoặc khôi phục dữ liệu.</string>
+    <string name="backup_in_progress">Đang tải dữ liệu để sao lưu…</string>
+    <string name="backup_saving_file">Đang lưu file sao lưu về máy…</string>
+    <string name="backup_error">Lỗi sao lưu dữ liệu: </string>
+    <string name="backup_success_title">Sao lưu dữ liệu thành công</string>
+    <string name="backup_success_message">Tên file: %1$s\nThư mục: %2$s\n\nĐã lưu:\n• %3$d khách hàng\n• %4$d phiếu nợ\n• %5$d phiếu thanh toán\n• %6$d phiếu bảo hành\n\nBạn nên bấm Gửi / Chia sẻ để lưu thêm bản dự phòng lên Zalo hoặc Google Drive.</string>
+    <string name="restore_reading_file">Đang đọc file sao lưu…</string>
+    <string name="restore_invalid_file">File sao lưu không hợp lệ: </string>
+    <string name="restore_confirm_title">Khôi phục dữ liệu</string>
+    <string name="restore_preview_summary">Ngày sao lưu: %1$s\n\nNội dung trong file:\n• %2$d khách hàng\n• %3$d phiếu nợ\n• %4$d phiếu thanh toán\n• %5$d phiếu bảo hành</string>
+    <string name="restore_different_account_note">Lưu ý: File sao lưu này thuộc tài khoản khác, dữ liệu sẽ được khôi phục vào tài khoản đang đăng nhập hiện tại.</string>
+    <string name="restore_choose_mode">Chọn chế độ khôi phục:</string>
+    <string name="restore_mode_merge">Gộp &amp; Cập nhật (Khuyên dùng — giữ dữ liệu hiện có, chỉ thêm mới hoặc cập nhật bản ghi trùng ID)</string>
+    <string name="restore_mode_replace">Thay thế toàn bộ (Xóa dữ liệu hiện tại của tài khoản này và khôi phục y nguyên như file sao lưu)</string>
+    <string name="restore_start_action">Khôi phục</string>
+    <string name="restore_replace_warning_title">Xác nhận thay thế toàn bộ?</string>
+    <string name="restore_replace_warning_message">Toàn bộ khách hàng, phiếu nợ, thanh toán và bảo hành hiện tại không có trong file sao lưu sẽ bị xóa khỏi tài khoản này. Bạn có chắc chắn muốn tiếp tục?</string>
+    <string name="restore_replace_confirm_action">Thay thế ngay</string>
+    <string name="restore_uploading_progress">Đang tải dữ liệu lên máy chủ…</string>
+    <string name="restore_uploading_batch">Đang khôi phục dữ liệu… (lô %1$d/%2$d)</string>
+    <string name="restore_cleaning_old_data">Đang dọn dữ liệu cũ không có trong bản sao lưu…</string>
+    <string name="restore_error">Lỗi khôi phục dữ liệu: </string>
+    <string name="restore_success_title">Khôi phục thành công</string>
+    <string name="restore_success_message">Đã tải ngược lên máy chủ:\n• %1$d khách hàng\n• %2$d phiếu nợ\n• %3$d phiếu thanh toán\n• %4$d phiếu bảo hành</string>
 </resources>
