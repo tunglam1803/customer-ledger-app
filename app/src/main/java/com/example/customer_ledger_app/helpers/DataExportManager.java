@@ -297,159 +297,134 @@ public class DataExportManager {
                         int pageWidth = 2400;
                         int pageHeight = 1600;
                         int margin = 40;
-                        int rowHeight = 90;
-                        int headerHeight = 120;
-                        int textSize = 30;
-                        int y = margin + headerHeight;
+                        int textSize = 28;
+                        int cellPaddingX = 12;
+                        int cellPaddingY = 14;
+                        int minRowHeight = 64;
+
                         PdfDocument pdfDocument = new PdfDocument();
+
                         Paint paint = new Paint();
                         paint.setTextSize(textSize);
                         paint.setTextAlign(Paint.Align.LEFT);
+                        paint.setColor(Color.BLACK);
                         paint.setAntiAlias(true);
+
+                        Paint paintCenter = new Paint(paint);
+                        paintCenter.setTextAlign(Paint.Align.CENTER);
+
                         Paint paintHeader = new Paint();
                         paintHeader.setTextSize(textSize);
                         paintHeader.setFakeBoldText(true);
                         paintHeader.setTextAlign(Paint.Align.CENTER);
+                        paintHeader.setColor(Color.BLACK);
                         paintHeader.setAntiAlias(true);
+
                         Paint paintLine = new Paint();
+                        paintLine.setColor(Color.BLACK);
                         paintLine.setStrokeWidth(2);
+
+                        Paint paintHeaderBorder = new Paint();
+                        paintHeaderBorder.setColor(Color.BLACK);
+                        paintHeaderBorder.setStrokeWidth(4);
+
                         Paint paintHeaderBg = new Paint();
                         paintHeaderBg.setARGB(255, 220, 220, 220);
+
                         Paint paintZebra = new Paint();
                         paintZebra.setARGB(255, 245, 245, 245);
+
+                        Paint.FontMetrics bodyFm = paint.getFontMetrics();
+                        float bodyLineHeight = (bodyFm.descent - bodyFm.ascent) + 8f;
+
+                        Paint.FontMetrics headerFm = paintHeader.getFontMetrics();
+                        float headerLineHeight = (headerFm.descent - headerFm.ascent) + 6f;
+
                         int colCount = headers.length;
-                        int[] colWidths = new int[] { 70, 220, 200, 175, 175, 450, 160, 175, 160, 175, 160, 175 };
+                        // Tổng độ rộng = 2320 = pageWidth (2400) - 2 * margin (80)
+                        int[] colWidths = new int[] {
+                                65, 275, 195, 170, 170, 425, 170, 170, 170, 170, 170, 170
+                        };
                         int tableWidth = 0;
                         for (int w : colWidths)
                             tableWidth += w;
+
+                        List<List<String>> wrappedHeaders = new ArrayList<>(colCount);
+                        int maxHeaderLines = 1;
+                        for (int i = 0; i < colCount; i++) {
+                            List<String> hLines = wrapText(headers[i], paintHeader, colWidths[i] - cellPaddingX * 2);
+                            wrappedHeaders.add(hLines);
+                            if (hLines.size() > maxHeaderLines) {
+                                maxHeaderLines = hLines.size();
+                            }
+                        }
+                        int headerHeight = Math.max(100,
+                                (int) Math.ceil(maxHeaderLines * headerLineHeight + cellPaddingY * 2));
 
                         PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, 1)
                                 .create();
                         PdfDocument.Page page = pdfDocument.startPage(pageInfo);
                         Canvas canvas = page.getCanvas();
-                        canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
-                        int x = margin;
-                        int headerY = margin + textSize + 20;
-
-                        for (int i = 0; i < colCount; i++) {
-                            String header = headers[i];
-                            int colCenter = x + colWidths[i] / 2;
-                            if (paintHeader.measureText(header) > colWidths[i] - 20) {
-                                String[] words = header.split(" ");
-                                StringBuilder line = new StringBuilder();
-                                int headerLineY = headerY;
-                                for (String word : words) {
-                                    if (paintHeader.measureText(line + word + " ") > colWidths[i] - 20) {
-                                        canvas.drawText(line.toString(), colCenter, headerLineY, paintHeader);
-                                        line = new StringBuilder();
-                                        headerLineY += textSize + 4;
-                                    }
-                                    line.append(word).append(" ");
-                                }
-                                if (line.length() > 0) {
-                                    canvas.drawText(line.toString(), colCenter, headerLineY, paintHeader);
-                                }
-                            } else {
-                                canvas.drawText(header, colCenter, headerY, paintHeader);
-                            }
-                            x += colWidths[i];
-                        }
-
-                        Paint paintHeaderBorder = new Paint();
-                        paintHeaderBorder.setStrokeWidth(4);
-                        canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight,
-                                paintHeaderBorder);
-                        y = margin + headerHeight;
+                        drawPdfTableHeader(canvas, margin, tableWidth, headerHeight, colWidths,
+                                wrappedHeaders, headerLineHeight, headerFm,
+                                paintHeader, paintHeaderBg, paintLine, paintHeaderBorder);
+                        int y = margin + headerHeight;
 
                         for (int rowIdx = 0; rowIdx < rows.size(); rowIdx++) {
                             RowData row = rows.get(rowIdx);
-                            x = margin;
+                            List<List<String>> cellLines = new ArrayList<>(colCount);
                             int maxLines = 1;
-                            if (row.values[5] != null && !row.values[5].isEmpty()) {
-                                String value = row.values[5];
-                                int wrapWidth = colWidths[5] - 20;
-                                List<String> lines = new ArrayList<>();
-                                int start = 0;
-                                while (start < value.length()) {
-                                    int end = paint.breakText(value, start, value.length(), true, wrapWidth, null);
-                                    if (end <= 0)
-                                        break;
-                                    lines.add(value.substring(start, start + end));
-                                    start += end;
-                                }
-                                if (lines.size() > maxLines)
-                                    maxLines = lines.size();
-                            }
-                            if (rowIdx % 2 == 1) {
-                                canvas.drawRect(margin, y, margin + tableWidth, y + rowHeight * maxLines, paintZebra);
-                            }
                             for (int i = 0; i < colCount; i++) {
                                 String value = row.values[i] != null ? row.values[i] : "";
-                                if (i == 5) {
-                                    int wrapWidth = colWidths[i] - 20;
-                                    List<String> lines = new ArrayList<>();
-                                    int start = 0;
-                                    while (start < value.length()) {
-                                        int end = paint.breakText(value, start, value.length(), true, wrapWidth, null);
-                                        if (end <= 0)
-                                            break;
-                                        lines.add(value.substring(start, start + end));
-                                        start += end;
-                                    }
-                                    for (int l = 0; l < lines.size(); l++) {
-                                        canvas.drawText(lines.get(l), x + 10, y + textSize + l * (textSize + 4), paint);
-                                    }
-                                } else if (i == 0) {
-                                    int colCenter = x + colWidths[i] / 2;
-                                    canvas.drawText(value, colCenter, y + textSize, paintHeader);
-                                } else {
-                                    canvas.drawText(value, x + 10, y + textSize, paint);
+                                Paint cellPaint = (i == 0) ? paintCenter : paint;
+                                List<String> lines = wrapText(value, cellPaint, colWidths[i] - cellPaddingX * 2);
+                                cellLines.add(lines);
+                                if (lines.size() > maxLines) {
+                                    maxLines = lines.size();
                                 }
-                                canvas.drawLine(x, y, x, y + rowHeight * maxLines, paintLine);
-                                x += colWidths[i];
                             }
-                            canvas.drawLine(x, y, x, y + rowHeight * maxLines, paintLine);
-                            canvas.drawLine(margin, y + rowHeight * maxLines, margin + tableWidth,
-                                    y + rowHeight * maxLines, paintLine);
-                            y += rowHeight * maxLines;
-                            if (y + rowHeight > pageHeight - margin) {
+
+                            int actualRowHeight = Math.max(minRowHeight,
+                                    (int) Math.ceil(maxLines * bodyLineHeight + cellPaddingY * 2));
+
+                            // Kiểm tra ngắt trang TRƯỚC khi vẽ để không bị tràn đáy trang
+                            if (y + actualRowHeight > pageHeight - margin && y > margin + headerHeight) {
                                 pdfDocument.finishPage(page);
                                 pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight,
                                         pdfDocument.getPages().size() + 1).create();
                                 page = pdfDocument.startPage(pageInfo);
                                 canvas = page.getCanvas();
-                                canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight,
-                                        paintHeaderBg);
-
-                                x = margin;
-                                int headerY2 = margin + textSize + 20;
-                                for (int i = 0; i < colCount; i++) {
-                                    String header = headers[i];
-                                    int colCenter = x + colWidths[i] / 2;
-                                    if (paintHeader.measureText(header) > colWidths[i] - 20) {
-                                        String[] words = header.split(" ");
-                                        StringBuilder line = new StringBuilder();
-                                        int headerLineY = headerY2;
-                                        for (String word : words) {
-                                            if (paintHeader.measureText(line + word + " ") > colWidths[i] - 20) {
-                                                canvas.drawText(line.toString(), colCenter, headerLineY, paintHeader);
-                                                line = new StringBuilder();
-                                                headerLineY += textSize + 4;
-                                            }
-                                            line.append(word).append(" ");
-                                        }
-                                        if (line.length() > 0) {
-                                            canvas.drawText(line.toString(), colCenter, headerLineY, paintHeader);
-                                        }
-                                    } else {
-                                        canvas.drawText(header, colCenter, headerY2, paintHeader);
-                                    }
-                                    x += colWidths[i];
-                                }
-                                canvas.drawLine(margin, margin + headerHeight, margin + tableWidth,
-                                        margin + headerHeight, paintHeaderBorder);
+                                drawPdfTableHeader(canvas, margin, tableWidth, headerHeight, colWidths,
+                                        wrappedHeaders, headerLineHeight, headerFm,
+                                        paintHeader, paintHeaderBg, paintLine, paintHeaderBorder);
                                 y = margin + headerHeight;
                             }
+
+                            if (rowIdx % 2 == 1) {
+                                canvas.drawRect(margin, y, margin + tableWidth, y + actualRowHeight, paintZebra);
+                            }
+
+                            int x = margin;
+                            for (int i = 0; i < colCount; i++) {
+                                List<String> lines = cellLines.get(i);
+                                Paint cellPaint = (i == 0) ? paintCenter : paint;
+
+                                canvas.save();
+                                canvas.clipRect(x + 2, y + 2, x + colWidths[i] - 2, y + actualRowHeight - 2);
+                                float textX = (i == 0) ? (x + colWidths[i] / 2f) : (x + cellPaddingX);
+                                float firstBaseline = y + cellPaddingY - bodyFm.ascent;
+                                for (int l = 0; l < lines.size(); l++) {
+                                    canvas.drawText(lines.get(l), textX, firstBaseline + l * bodyLineHeight, cellPaint);
+                                }
+                                canvas.restore();
+
+                                canvas.drawLine(x, y, x, y + actualRowHeight, paintLine);
+                                x += colWidths[i];
+                            }
+                            canvas.drawLine(x, y, x, y + actualRowHeight, paintLine);
+                            canvas.drawLine(margin, y + actualRowHeight, margin + tableWidth,
+                                    y + actualRowHeight, paintLine);
+                            y += actualRowHeight;
                         }
                         pdfDocument.finishPage(page);
                         String fileName = "DanhSachCongNo_" + ExportFileHelper.buildTimestamp() + ".pdf";
@@ -487,6 +462,108 @@ public class DataExportManager {
                 progressDialog.dismiss();
             ToastUtils.showShort(context, context.getString(R.string.fetch_customers_error_j) + err);
         });
+    }
+
+    private List<String> wrapText(String text, Paint paint, float maxWidth) {
+        List<String> lines = new ArrayList<>();
+        if (text == null || text.isEmpty()) {
+            return lines;
+        }
+        if (maxWidth <= 0) {
+            lines.add(text);
+            return lines;
+        }
+
+        String[] paragraphs = text.split("\\r?\\n", -1);
+        for (String paragraph : paragraphs) {
+            String trimmed = paragraph.trim();
+            if (trimmed.isEmpty()) {
+                lines.add("");
+                continue;
+            }
+            String[] words = trimmed.split("\\s+");
+            StringBuilder currentLine = new StringBuilder();
+            for (String word : words) {
+                if (word.isEmpty()) {
+                    continue;
+                }
+                if (paint.measureText(word) > maxWidth) {
+                    if (currentLine.length() > 0) {
+                        lines.add(currentLine.toString());
+                        currentLine.setLength(0);
+                    }
+                    int start = 0;
+                    while (start < word.length()) {
+                        int count = paint.breakText(word, start, word.length(), true, maxWidth, null);
+                        if (count <= 0) {
+                            count = 1;
+                        }
+                        String part = word.substring(start, start + count);
+                        start += count;
+                        if (start < word.length()) {
+                            lines.add(part);
+                        } else {
+                            currentLine.append(part);
+                        }
+                    }
+                } else {
+                    String candidate = currentLine.length() == 0 ? word : currentLine + " " + word;
+                    if (paint.measureText(candidate) <= maxWidth) {
+                        if (currentLine.length() > 0) {
+                            currentLine.append(' ');
+                        }
+                        currentLine.append(word);
+                    } else {
+                        lines.add(currentLine.toString());
+                        currentLine.setLength(0);
+                        currentLine.append(word);
+                    }
+                }
+            }
+            if (currentLine.length() > 0) {
+                lines.add(currentLine.toString());
+            }
+        }
+        return lines;
+    }
+
+    private void drawPdfTableHeader(
+            Canvas canvas,
+            int margin,
+            int tableWidth,
+            int headerHeight,
+            int[] colWidths,
+            List<List<String>> wrappedHeaders,
+            float headerLineHeight,
+            Paint.FontMetrics headerFm,
+            Paint paintHeader,
+            Paint paintHeaderBg,
+            Paint paintLine,
+            Paint paintHeaderBorder) {
+        canvas.drawRect(margin, margin, margin + tableWidth, margin + headerHeight, paintHeaderBg);
+        canvas.drawLine(margin, margin, margin + tableWidth, margin, paintLine);
+
+        int x = margin;
+        for (int i = 0; i < colWidths.length; i++) {
+            List<String> lines = wrappedHeaders.get(i);
+            if (!lines.isEmpty()) {
+                float totalTextHeight = (lines.size() - 1) * headerLineHeight + (headerFm.descent - headerFm.ascent);
+                float topOffset = (headerHeight - totalTextHeight) / 2f;
+                float firstBaseline = margin + topOffset - headerFm.ascent;
+                float colCenter = x + colWidths[i] / 2f;
+
+                canvas.save();
+                canvas.clipRect(x + 2, margin + 2, x + colWidths[i] - 2, margin + headerHeight - 2);
+                for (int l = 0; l < lines.size(); l++) {
+                    canvas.drawText(lines.get(l), colCenter, firstBaseline + l * headerLineHeight, paintHeader);
+                }
+                canvas.restore();
+            }
+            canvas.drawLine(x, margin, x, margin + headerHeight, paintLine);
+            x += colWidths[i];
+        }
+        canvas.drawLine(x, margin, x, margin + headerHeight, paintLine);
+        canvas.drawLine(margin, margin + headerHeight, margin + tableWidth, margin + headerHeight, paintHeaderBorder);
     }
 
     public void exportQR() {
